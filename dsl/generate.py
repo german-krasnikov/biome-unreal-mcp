@@ -1,0 +1,113 @@
+"""Codegen: parse unreal-tools.biome + protocol.biome → generated Python + C++ files.
+
+Outputs:
+  server/src/unreal_mcp/tools/_generated_catalog.py
+  unreal-plugin/Source/BiomeMCP/Private/Generated/CommandRouter.g.cpp
+  unreal-plugin/Source/BiomeMCP/Private/Generated/ToolRoster.g.cpp
+  server/src/unreal_mcp/tools/_generated_protocol.py         (via generate_protocol)
+  unreal-plugin/Source/BiomeMCP/Public/ProtocolConstants.h   (via generate_protocol)
+
+Usage:
+    python dsl/generate.py
+    python dsl/generate.py --check   # verify generated files match disk, exit 0/1
+"""
+import argparse
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import biome_parser  # noqa: E402
+from generate_catalog import generate_catalog, generate_cpp_router, generate_cpp_tool_roster  # noqa: E402
+from generate_protocol import (  # noqa: E402
+    generate_protocol_py, generate_protocol_cpp,
+    _DEFAULT_PROTOCOL_BIOME, _DEFAULT_PY_OUT, _DEFAULT_CPP_OUT,
+)
+
+_DEFAULT_BIOME = Path(__file__).parent / "unreal-tools.biome"
+_DEFAULT_OUT = Path(__file__).parent.parent / "server" / "src" / "unreal_mcp" / "tools"
+_DEFAULT_ROUTER_OUT = (
+    Path(__file__).parent.parent
+    / "unreal-plugin" / "Source" / "BiomeMCP" / "Private" / "Generated"
+)
+
+
+def _check_file(path: Path, expected: str) -> str | None:
+    if not path.exists():
+        return f"MISSING: {path}"
+    if path.read_text() != expected:
+        return f"STALE: {path}"
+    return None
+
+
+def check_mode(biome: Path, out_dir: Path, router_out: Path) -> int:
+    tools = biome_parser.parse_biome(biome)
+    consts = biome_parser.parse_protocol(_DEFAULT_PROTOCOL_BIOME)
+
+    checks = [
+        (out_dir / "_generated_catalog.py", generate_catalog(tools)),
+        (router_out / "CommandRouter.g.cpp", generate_cpp_router(tools)),
+        (router_out / "ToolRoster.g.cpp", generate_cpp_tool_roster(tools)),
+        (Path(_DEFAULT_PY_OUT), generate_protocol_py(consts)),
+    ]
+    issues = [_check_file(p, c) for p, c in checks]
+    issues = [i for i in issues if i]
+    if issues:
+        print(f"stale files={len(issues)}")
+        for i in issues:
+            print(f"  {i}")
+        return 1
+    print(f"ok up-to-date ({len(checks)} files verified)")
+    return 0
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Generate tool catalog from unreal-tools.biome")
+    ap.add_argument("--biome", default=str(_DEFAULT_BIOME))
+    ap.add_argument("--out-dir", default=str(_DEFAULT_OUT))
+    ap.add_argument("--router-out", default=str(_DEFAULT_ROUTER_OUT))
+    ap.add_argument("--check", action="store_true", help="Verify generated files are up-to-date")
+    args = ap.parse_args()
+
+    biome = Path(args.biome)
+    out = Path(args.out_dir)
+    router_out = Path(args.router_out)
+
+    if args.check:
+        sys.exit(check_mode(biome, out, router_out))
+
+    out.mkdir(parents=True, exist_ok=True)
+    router_out.mkdir(parents=True, exist_ok=True)
+
+    tools = biome_parser.parse_biome(biome)
+    print(f"Parsed {len(tools)} tools from {biome}")
+
+    # Python output
+    catalog_path = out / "_generated_catalog.py"
+    catalog_path.write_text(generate_catalog(tools))
+    print(f"  → {catalog_path}")
+
+    # C++ output
+    router_path = router_out / "CommandRouter.g.cpp"
+    router_path.write_text(generate_cpp_router(tools))
+    print(f"  → {router_path}")
+
+    roster_path = router_out / "ToolRoster.g.cpp"
+    roster_path.write_text(generate_cpp_tool_roster(tools))
+    print(f"  → {roster_path}")
+
+    # Protocol (re-run protocol generator for consistency)
+    consts = biome_parser.parse_protocol(_DEFAULT_PROTOCOL_BIOME)
+    py_out = Path(_DEFAULT_PY_OUT)
+    py_out.write_text(generate_protocol_py(consts))
+    print(f"  → {py_out}")
+
+    cpp_out = Path(_DEFAULT_CPP_OUT)
+    cpp_out.parent.mkdir(parents=True, exist_ok=True)
+    cpp_out.write_text(generate_protocol_cpp(consts))
+    print(f"  → {cpp_out}")
+
+    print(f"Done. {len(tools)} tools generated.")
+
+
+if __name__ == "__main__":
+    main()

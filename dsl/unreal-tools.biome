@@ -1,18 +1,654 @@
 SURFACE unreal-tools
-# biome-ue-mcp tool catalog — Phase 0 skeleton
+# biome-ue-mcp tool catalog — single source of truth.
+# All 57 tools, all C0 experimental, all forwarded to C++ via TCP.
 
-TOOL ping
-  CATEGORY SYSTEM
-  LEVEL ALWAYS
-  CMD ping
+# ── Scene ─────────────────────────────────────────────────────────────────────
+
+TOOL get_scene_tree SCENE RO "Get the actor hierarchy of the current world with optional depth limit."
   FORWARD
-  SUMMARY Returns "pong". Verify connection.
+  HANDLER FSceneCommands
+  MODULE scene
+  LEVEL 1
+  TAG experimental
+  ARG depth int DEFAULT 3 "Max depth (0 = unlimited)"
 END
 
-TOOL get_version
-  CATEGORY SYSTEM
-  LEVEL ALWAYS
-  CMD get_version
+TOOL load_level SCENE RW "Load a level by content path (saves current level first if dirty)."
   FORWARD
-  SUMMARY Returns Unreal Engine version string.
+  HANDLER FSceneCommands
+  MODULE scene
+  LEVEL 2
+  BLAST 3
+  EXPECT "loaded:"
+  TAG experimental
+  ARG path str "/Game/... path to the .umap file"
+END
+
+TOOL save_level SCENE RW "Save the current persistent level."
+  FORWARD
+  HANDLER FSceneCommands
+  MODULE scene
+  LEVEL 2
+  BLAST 2
+  EXPECT "saved:"
+  TAG experimental
+END
+
+TOOL get_world_info SCENE RO "Get world settings: level name, gravity, game mode, actor count."
+  FORWARD
+  HANDLER FSceneCommands
+  MODULE scene
+  LEVEL 1
+  TAG experimental
+END
+
+# ── Actors ────────────────────────────────────────────────────────────────────
+
+TOOL create_actor ACTORS RW "Spawn a new actor of the given UClass in the current level."
+  FORWARD
+  HANDLER FActorCommands
+  MODULE actors
+  LEVEL 2
+  BLAST 2
+  EXPECT "created:"
+  TAG experimental
+  TAG undo
+  ARG actor_class str "UClass name (e.g. StaticMeshActor, PointLight)"
+  ARG label str DEFAULT '' "Display label for the actor (empty = auto)"
+  ARG location str DEFAULT '0,0,0' "World location as X,Y,Z"
+END
+
+TOOL delete_actor ACTORS RW "Delete the actor with the given label from the current level."
+  FORWARD
+  HANDLER FActorCommands
+  MODULE actors
+  LEVEL 2
+  BLAST 4
+  EXPECT "deleted:"
+  TAG experimental
+  TAG undo
+  ARG label str "Actor display label"
+END
+
+TOOL get_actor ACTORS RO "Get properties and components of the named actor."
+  FORWARD
+  HANDLER FActorCommands
+  MODULE actors
+  LEVEL 1
+  TAG experimental
+  ARG label str "Actor display label"
+END
+
+TOOL set_actor_property ACTORS RW "Set a UPROPERTY on the named actor by name."
+  FORWARD
+  HANDLER FActorCommands
+  MODULE actors
+  LEVEL 1
+  BLAST 1
+  EXPECT "ok"
+  TAG experimental
+  TAG undo
+  ARG label str "Actor display label"
+  ARG prop str "Property name (must be UPROPERTY)"
+  ARG value str "New value as string (coerced via ImportText)"
+END
+
+TOOL rename_actor ACTORS RW "Change the display label of an actor."
+  FORWARD
+  HANDLER FActorCommands
+  MODULE actors
+  LEVEL 2
+  BLAST 1
+  EXPECT "renamed:"
+  TAG experimental
+  TAG undo
+  ARG label str "Current actor display label"
+  ARG new_label str "New display label"
+END
+
+# ── Transform ─────────────────────────────────────────────────────────────────
+
+TOOL get_transform TRANSFORM RO "Get world transform (location, rotation, scale) of an actor."
+  FORWARD
+  HANDLER FTransformCommands
+  MODULE transform
+  LEVEL 1
+  TAG experimental
+  ARG label str "Actor display label"
+END
+
+TOOL set_transform TRANSFORM RW "Set full world transform (location, rotation, scale) of an actor."
+  FORWARD
+  HANDLER FTransformCommands
+  MODULE transform
+  LEVEL 1
+  BLAST 2
+  EXPECT "ok"
+  TAG experimental
+  TAG undo
+  ARG label str "Actor display label"
+  ARG location str DEFAULT '' "X,Y,Z world location (empty = keep)"
+  ARG rotation str DEFAULT '' "Pitch,Yaw,Roll in degrees (empty = keep)"
+  ARG scale str DEFAULT '' "X,Y,Z scale (empty = keep)"
+END
+
+TOOL set_position TRANSFORM RW "Set world location of an actor."
+  FORWARD
+  HANDLER FTransformCommands
+  MODULE transform
+  LEVEL 1
+  BLAST 1
+  EXPECT "ok"
+  TAG experimental
+  TAG undo
+  ARG label str "Actor display label"
+  ARG location str "X,Y,Z world location"
+END
+
+TOOL set_rotation TRANSFORM RW "Set world rotation of an actor in degrees (Pitch,Yaw,Roll)."
+  FORWARD
+  HANDLER FTransformCommands
+  MODULE transform
+  LEVEL 1
+  BLAST 1
+  EXPECT "ok"
+  TAG experimental
+  TAG undo
+  ARG label str "Actor display label"
+  ARG rotation str "Pitch,Yaw,Roll in degrees"
+END
+
+TOOL set_scale TRANSFORM RW "Set world scale of an actor."
+  FORWARD
+  HANDLER FTransformCommands
+  MODULE transform
+  LEVEL 1
+  BLAST 1
+  EXPECT "ok"
+  TAG experimental
+  TAG undo
+  ARG label str "Actor display label"
+  ARG scale str "X,Y,Z scale"
+END
+
+# ── Components ────────────────────────────────────────────────────────────────
+
+TOOL add_component COMPONENTS RW "Add a UActorComponent subclass to the named actor."
+  FORWARD
+  HANDLER FComponentCommands
+  MODULE components
+  LEVEL 3
+  BLAST 2
+  EXPECT "added:"
+  TAG experimental
+  TAG undo
+  ARG label str "Actor display label"
+  ARG component_class str "Component class name (e.g. PointLightComponent)"
+  ARG comp_name str DEFAULT '' "Name for the new component (empty = auto)"
+END
+
+TOOL remove_component COMPONENTS RW "Remove a component from the named actor by component name."
+  FORWARD
+  HANDLER FComponentCommands
+  MODULE components
+  LEVEL 3
+  BLAST 3
+  EXPECT "removed:"
+  TAG experimental
+  TAG undo
+  ARG label str "Actor display label"
+  ARG comp_name str "Component name to remove"
+END
+
+TOOL get_component COMPONENTS RO "Get properties of a component on the named actor."
+  FORWARD
+  HANDLER FComponentCommands
+  MODULE components
+  LEVEL 2
+  TAG experimental
+  ARG label str "Actor display label"
+  ARG comp_name str "Component name"
+END
+
+TOOL list_components COMPONENTS RO "List all components attached to the named actor."
+  FORWARD
+  HANDLER FComponentCommands
+  MODULE components
+  LEVEL 1
+  TAG experimental
+  ARG label str "Actor display label"
+END
+
+# ── Materials ─────────────────────────────────────────────────────────────────
+
+TOOL create_material MATERIALS RW "Create a new UMaterialInstanceConstant from a parent material."
+  FORWARD
+  HANDLER FMaterialCommands
+  MODULE materials
+  LEVEL 3
+  BLAST 2
+  EXPECT "created:"
+  TAG experimental
+  ARG path str "/Game/... save path for the new material asset"
+  ARG parent str "Parent material asset path"
+END
+
+TOOL get_material MATERIALS RO "Get scalar, vector, and texture parameters of a material asset."
+  FORWARD
+  HANDLER FMaterialCommands
+  MODULE materials
+  LEVEL 2
+  TAG experimental
+  ARG path str "/Game/... path to the material asset"
+END
+
+TOOL set_material_param MATERIALS RW "Set a scalar, vector, or texture parameter on a material instance."
+  FORWARD
+  HANDLER FMaterialCommands
+  MODULE materials
+  LEVEL 2
+  BLAST 2
+  EXPECT "ok"
+  TAG experimental
+  ARG path str "/Game/... path to the UMaterialInstanceConstant asset"
+  ARG param str "Parameter name"
+  ARG value str "Value (scalar: float, vector: R,G,B,A, texture: /Game/... path)"
+END
+
+TOOL assign_material MATERIALS RW "Assign a material to a mesh slot on the named actor."
+  FORWARD
+  HANDLER FMaterialCommands
+  MODULE materials
+  LEVEL 2
+  BLAST 2
+  EXPECT "ok"
+  TAG experimental
+  TAG undo
+  ARG label str "Actor display label"
+  ARG material str "/Game/... material asset path"
+  ARG slot int DEFAULT 0 "Material slot index"
+END
+
+TOOL list_material_params MATERIALS RO "List all exposed parameters (scalar, vector, texture) of a material."
+  FORWARD
+  HANDLER FMaterialCommands
+  MODULE materials
+  LEVEL 2
+  TAG experimental
+  ARG path str "/Game/... path to the material asset"
+END
+
+# ── Animation ─────────────────────────────────────────────────────────────────
+
+TOOL list_anims ANIMATION RO "List UAnimSequence assets compatible with the skeleton on the named actor."
+  FORWARD
+  HANDLER FAnimationCommands
+  MODULE animation
+  LEVEL 2
+  TAG experimental
+  ARG label str "Actor display label (must have USkeletalMeshComponent)"
+END
+
+TOOL play_anim ANIMATION RW "Play an animation on the named actor's SkeletalMeshComponent."
+  FORWARD
+  HANDLER FAnimationCommands
+  MODULE animation
+  LEVEL 2
+  BLAST 2
+  EXPECT "ok"
+  TAG experimental
+  ARG label str "Actor display label"
+  ARG anim_path str "/Game/... path to UAnimSequence asset"
+  ARG loop bool DEFAULT False "Loop the animation"
+  ARG speed float DEFAULT 1.0 "Playback rate"
+END
+
+TOOL stop_anim ANIMATION RW "Stop the current animation on the named actor."
+  FORWARD
+  HANDLER FAnimationCommands
+  MODULE animation
+  LEVEL 2
+  BLAST 1
+  EXPECT "ok"
+  TAG experimental
+  ARG label str "Actor display label"
+END
+
+TOOL get_anim ANIMATION RO "Get metadata for an animation asset: duration, track count, skeleton."
+  FORWARD
+  HANDLER FAnimationCommands
+  MODULE animation
+  LEVEL 2
+  TAG experimental
+  ARG anim_path str "/Game/... path to UAnimSequence asset"
+END
+
+TOOL set_anim_property ANIMATION RW "Set a property on an AnimInstance variable by name."
+  FORWARD
+  HANDLER FAnimationCommands
+  MODULE animation
+  LEVEL 3
+  BLAST 2
+  EXPECT "ok"
+  TAG experimental
+  ARG label str "Actor display label"
+  ARG prop str "AnimInstance variable name"
+  ARG value str "New value as string"
+END
+
+# ── VFX ───────────────────────────────────────────────────────────────────────
+
+TOOL get_niagara VFX RO "Get UNiagaraSystem info and exposed parameters on the named actor."
+  FORWARD
+  HANDLER FVFXCommands
+  MODULE vfx
+  LEVEL 3
+  TAG experimental
+  ARG label str "Actor display label (must have UNiagaraComponent)"
+END
+
+TOOL set_niagara_param VFX RW "Set an exposed parameter on a UNiagaraComponent by name and type."
+  FORWARD
+  HANDLER FVFXCommands
+  MODULE vfx
+  LEVEL 3
+  BLAST 2
+  EXPECT "ok"
+  TAG experimental
+  ARG label str "Actor display label"
+  ARG param str "Parameter name (from exposed FNiagaraVariable)"
+  ARG value str "Value as string (float, vec3: X,Y,Z, bool, int, color: R,G,B,A)"
+END
+
+TOOL play_niagara VFX RW "Activate the Niagara system on the named actor (resets first)."
+  FORWARD
+  HANDLER FVFXCommands
+  MODULE vfx
+  LEVEL 3
+  BLAST 1
+  EXPECT "ok"
+  TAG experimental
+  ARG label str "Actor display label"
+END
+
+TOOL stop_niagara VFX RW "Deactivate the Niagara system on the named actor."
+  FORWARD
+  HANDLER FVFXCommands
+  MODULE vfx
+  LEVEL 3
+  BLAST 1
+  EXPECT "ok"
+  TAG experimental
+  ARG label str "Actor display label"
+END
+
+# ── Timeline ──────────────────────────────────────────────────────────────────
+
+TOOL get_sequence TIMELINE RO "Get tracks and metadata for a ULevelSequence asset."
+  FORWARD
+  HANDLER FTimelineCommands
+  MODULE timeline
+  LEVEL 3
+  TAG experimental
+  ARG path str "/Game/... path to ULevelSequence asset"
+END
+
+TOOL add_track TIMELINE RW "Add a track to a ULevelSequence. Returns track index."
+  FORWARD
+  HANDLER FTimelineCommands
+  MODULE timeline
+  LEVEL 3
+  BLAST 2
+  EXPECT "added:"
+  TAG experimental
+  ARG path str "/Game/... path to ULevelSequence asset"
+  ARG track_type str "Track type (e.g. MovieSceneFloatTrack, MovieSceneTransformTrack)"
+  ARG target str DEFAULT '' "Target actor label and property (e.g. PlayerCharacter:Location)"
+END
+
+TOOL set_key TIMELINE RW "Set a keyframe on a track section in a ULevelSequence."
+  FORWARD
+  HANDLER FTimelineCommands
+  MODULE timeline
+  LEVEL 3
+  BLAST 2
+  EXPECT "ok"
+  TAG experimental
+  ARG path str "/Game/... path to ULevelSequence asset"
+  ARG track int "Track index (from get_sequence)"
+  ARG time float "Time in seconds"
+  ARG value str "Keyframe value as string"
+END
+
+TOOL get_keys TIMELINE RO "Get all keyframes on a track in a ULevelSequence."
+  FORWARD
+  HANDLER FTimelineCommands
+  MODULE timeline
+  LEVEL 3
+  TAG experimental
+  ARG path str "/Game/... path to ULevelSequence asset"
+  ARG track int "Track index"
+END
+
+TOOL play_sequence TIMELINE RW "Open sequencer and begin playback of a ULevelSequence."
+  FORWARD
+  HANDLER FTimelineCommands
+  MODULE timeline
+  LEVEL 3
+  BLAST 2
+  EXPECT "ok"
+  TAG experimental
+  ARG path str "/Game/... path to ULevelSequence asset"
+  ARG from_time float DEFAULT 0.0 "Start time in seconds"
+END
+
+TOOL stop_sequence TIMELINE RW "Stop sequencer playback."
+  FORWARD
+  HANDLER FTimelineCommands
+  MODULE timeline
+  LEVEL 3
+  BLAST 1
+  EXPECT "ok"
+  TAG experimental
+  ARG path str "/Game/... path to ULevelSequence asset"
+END
+
+# ── Blueprint ─────────────────────────────────────────────────────────────────
+
+TOOL get_bp BLUEPRINT RO "Get metadata for a Blueprint asset: parent class, variables, functions."
+  FORWARD
+  HANDLER FBlueprintCommands
+  MODULE blueprint
+  LEVEL 2
+  TAG experimental
+  ARG path str "/Game/... path to UBlueprint asset"
+END
+
+TOOL list_bp_variables BLUEPRINT RO "List all editable variables in a Blueprint's class defaults."
+  FORWARD
+  HANDLER FBlueprintCommands
+  MODULE blueprint
+  LEVEL 2
+  TAG experimental
+  ARG path str "/Game/... path to UBlueprint asset"
+END
+
+TOOL set_bp_variable BLUEPRINT RW "Set a default variable value on a Blueprint's Class Default Object."
+  FORWARD
+  HANDLER FBlueprintCommands
+  MODULE blueprint
+  LEVEL 2
+  BLAST 2
+  EXPECT "ok"
+  TAG experimental
+  TAG undo
+  ARG path str "/Game/... path to UBlueprint asset"
+  ARG variable str "Variable name"
+  ARG value str "New default value as string"
+END
+
+TOOL compile_bp BLUEPRINT RW "Compile a Blueprint and return errors/warnings from FCompilerResultsLog."
+  FORWARD
+  HANDLER FBlueprintCommands
+  MODULE blueprint
+  LEVEL 2
+  BLAST 1
+  EXPECT "ok"
+  TAG experimental
+  ARG path str "/Game/... path to UBlueprint asset"
+END
+
+# ── Viewport ──────────────────────────────────────────────────────────────────
+
+TOOL screenshot VIEWPORT RO "Capture the active editor viewport as base64 PNG."
+  FORWARD
+  HANDLER FViewportCommands
+  MODULE viewport
+  LEVEL 1
+  TAG experimental
+END
+
+TOOL set_camera VIEWPORT RW "Set the editor viewport camera location and rotation."
+  FORWARD
+  HANDLER FViewportCommands
+  MODULE viewport
+  LEVEL 2
+  BLAST 1
+  EXPECT "ok"
+  TAG experimental
+  ARG location str DEFAULT '' "X,Y,Z world location (empty = keep)"
+  ARG rotation str DEFAULT '' "Pitch,Yaw,Roll in degrees (empty = keep)"
+END
+
+TOOL get_camera VIEWPORT RO "Get the editor viewport camera location, rotation, and FOV."
+  FORWARD
+  HANDLER FViewportCommands
+  MODULE viewport
+  LEVEL 2
+  TAG experimental
+END
+
+# ── Console ───────────────────────────────────────────────────────────────────
+
+TOOL get_log CONSOLE RO "Get the last N log entries from the plugin's FOutputDevice capture buffer."
+  FORWARD
+  HANDLER FConsoleCommands
+  MODULE console
+  LEVEL 1
+  TAG experimental
+  ARG count int DEFAULT 50 "Number of recent entries"
+  ARG level str DEFAULT 'all' "Filter: all, warning, error"
+END
+
+TOOL execute_console_cmd CONSOLE RW "Execute an Unreal console command via GEditor->Exec()."
+  FORWARD
+  HANDLER FConsoleCommands
+  MODULE console
+  LEVEL 2
+  BLAST 2
+  EXPECT "ok"
+  TAG experimental
+  ARG cmd str "Console command string (e.g. stat fps, r.setres 1920x1080)"
+END
+
+# ── Play ──────────────────────────────────────────────────────────────────────
+
+TOOL start_pie PLAY RW "Request Play In Editor (PIE) session. PIE starts on next engine tick."
+  FORWARD
+  HANDLER FPlayModeCommands
+  MODULE play
+  LEVEL 2
+  BLAST 2
+  EXPECT "ok"
+  TAG experimental
+  ARG simulate bool DEFAULT False "True = simulate mode (no player controller)"
+END
+
+TOOL stop_pie PLAY RW "Request end of the current PIE session."
+  FORWARD
+  HANDLER FPlayModeCommands
+  MODULE play
+  LEVEL 2
+  BLAST 1
+  EXPECT "ok"
+  TAG experimental
+END
+
+TOOL is_playing PLAY RO "Get current PIE state: 'stopped', 'playing', or 'simulating'."
+  FORWARD
+  HANDLER FPlayModeCommands
+  MODULE play
+  LEVEL 1
+  TAG experimental
+END
+
+# ── Assets ────────────────────────────────────────────────────────────────────
+
+TOOL list_assets ASSETS RO "List assets under a /Game/... path, optionally filtered by class."
+  FORWARD
+  HANDLER FAssetCommands
+  MODULE assets
+  LEVEL 2
+  TAG experimental
+  ARG path str DEFAULT '/Game/' "Root /Game/... path to list"
+  ARG class_filter str DEFAULT '' "Asset class filter (e.g. StaticMesh, Material)"
+  ARG recursive bool DEFAULT True "Include subdirectories"
+END
+
+TOOL import_asset ASSETS RW "Trigger asset import for a file on disk into the /Game/... path."
+  FORWARD
+  HANDLER FAssetCommands
+  MODULE assets
+  LEVEL 3
+  BLAST 2
+  EXPECT "ok"
+  TAG experimental
+  ARG source_path str "Absolute disk path to the source file"
+  ARG dest_path str "/Game/... destination folder path"
+END
+
+TOOL get_asset_info ASSETS RO "Get metadata for an asset: class, package name, tags, file size."
+  FORWARD
+  HANDLER FAssetCommands
+  MODULE assets
+  LEVEL 2
+  TAG experimental
+  ARG path str "/Game/... path to the asset"
+END
+
+# ── System ────────────────────────────────────────────────────────────────────
+
+TOOL ping SYSTEM RO "Health-check: returns 'pong' with plugin version and engine version."
+  FORWARD
+  HANDLER FSystemCommands
+  MODULE system
+  LEVEL ALWAYS
+  TAG experimental
+END
+
+TOOL get_version SYSTEM RO "Get plugin version, Unreal Engine version, and project name."
+  FORWARD
+  HANDLER FSystemCommands
+  MODULE system
+  LEVEL ALWAYS
+  TAG experimental
+END
+
+TOOL sync_ue SYSTEM RW "Trigger LiveCoding / HotReload compile and wait for result."
+  FORWARD
+  HANDLER FSystemCommands
+  MODULE system
+  LEVEL ALWAYS
+  BLAST 2
+  EXPECT "ok"
+  TAG experimental
+  ARG timeout float DEFAULT 60.0 "Compile timeout in seconds"
+END
+
+TOOL get_compile_status SYSTEM RO "Get current compile state and any Blueprint/C++ errors."
+  FORWARD
+  HANDLER FSystemCommands
+  MODULE system
+  LEVEL ALWAYS
+  TAG experimental
 END
