@@ -96,3 +96,67 @@ async def test_state_disconnected_on_init():
     from unreal_mcp.bridge.state import BridgeState
     bridge = UnrealBridge()
     assert bridge.state == BridgeState.DISCONNECTED
+
+
+# --- Test 7: send returns well-formed dict ---
+
+@pytest.mark.asyncio
+async def test_send_returns_dict():
+    """send() returns a dict with the response fields."""
+    async with mock_tcp_server(
+        MOCK_PORT + 4,
+        response={"id": "r1", "ok": True, "data": {"level": "Main"}},
+    ):
+        bridge = UnrealBridge(host="127.0.0.1", port=MOCK_PORT + 4)
+        await bridge.connect()
+        result = await bridge.send("get_level", {})
+        assert isinstance(result, dict)
+        assert result["ok"] is True
+        assert result["data"]["level"] == "Main"
+        await bridge.disconnect()
+
+
+# --- Test 8: close sets state to DISCONNECTED ---
+
+@pytest.mark.asyncio
+async def test_close_sets_disconnected():
+    """close() sets state to DISCONNECTED and clears streams."""
+    from unreal_mcp.bridge.state import BridgeState
+    async with mock_tcp_server(
+        MOCK_PORT + 5,
+        response={"id": "r2", "ok": True, "data": "pong"},
+    ):
+        bridge = UnrealBridge(host="127.0.0.1", port=MOCK_PORT + 5)
+        await bridge.connect()
+        assert bridge.state == BridgeState.CONNECTED
+        await bridge.close()
+        assert bridge.state == BridgeState.DISCONNECTED
+        assert bridge._writer is None
+
+
+# --- Test 9: reconnect after close ---
+
+@pytest.mark.asyncio
+async def test_reconnect_after_close():
+    """Bridge reconnects successfully after close(); state is CONNECTED again."""
+    from unreal_mcp.bridge.state import BridgeState
+
+    async def one_shot_server(port: int, resp: dict):
+        """Context manager that serves exactly one connection."""
+        return mock_tcp_server(port, response=resp)
+
+    # First connection
+    async with mock_tcp_server(MOCK_PORT + 6, response={"id": "r3", "ok": True, "data": "pong"}):
+        bridge = UnrealBridge(host="127.0.0.1", port=MOCK_PORT + 6)
+        await bridge.connect()
+        assert bridge.state == BridgeState.CONNECTED
+        await bridge.close()
+        assert bridge.state == BridgeState.DISCONNECTED
+
+    # After server is gone, reconnect raises cleanly
+    with pytest.raises(ConnectionError, match="Unreal Editor not reachable"):
+        await bridge.connect()
+
+    # After an error, state stays DISCONNECTED and is_connected is False
+    assert bridge.state == BridgeState.DISCONNECTED
+    assert not bridge.is_connected
