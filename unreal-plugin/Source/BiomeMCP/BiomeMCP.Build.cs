@@ -24,7 +24,6 @@ public class BiomeMCP : ModuleRules
             "DeveloperSettings", // UDeveloperSettings
         });
 
-        // Editor-only plugin — never shipped in cooked builds
-        bEditorModule = true;
+        // Editor-only: module Type=Editor in .uplugin ensures this never ships in cooked builds
     }
 }

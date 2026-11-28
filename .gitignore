@@ -18,3 +18,14 @@ ue-test-project/Saved/
 
 # macOS
 .DS_Store
+
+# UE test project build artifacts
+uetestproject/Binaries/
+uetestproject/DerivedDataCache/
+uetestproject/Intermediate/
+uetestproject/Saved/
+uetestproject/Plugins/*/Binaries/
+uetestproject/Plugins/*/Intermediate/
+*.dylib
+*.target
+*.modules

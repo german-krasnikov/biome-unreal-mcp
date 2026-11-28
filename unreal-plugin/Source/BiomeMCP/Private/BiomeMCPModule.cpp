@@ -3,7 +3,7 @@
 #include "ConnectionHandler.h"
 #include "ProtocolConstants.h"
 #include "Misc/CoreDelegates.h"
-#include "Ticker.h"
+#include "Containers/Ticker.h"
 
 DEFINE_LOG_CATEGORY(LogBiomeMCP);
 IMPLEMENT_MODULE(FBiomeMCPModule, BiomeMCP)

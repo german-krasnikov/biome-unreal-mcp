@@ -26,8 +26,14 @@ FString JsonHelper::Event(const FString& EventName, const FString& Reason)
 
 FString JsonHelper::ExtractString(const FString& Json, const FString& Key)
 {
+    // Try without space first ("key":"val"), then with space ("key": "val")
     FString Pattern = FString::Printf(TEXT("\"%s\":\""), *Key);
     int32 Start = Json.Find(Pattern, ESearchCase::CaseSensitive);
+    if (Start == INDEX_NONE)
+    {
+        Pattern = FString::Printf(TEXT("\"%s\": \""), *Key);
+        Start = Json.Find(Pattern, ESearchCase::CaseSensitive);
+    }
     if (Start == INDEX_NONE) return TEXT("");
     Start += Pattern.Len();
     int32 End = Json.Find(TEXT("\""), ESearchCase::CaseSensitive,

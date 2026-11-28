@@ -6,7 +6,7 @@
 
 namespace BiomeMCP
 {
-    constexpr int32 DefaultPort = 9700;
+    constexpr int32 DefaultPort = 9800;
     constexpr int32 MaxFrameBytes = 4194304;
     constexpr int32 HeartbeatIntervalS = 30;
     constexpr int32 HeartbeatTimeoutS = 10;
@@ -18,8 +18,8 @@ namespace BiomeMCP
     constexpr const TCHAR* ProtocolVersion = TEXT("1.0");
     constexpr int32 MaxBindAttempts = 6;
     constexpr int32 BindRetryDelayMs = 400;
-    constexpr int32 PortScanStart = 9701;
-    constexpr int32 PortScanEnd = 9799;
+    constexpr int32 PortScanStart = 9801;
+    constexpr int32 PortScanEnd = 9899;
     constexpr int32 SyncBuildTimeoutS = 120;
     constexpr int32 SyncReconnectTimeoutS = 60;
     constexpr int32 SyncReconnectPollS = 2;
