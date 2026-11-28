@@ -48,6 +48,67 @@ def generate_catalog(tools: list) -> str:
     return "".join(lines)
 
 
+def _py_type(t: str) -> str:
+    return t
+
+
+def _py_sig(args: list) -> str:
+    parts = []
+    for a in args:
+        ann = _py_type(a["type"])
+        if a["required"]:
+            parts.append(f"{a['name']}: {ann}")
+        else:
+            d = a["default"]
+            if d is biome_parser._NO_DEFAULT or d is None:
+                parts.append(f"{a['name']}: {ann} = None")
+            elif isinstance(d, str):
+                parts.append(f"{a['name']}: {ann} = {d!r}")
+            elif isinstance(d, bool):
+                parts.append(f"{a['name']}: {ann} = {d}")
+            else:
+                parts.append(f"{a['name']}: {ann} = {d!r}")
+    return ", ".join(parts)
+
+
+def _build_args_dict(args: list) -> str:
+    if not args:
+        return "{}"
+    pairs = []
+    for a in args:
+        pairs.append(f'"{a["name"]}": {a["name"]}')
+    return "{" + ", ".join(pairs) + "}"
+
+
+def generate_server(tools: list) -> str:
+    """Generate _generated_server.py: register_all with @mcp.tool() for every DSL tool."""
+    modules_seen: list[str] = []
+    for t in tools:
+        m = t.get("module")
+        if m and m not in modules_seen:
+            modules_seen.append(m)
+
+    lines = [_HEADER]
+    lines.append("import json\n\n\n")
+
+    lines.append("def register_all(mcp, bridge):\n")
+    lines.append('    """Register all 107 MCP tools from DSL catalog."""\n\n')
+
+    for t in tools:
+        sig = _py_sig(t["args"])
+        summary = t["summary"]
+        args_dict = _build_args_dict(t["args"])
+        cmd = t.get("cmd") or t["name"]
+
+        lines.append("    @mcp.tool()\n")
+        lines.append(f"    async def {t['name']}({sig}) -> str:\n")
+        lines.append(f'        """{summary}"""\n')
+        lines.append(f'        result = await bridge.send("{cmd}", {args_dict})\n')
+        lines.append("        return json.dumps(result) if isinstance(result, dict) else str(result)\n\n")
+
+    return "".join(lines)
+
+
 def generate_cpp_router(tools: list) -> str:
     """Generate CommandRouter.g.cpp: DispatchGenerated if-chain."""
     forward_tools = [t for t in tools if t.get("forward")]

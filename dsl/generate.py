@@ -2,6 +2,7 @@
 
 Outputs:
   server/src/unreal_mcp/tools/_generated_catalog.py
+  server/src/unreal_mcp/tools/_generated_server.py
   unreal-plugin/Source/BiomeMCP/Private/Generated/CommandRouter.g.cpp
   unreal-plugin/Source/BiomeMCP/Private/Generated/ToolRoster.g.cpp
   server/src/unreal_mcp/tools/_generated_protocol.py         (via generate_protocol)
@@ -17,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import biome_parser  # noqa: E402
-from generate_catalog import generate_catalog, generate_cpp_router, generate_cpp_tool_roster  # noqa: E402
+from generate_catalog import generate_catalog, generate_server, generate_cpp_router, generate_cpp_tool_roster  # noqa: E402
 from generate_protocol import (  # noqa: E402
     generate_protocol_py, generate_protocol_cpp,
     _DEFAULT_PROTOCOL_BIOME, _DEFAULT_PY_OUT, _DEFAULT_CPP_OUT,
@@ -45,6 +46,7 @@ def check_mode(biome: Path, out_dir: Path, router_out: Path) -> int:
 
     checks = [
         (out_dir / "_generated_catalog.py", generate_catalog(tools)),
+        (out_dir / "_generated_server.py", generate_server(tools)),
         (router_out / "CommandRouter.g.cpp", generate_cpp_router(tools)),
         (router_out / "ToolRoster.g.cpp", generate_cpp_tool_roster(tools)),
         (Path(_DEFAULT_PY_OUT), generate_protocol_py(consts)),
@@ -85,6 +87,10 @@ def main() -> None:
     catalog_path = out / "_generated_catalog.py"
     catalog_path.write_text(generate_catalog(tools))
     print(f"  → {catalog_path}")
+
+    server_path = out / "_generated_server.py"
+    server_path.write_text(generate_server(tools))
+    print(f"  → {server_path}")
 
     # C++ output
     router_path = router_out / "CommandRouter.g.cpp"

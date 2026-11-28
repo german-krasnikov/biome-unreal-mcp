@@ -13,6 +13,7 @@ PROJECT_ROOT = Path(__file__).parent.parent.parent
 DSL_DIR = PROJECT_ROOT / "dsl"
 BIOME_FILE = DSL_DIR / "unreal-tools.biome"
 GENERATED_CATALOG = PROJECT_ROOT / "server" / "src" / "unreal_mcp" / "tools" / "_generated_catalog.py"
+GENERATED_SERVER = PROJECT_ROOT / "server" / "src" / "unreal_mcp" / "tools" / "_generated_server.py"
 GENERATED_CPP_ROUTER = PROJECT_ROOT / "unreal-plugin" / "Source" / "BiomeMCP" / "Private" / "Generated" / "CommandRouter.g.cpp"
 GENERATED_CPP_ROSTER = PROJECT_ROOT / "unreal-plugin" / "Source" / "BiomeMCP" / "Private" / "Generated" / "ToolRoster.g.cpp"
 
@@ -85,6 +86,22 @@ def test_generated_catalog_has_107_tools():
     exec(compile(content, "<generated>", "exec"), ns)  # noqa: S102
     catalog = ns.get("TOOL_CATALOG", {})
     assert len(catalog) == 107, f"Expected 107 tools in TOOL_CATALOG, got {len(catalog)}"
+
+
+def test_generated_server_has_107_tools():
+    """Generated server must register all 107 tools via @mcp.tool()."""
+    subprocess.run(["python", "dsl/generate.py"], cwd=str(PROJECT_ROOT), check=True)
+    content = GENERATED_SERVER.read_text()
+    assert content.count("@mcp.tool()") == 107, (
+        f"Expected 107 @mcp.tool() in _generated_server.py, got {content.count('@mcp.tool()')}"
+    )
+
+
+def test_generated_server_has_register_all():
+    """Generated server must define register_all(mcp, bridge)."""
+    subprocess.run(["python", "dsl/generate.py"], cwd=str(PROJECT_ROOT), check=True)
+    content = GENERATED_SERVER.read_text()
+    assert "def register_all(mcp, bridge):" in content
 
 
 def test_generated_cpp_router_exists():
