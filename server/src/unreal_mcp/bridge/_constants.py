@@ -1,7 +1,9 @@
-"""Shared constants for bridge internals — Unreal tuning."""
+"""Shared constants for bridge internals — derived from protocol single source of truth."""
 from ..constants import STARTUP_GRACE_S
+from ..tools._generated_protocol import (
+    BACKOFF_MAX_S as _BACKOFF_MAX_S,
+    BACKOFF_MIN_S as _BACKOFF_MIN_S,
+    MAX_FRAME_BYTES as _MAX_FRAME_BYTES,
+)
 
-_BACKOFF_MIN_S: float = 5.0
-_BACKOFF_MAX_S: float = 60.0
 _HARD_DEADLINE_S: float = STARTUP_GRACE_S * 5  # UE editor starts slower
-_MAX_FRAME_BYTES: int = 10 * 1024 * 1024

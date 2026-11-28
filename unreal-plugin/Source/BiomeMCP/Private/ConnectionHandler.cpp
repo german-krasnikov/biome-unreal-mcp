@@ -59,8 +59,11 @@ int32 FConnectionHandler::FindFallbackPort(int32 Preferred)
     for (int32 P = BiomeMCP::PortScanStart; P <= BiomeMCP::PortScanEnd; ++P)
     {
         if (TryBind(P)) return P;
-        ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM)->DestroySocket(ListenSocket);
-        ListenSocket = nullptr;
+        if (ListenSocket)  // TryBind may leave nullptr on failure
+        {
+            ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM)->DestroySocket(ListenSocket);
+            ListenSocket = nullptr;
+        }
     }
     return 0;
 }
@@ -199,7 +202,15 @@ void FConnectionHandler::HandleClient(TSharedPtr<FClientSession> Session)
 
         // 4. All other commands → GameThread
         GameThreadQueue.Enqueue(FPendingCommand{Json, Session});
-        Session->ResultReady->Wait();  // block until GameThread sets result
+        // 30-second deadline prevents deadlock if GameThread never drains
+        constexpr uint32 kResultTimeoutMs = 30 * 1000;
+        bool bTimedOut = !Session->ResultReady->Wait(kResultTimeoutMs);
+        if (bTimedOut)
+        {
+            FString Id = JsonHelper::ExtractString(Json, TEXT("id"));
+            Wire::Send(Session->Socket, JsonHelper::Error(Id, TEXT("Command timed out")));
+            break;
+        }
 
         // 5. Write response
         FString Result;
@@ -210,17 +221,18 @@ void FConnectionHandler::HandleClient(TSharedPtr<FClientSession> Session)
         if (!Wire::Send(Session->Socket, Result)) break;
     }
 
-    // Cleanup
-    if (Session->Socket)
+    // Cleanup — hold SessionsLock to avoid double-close race with Stop()
     {
-        Session->Socket->Close();
-        ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM)
-            ->DestroySocket(Session->Socket);
-        Session->Socket = nullptr;
+        FScopeLock Lock(&SessionsLock);
+        if (Session->Socket)
+        {
+            Session->Socket->Close();
+            ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM)
+                ->DestroySocket(Session->Socket);
+            Session->Socket = nullptr;
+        }
+        ActiveSessions.RemoveSingle(Session);
     }
-
-    FScopeLock Lock(&SessionsLock);
-    ActiveSessions.RemoveSingle(Session);
 }
 
 

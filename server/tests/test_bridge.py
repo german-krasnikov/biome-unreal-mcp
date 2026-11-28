@@ -58,33 +58,39 @@ async def test_connect_refused_raises_connection_error():
 
 @pytest.mark.asyncio
 async def test_framing_round_trip():
-    """4-byte BE length prefix + UTF-8 JSON payload encodes and decodes correctly.
-
-    Tests biome_mcp.transport.framing directly — no bridge instantiation needed.
-    """
-    import struct, json
-    from biome_mcp.transport.framing import frame_write, frame_read_with_timeout
+    """frame_write + frame_read perform a real encode/decode round-trip."""
+    import json
+    from biome_mcp.transport.framing import frame_read, frame_write
 
     payload = {"id": "t1", "cmd": "ping", "args": {}}
     data = json.dumps(payload).encode()
-    framed = struct.pack(">I", len(data)) + data
 
-    # Verify 4-byte header encodes length correctly
-    (length,) = struct.unpack(">I", framed[:4])
-    assert length == len(data)
+    # Write via library function into an in-memory buffer
+    buf = bytearray()
 
-    # Verify payload decodes correctly
-    decoded = json.loads(framed[4:4 + length])
+    class _MockWriter:
+        def write(self, b: bytes) -> None:
+            buf.extend(b)
+
+    frame_write(_MockWriter(), data)
+
+    # Read back via library function using an in-memory StreamReader
+    reader = asyncio.StreamReader()
+    reader.feed_data(bytes(buf))
+    body = await frame_read(reader)
+
+    decoded = json.loads(body)
     assert decoded["cmd"] == "ping"
+    assert decoded["id"] == "t1"
 
 
-# --- Test 5: send queues during reconnect ---
+# --- Test 5: send before connect ---
 
 @pytest.mark.asyncio
 async def test_send_before_connect_raises():
-    """send() without connect() raises an appropriate error."""
+    """send() without connect() raises ConnectionError (not generic exceptions)."""
     bridge = UnrealBridge(host="127.0.0.1", port=MOCK_PORT + 3)
-    with pytest.raises((ConnectionError, NotImplementedError, RuntimeError)):
+    with pytest.raises(ConnectionError):
         await bridge.send("ping", {})
 
 
@@ -160,3 +166,49 @@ async def test_reconnect_after_close():
     # After an error, state stays DISCONNECTED and is_connected is False
     assert bridge.state == BridgeState.DISCONNECTED
     assert not bridge.is_connected
+
+
+# --- Test 10: constants aligned with protocol (Major fix #1) ---
+
+def test_bridge_constants_match_protocol():
+    """bridge/_constants.py must derive its values from _generated_protocol, not hardcode."""
+    from unreal_mcp.bridge._constants import _MAX_FRAME_BYTES, _BACKOFF_MIN_S, _BACKOFF_MAX_S
+    from unreal_mcp.tools._generated_protocol import (
+        MAX_FRAME_BYTES, BACKOFF_MIN_S, BACKOFF_MAX_S,
+    )
+    assert _MAX_FRAME_BYTES == MAX_FRAME_BYTES, (
+        f"_MAX_FRAME_BYTES {_MAX_FRAME_BYTES} != protocol {MAX_FRAME_BYTES}"
+    )
+    assert _BACKOFF_MIN_S == BACKOFF_MIN_S, (
+        f"_BACKOFF_MIN_S {_BACKOFF_MIN_S} != protocol {BACKOFF_MIN_S}"
+    )
+    assert _BACKOFF_MAX_S == BACKOFF_MAX_S, (
+        f"_BACKOFF_MAX_S {_BACKOFF_MAX_S} != protocol {BACKOFF_MAX_S}"
+    )
+
+
+def test_session_timeout_protocol_value_is_300():
+    """SESSION_TIMEOUT in _generated_protocol must be 300 (not the stale 120.0)."""
+    from unreal_mcp.tools._generated_protocol import SESSION_TIMEOUT
+    assert SESSION_TIMEOUT == 300
+
+
+# --- Test 11: DSL parser handles standalone CATEGORY and SUMMARY (Major fix #2) ---
+
+def test_parser_handles_category_and_summary():
+    """parse_biome must capture standalone CATEGORY/SUMMARY lines per tool."""
+    import sys
+    from pathlib import Path
+    dsl_dir = str(Path(__file__).parent.parent.parent / "dsl")
+    if dsl_dir not in sys.path:
+        sys.path.insert(0, dsl_dir)
+    import biome_parser  # renamed from parser.py (M2 fix)
+
+    biome_path = Path(__file__).parent.parent.parent / "dsl" / "unreal-tools.biome"
+    tools = biome_parser.parse_biome(biome_path)
+
+    ping = next((t for t in tools if t["name"] == "ping"), None)
+    assert ping is not None, "ping tool not found"
+    assert ping["category"] == "SYSTEM", f"expected SYSTEM, got {ping['category']!r}"
+    assert ping["summary"] != "", "SUMMARY must not be empty"
+    assert "pong" in ping["summary"].lower() or "verify" in ping["summary"].lower()
