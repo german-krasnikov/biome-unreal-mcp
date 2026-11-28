@@ -1,0 +1,18 @@
+SURFACE unreal-tools
+# biome-ue-mcp tool catalog — Phase 0 skeleton
+
+TOOL ping
+  CATEGORY SYSTEM
+  LEVEL ALWAYS
+  CMD ping
+  FORWARD
+  SUMMARY Returns "pong". Verify connection.
+END
+
+TOOL get_version
+  CATEGORY SYSTEM
+  LEVEL ALWAYS
+  CMD get_version
+  FORWARD
+  SUMMARY Returns Unreal Engine version string.
+END

@@ -1,0 +1,20 @@
+# Python
+server/.venv/
+server/src/unreal_mcp/tools/__pycache__/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# C++ / Unreal
+unreal-plugin/Binaries/
+unreal-plugin/Intermediate/
+ue-test-project/Binaries/
+ue-test-project/Intermediate/
+ue-test-project/DerivedDataCache/
+ue-test-project/Saved/
+*.sln
+*.suo
+.vs/
+
+# macOS
+.DS_Store

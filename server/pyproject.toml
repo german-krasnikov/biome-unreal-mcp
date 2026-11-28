@@ -1,0 +1,28 @@
+[project]
+name = "biome-ue-mcp"
+version = "0.1.0"
+description = "MCP server for Unreal Engine 5 Editor automation"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=1.28.0",
+    "biome-mcp>=0.1.0",
+    "pytest-asyncio>=0.23.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/unreal_mcp"]
+
+[project.scripts]
+unreal-biome-mcp = "unreal_mcp.cli:main"
+ubiome-ue = "unreal_mcp.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.uv.sources]
+biome-mcp = { path = "../../biome-mcp" }
