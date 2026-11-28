@@ -18,7 +18,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import biome_parser  # noqa: E402
-from generate_catalog import generate_catalog, generate_server, generate_cpp_router, generate_cpp_tool_roster  # noqa: E402
+from generate_catalog import (  # noqa: E402
+    generate_catalog, generate_server, generate_cpp_router, generate_cpp_tool_roster,
+    generate_blast, generate_effort_levels, generate_expect,
+    generate_help, generate_reads, generate_tags,
+)
 from generate_protocol import (  # noqa: E402
     generate_protocol_py, generate_protocol_cpp,
     _DEFAULT_PROTOCOL_BIOME, _DEFAULT_PY_OUT, _DEFAULT_CPP_OUT,
@@ -47,6 +51,12 @@ def check_mode(biome: Path, out_dir: Path, router_out: Path) -> int:
     checks = [
         (out_dir / "_generated_catalog.py", generate_catalog(tools)),
         (out_dir / "_generated_server.py", generate_server(tools)),
+        (out_dir / "_generated_blast.py", generate_blast(tools)),
+        (out_dir / "_generated_effort_levels.py", generate_effort_levels(tools)),
+        (out_dir / "_generated_expect.py", generate_expect(tools)),
+        (out_dir / "_generated_help.py", generate_help(tools)),
+        (out_dir / "_generated_reads.py", generate_reads(tools)),
+        (out_dir / "_generated_tags.py", generate_tags(tools)),
         (router_out / "CommandRouter.g.cpp", generate_cpp_router(tools)),
         (router_out / "ToolRoster.g.cpp", generate_cpp_tool_roster(tools)),
         (Path(_DEFAULT_PY_OUT), generate_protocol_py(consts)),
@@ -91,6 +101,18 @@ def main() -> None:
     server_path = out / "_generated_server.py"
     server_path.write_text(generate_server(tools))
     print(f"  → {server_path}")
+
+    for name, gen_fn in [
+        ("_generated_blast.py", generate_blast),
+        ("_generated_effort_levels.py", generate_effort_levels),
+        ("_generated_expect.py", generate_expect),
+        ("_generated_help.py", generate_help),
+        ("_generated_reads.py", generate_reads),
+        ("_generated_tags.py", generate_tags),
+    ]:
+        p = out / name
+        p.write_text(gen_fn(tools))
+        print(f"  → {p}")
 
     # C++ output
     router_path = router_out / "CommandRouter.g.cpp"

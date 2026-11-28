@@ -109,6 +109,117 @@ def generate_server(tools: list) -> str:
     return "".join(lines)
 
 
+def _example(tool: dict) -> str:
+    args = tool["args"]
+    if not args:
+        return f"{tool['name']}()"
+    required = [a for a in args if a["required"]]
+    shown = required[:1] if required else args[:1]
+    parts = []
+    for a in shown:
+        if a["type"] == "str":
+            parts.append(f"{a['name']}='example'")
+        elif a["type"] == "int":
+            parts.append(f"{a['name']}=1")
+        elif a["type"] == "float":
+            parts.append(f"{a['name']}=1.0")
+        else:
+            parts.append(f"{a['name']}=...")
+    return f"{tool['name']}({', '.join(parts)})"
+
+
+def generate_blast(tools: list) -> str:
+    lines = [_HEADER, "# Risk score 0-5; higher = more destructive mutation\n"]
+    lines.append("BLAST_RADIUS: dict = {\n")
+    for t in tools:
+        if t["blast"] is not None:
+            lines.append(f"    {t['name']!r}: {t['blast']},\n")
+    lines.append("}\n")
+    return "".join(lines)
+
+
+def generate_effort_levels(tools: list) -> str:
+    _ALWAYS = "ALWAYS"
+    by_level: dict[int, list] = {1: [], 2: [], 3: [], 4: []}
+    for t in tools:
+        lvl = t["level"]
+        if lvl == _ALWAYS or lvl is None:
+            continue
+        for n in range(lvl, 5):
+            by_level.setdefault(n, [])
+            if t["name"] not in by_level[n]:
+                by_level[n].append(t["name"])
+    lines = [_HEADER]
+    for n in range(1, 5):
+        names = by_level.get(n, [])
+        lines.append(f"_LEVEL_{n} = {names!r}\n")
+    lines.append(
+        "\nEFFORT_LEVELS: dict = {\n"
+        "    1: _LEVEL_1,\n"
+        "    2: _LEVEL_2,\n"
+        "    3: _LEVEL_3,\n"
+        "    4: _LEVEL_4,\n"
+        "    5: None,\n"
+        "}\n\n"
+    )
+    always = sorted(t["name"] for t in tools if t["level"] == _ALWAYS)
+    items = ", ".join(repr(n) for n in always)
+    lines.append(f"ALWAYS_VISIBLE: set = {{{items}}}\n")
+    return "".join(lines)
+
+
+def generate_expect(tools: list) -> str:
+    lines = [_HEADER, "# Success token for mutation verification\n"]
+    lines.append("EXPECT_RULES: dict = {\n")
+    for t in tools:
+        if t["expect"] is not None:
+            lines.append(f"    {t['name']!r}: {t['expect']!r},\n")
+    lines.append("}\n")
+    return "".join(lines)
+
+
+def generate_help(tools: list) -> str:
+    lines = [_HEADER, "TOOL_DOCS: dict = {\n"]
+    for t in tools:
+        args_dict = {}
+        for a in t["args"]:
+            desc = a["description"]
+            if not a["required"] and a["default"] not in (None, biome_parser._NO_DEFAULT):
+                desc = f"{desc} (default {a['default']!r})"
+            args_dict[a["name"]] = desc
+        example = _example(t)
+        lines.append(
+            f"    {t['name']!r}: {{\n"
+            f"        'summary': {t['summary']!r},\n"
+            f"        'args': {args_dict!r},\n"
+            f"        'example': {example!r},\n"
+            f"    }},\n"
+        )
+    lines.append("}\n")
+    return "".join(lines)
+
+
+def generate_reads(tools: list) -> str:
+    lines = [_HEADER, "# Read-only actions for multi-action tools\n"]
+    lines.append("ACTION_READS: dict = {\n")
+    for t in tools:
+        if t["reads"]:
+            read_set = ", ".join(repr(r) for r in sorted(t["reads"]))
+            lines.append(f"    {t['name']!r}: {{{read_set}}},\n")
+    lines.append("}\n")
+    return "".join(lines)
+
+
+def generate_tags(tools: list) -> str:
+    lines = [_HEADER, "TOOL_TAGS: dict = {\n"]
+    for t in tools:
+        if t["tags"]:
+            tag_set = ", ".join(repr(tag) for tag in sorted(t["tags"]))
+            lines.append(f"    {t['name']!r}: {{{tag_set}}},\n")
+    lines.append("}\n")
+    return "".join(lines)
+
+
 def generate_cpp_router(tools: list) -> str:
     """Generate CommandRouter.g.cpp: DispatchGenerated if-chain."""
     forward_tools = [t for t in tools if t.get("forward")]
