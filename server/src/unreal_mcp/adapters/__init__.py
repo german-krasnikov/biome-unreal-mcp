@@ -2,6 +2,7 @@
 from .actor_adapter import UnrealActorAdapter
 from .animation_adapter import UnrealAnimationAdapter
 from .asset_adapter import UnrealAssetAdapter
+from .batch_adapter import UnrealBatchAdapter
 from .compile_adapter import UnrealCompileAdapter
 from .component_adapter import UnrealComponentAdapter
 from .console_adapter import UnrealConsoleAdapter
@@ -14,8 +15,10 @@ from .project_settings_adapter import UnrealProjectSettingsAdapter
 from .property_adapter import UnrealPropertyAdapter
 from .scene_adapter import UnrealSceneAdapter
 from .signal_adapter import UnrealSignalAdapter
+from .testing_adapter import UnrealTestingAdapter
 from .timeline_adapter import UnrealTimelineAdapter
 from .transform_adapter import UnrealTransformAdapter
+from .verify_adapter import UnrealVerifyAdapter
 from .vfx_adapter import UnrealVFXAdapter
 from .viewport_adapter import UnrealViewportAdapter
 
@@ -23,6 +26,7 @@ __all__ = [
     "UnrealActorAdapter",
     "UnrealAnimationAdapter",
     "UnrealAssetAdapter",
+    "UnrealBatchAdapter",
     "UnrealCompileAdapter",
     "UnrealComponentAdapter",
     "UnrealConsoleAdapter",
@@ -35,8 +39,10 @@ __all__ = [
     "UnrealPropertyAdapter",
     "UnrealSceneAdapter",
     "UnrealSignalAdapter",
+    "UnrealTestingAdapter",
     "UnrealTimelineAdapter",
     "UnrealTransformAdapter",
+    "UnrealVerifyAdapter",
     "UnrealVFXAdapter",
     "UnrealViewportAdapter",
 ]
