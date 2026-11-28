@@ -7,6 +7,15 @@ import uuid
 
 from biome_mcp.transport.framing import frame_read, frame_write
 
+try:
+    from biome_editor.interfaces import IEditorBridge
+    from biome_editor.errors import EditorUnavailableError
+except ImportError:
+    from abc import ABC as IEditorBridge
+
+    class EditorUnavailableError(ConnectionError):
+        pass
+
 from ..constants import (
     CONNECT_TIMEOUT,
     DEFAULT_HOST,
@@ -17,7 +26,7 @@ from .state import BridgeState
 logger = logging.getLogger(__name__)
 
 
-class UnrealBridge:
+class UnrealBridge(IEditorBridge):
     """TCP client for Unreal Engine 5 Editor communication."""
 
     def __init__(
@@ -37,6 +46,18 @@ class UnrealBridge:
     def is_connected(self) -> bool:
         return self.state == BridgeState.CONNECTED
 
+    @property
+    def connected(self) -> bool:
+        return self.is_connected
+
+    @property
+    def status(self) -> str:
+        return f"UE {self.host}:{self.port} [{self.state.value}]"
+
+    @property
+    def transport_status(self) -> str:
+        return self.state.value
+
     async def connect(self) -> None:
         """Attempt TCP connection; raises ConnectionError if unavailable."""
         try:
@@ -46,7 +67,7 @@ class UnrealBridge:
             )
         except (OSError, asyncio.TimeoutError) as exc:
             self.state = BridgeState.DISCONNECTED
-            raise ConnectionError(
+            raise EditorUnavailableError(
                 f"Unreal Editor not reachable at {self.host}:{self.port}"
             ) from exc
 
@@ -84,5 +105,5 @@ class UnrealBridge:
     async def send(self, cmd: str, args: dict) -> dict:
         """Send a command and return the response dict."""
         if not self.is_connected:
-            raise ConnectionError("UnrealBridge is not connected")
+            raise EditorUnavailableError("UnrealBridge is not connected")
         return await self._raw_send(cmd, args)

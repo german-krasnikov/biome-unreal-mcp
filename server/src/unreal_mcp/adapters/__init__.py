@@ -1,6 +1,7 @@
 """Adapter package — ABC-compliant wrappers over UnrealBridge."""
 from .actor_adapter import UnrealActorAdapter
 from .animation_adapter import UnrealAnimationAdapter
+from .asset_adapter import UnrealAssetAdapter
 from .compile_adapter import UnrealCompileAdapter
 from .component_adapter import UnrealComponentAdapter
 from .console_adapter import UnrealConsoleAdapter
@@ -21,6 +22,7 @@ from .viewport_adapter import UnrealViewportAdapter
 __all__ = [
     "UnrealActorAdapter",
     "UnrealAnimationAdapter",
+    "UnrealAssetAdapter",
     "UnrealCompileAdapter",
     "UnrealComponentAdapter",
     "UnrealConsoleAdapter",
