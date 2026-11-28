@@ -11,6 +11,11 @@
 #include "Commands/VFXCommands.h"
 #include "Commands/TimelineCommands.h"
 #include "Commands/BlueprintCommands.h"
+#include "Commands/ViewportCommands.h"
+#include "Commands/ConsoleCommands.h"
+#include "Commands/PlayModeCommands.h"
+#include "Commands/AssetCommands.h"
+#include "Commands/SystemCommands.h"
 #include "Misc/App.h"
 
 FString CommandRouter::Dispatch(const FString& Json)
@@ -23,65 +28,23 @@ FString CommandRouter::Dispatch(const FString& Json)
 
     try
     {
-        // --- SYSTEM (built-in) ---
+        // --- SYSTEM ---
 
-        if (Cmd == TEXT("ping"))
-            return JsonHelper::Ok(Id, TEXT("pong"));
-
-        if (Cmd == TEXT("get_version"))
+        if (Cmd == TEXT("ping")            ||
+            Cmd == TEXT("get_version")     ||
+            Cmd == TEXT("project_path")    ||
+            Cmd == TEXT("sync_ue")         ||
+            Cmd == TEXT("get_compile_status"))
         {
-            FString Version = FEngineVersion::Current().ToString();
-            return JsonHelper::Ok(Id, Version);
+            return FSystemCommands::Handle(Cmd, Json, Id);
         }
 
-        if (Cmd == TEXT("project_path"))
-        {
-            FString Path = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir());
-            return JsonHelper::Ok(Id, Path);
-        }
+        // --- CONSOLE ---
 
-        if (Cmd == TEXT("sync_ue"))
+        if (Cmd == TEXT("get_log") ||
+            Cmd == TEXT("execute_console_cmd"))
         {
-            // Trigger a hot-reload / Live Coding sync request
-#if WITH_LIVE_CODING
-            ILiveCodingModule* LiveCoding = FModuleManager::GetModulePtr<ILiveCodingModule>(LIVE_CODING_MODULE_NAME);
-            if (LiveCoding && LiveCoding->IsEnabledByDefault())
-            {
-                LiveCoding->Compile(ELiveCodingCompileFlags::None, nullptr);
-                return JsonHelper::Ok(Id, TEXT("sync_requested"));
-            }
-#endif
-            return JsonHelper::Ok(Id, TEXT("no_live_coding"));
-        }
-
-        if (Cmd == TEXT("get_compile_status"))
-        {
-            // Basic compile status — no errors if we're running
-            return JsonHelper::Ok(Id, TEXT("errors:0 warnings:0 state:idle"));
-        }
-
-        if (Cmd == TEXT("get_log"))
-        {
-            // UE output log is not easily accessible via API without a custom log device.
-            // Return a placeholder; real implementation can capture via FOutputDeviceRedirector.
-            return JsonHelper::Ok(Id, TEXT("log_capture_not_implemented"));
-        }
-
-        if (Cmd == TEXT("execute_console_cmd"))
-        {
-            TSharedPtr<FJsonObject> Root = JsonHelper::Parse(Json);
-            FString ConsoleCmd;
-            if (Root.IsValid())
-            {
-                TSharedPtr<FJsonObject> Args = Root->GetObjectField(TEXT("args"));
-                if (Args.IsValid())
-                    ConsoleCmd = Args->GetStringField(TEXT("cmd"));
-            }
-            if (ConsoleCmd.IsEmpty())
-                return JsonHelper::Error(Id, TEXT("execute_console_cmd: missing 'cmd'"));
-
-            GEngine->Exec(nullptr, *ConsoleCmd);
-            return JsonHelper::Ok(Id, TEXT("ok"));
+            return FConsoleCommands::Handle(Cmd, Json, Id);
         }
 
         // --- SCENE ---
@@ -178,6 +141,33 @@ FString CommandRouter::Dispatch(const FString& Json)
             Cmd == TEXT("compile_bp"))
         {
             return FBlueprintCommands::Handle(Cmd, Json, Id);
+        }
+
+        // --- VIEWPORT ---
+
+        if (Cmd == TEXT("screenshot") ||
+            Cmd == TEXT("get_camera") ||
+            Cmd == TEXT("set_camera"))
+        {
+            return FViewportCommands::Handle(Cmd, Json, Id);
+        }
+
+        // --- PLAY ---
+
+        if (Cmd == TEXT("start_pie") ||
+            Cmd == TEXT("stop_pie")  ||
+            Cmd == TEXT("is_playing"))
+        {
+            return FPlayModeCommands::Handle(Cmd, Json, Id);
+        }
+
+        // --- ASSETS ---
+
+        if (Cmd == TEXT("list_assets")    ||
+            Cmd == TEXT("import_asset")   ||
+            Cmd == TEXT("get_asset_info"))
+        {
+            return FAssetCommands::Handle(Cmd, Json, Id);
         }
 
         return JsonHelper::Error(

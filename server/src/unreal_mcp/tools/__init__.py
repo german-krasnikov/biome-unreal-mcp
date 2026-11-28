@@ -1,4 +1,4 @@
-"""Tool module — register_all wires Phase 2+3 tools into an MCPServer instance."""
+"""Tool module — register_all wires all 57 tools into an MCPServer instance."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -79,6 +79,21 @@ def register_all(mcp: "MCPServer", bridge) -> None:
         list_bp_variables as _list_bp_variables,
         set_bp_variable as _set_bp_variable,
         compile_bp as _compile_bp,
+    )
+    from .viewport import (
+        screenshot as _screenshot,
+        get_camera as _get_camera,
+        set_camera as _set_camera,
+    )
+    from .play import (
+        start_pie as _start_pie,
+        stop_pie as _stop_pie,
+        is_playing as _is_playing,
+    )
+    from .assets import (
+        list_assets as _list_assets,
+        import_asset as _import_asset,
+        get_asset_info as _get_asset_info,
     )
 
     # --- Scene ---
@@ -347,3 +362,54 @@ def register_all(mcp: "MCPServer", bridge) -> None:
     async def compile_bp(path: str) -> dict:
         """Compile a Blueprint and return errors/warnings."""
         return await _compile_bp(bridge, path=path)
+
+    # --- Viewport ---
+
+    @mcp.tool()
+    async def screenshot() -> dict:
+        """Capture the active editor viewport as base64 PNG."""
+        return await _screenshot(bridge)
+
+    @mcp.tool()
+    async def get_camera() -> dict:
+        """Get the editor viewport camera location, rotation, and FOV."""
+        return await _get_camera(bridge)
+
+    @mcp.tool()
+    async def set_camera(location: str = "", rotation: str = "") -> dict:
+        """Set the editor viewport camera location and rotation."""
+        return await _set_camera(bridge, location=location, rotation=rotation)
+
+    # --- Play ---
+
+    @mcp.tool()
+    async def start_pie(simulate: bool = False) -> dict:
+        """Request Play In Editor (PIE) session."""
+        return await _start_pie(bridge, simulate=simulate)
+
+    @mcp.tool()
+    async def stop_pie() -> dict:
+        """Request end of the current PIE session."""
+        return await _stop_pie(bridge)
+
+    @mcp.tool()
+    async def is_playing() -> dict:
+        """Get current PIE state: 'stopped', 'playing', or 'simulating'."""
+        return await _is_playing(bridge)
+
+    # --- Assets ---
+
+    @mcp.tool()
+    async def list_assets(path: str = "/Game/", class_filter: str = "", recursive: bool = True) -> dict:
+        """List assets under a /Game/... path, optionally filtered by class."""
+        return await _list_assets(bridge, path=path, class_filter=class_filter, recursive=recursive)
+
+    @mcp.tool()
+    async def import_asset(source_path: str, dest_path: str) -> dict:
+        """Trigger asset import for a file on disk into the /Game/... path."""
+        return await _import_asset(bridge, source_path=source_path, dest_path=dest_path)
+
+    @mcp.tool()
+    async def get_asset_info(path: str) -> dict:
+        """Get metadata for an asset: class, package name, tags, file size."""
+        return await _get_asset_info(bridge, path=path)

@@ -30,6 +30,8 @@ public class BiomeMCP : ModuleRules
             "Kismet",            // FKismetEditorUtilities (Phase 3: blueprint)
             "KismetCompiler",    // FCompilerResultsLog (Phase 3: blueprint)
             "BlueprintGraph",    // UBlueprint, FBlueprintEditorUtils (Phase 3: blueprint)
+            "RenderCore",        // FlushRenderingCommands (Phase 5: viewport screenshot)
+            "ImageWrapper",      // IImageWrapperModule, PNG encode (Phase 5: screenshot)
         });
 
         // Niagara is optional — only add if the plugin is enabled in this project
