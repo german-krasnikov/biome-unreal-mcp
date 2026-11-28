@@ -24,4 +24,12 @@ struct BIOMEMCP_API JsonHelper
 
     /** Serialize FJsonObject → compact JSON string. */
     static FString Stringify(const TSharedPtr<FJsonObject>& Obj);
+
+    /** Extract the "args" object from a command JSON string. Returns invalid ptr on failure. */
+    static FORCEINLINE TSharedPtr<FJsonObject> GetArgs(const FString& Json)
+    {
+        TSharedPtr<FJsonObject> Root = Parse(Json);
+        if (!Root.IsValid()) return nullptr;
+        return Root->GetObjectField(TEXT("args"));
+    }
 };

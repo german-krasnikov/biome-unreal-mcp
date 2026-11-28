@@ -6,6 +6,11 @@
 #include "Commands/ActorCommands.h"
 #include "Commands/TransformCommands.h"
 #include "Commands/ComponentCommands.h"
+#include "Commands/MaterialCommands.h"
+#include "Commands/AnimationCommands.h"
+#include "Commands/VFXCommands.h"
+#include "Commands/TimelineCommands.h"
+#include "Commands/BlueprintCommands.h"
 #include "Misc/App.h"
 
 FString CommandRouter::Dispatch(const FString& Json)
@@ -119,6 +124,60 @@ FString CommandRouter::Dispatch(const FString& Json)
             Cmd == TEXT("list_components"))
         {
             return FComponentCommands::Handle(Cmd, Json, Id);
+        }
+
+        // --- MATERIALS ---
+
+        if (Cmd == TEXT("create_material")      ||
+            Cmd == TEXT("get_material")         ||
+            Cmd == TEXT("set_material_param")   ||
+            Cmd == TEXT("assign_material")      ||
+            Cmd == TEXT("list_material_params"))
+        {
+            return FMaterialCommands::Handle(Cmd, Json, Id);
+        }
+
+        // --- ANIMATION ---
+
+        if (Cmd == TEXT("list_anims")        ||
+            Cmd == TEXT("play_anim")         ||
+            Cmd == TEXT("stop_anim")         ||
+            Cmd == TEXT("get_anim")          ||
+            Cmd == TEXT("set_anim_property"))
+        {
+            return FAnimationCommands::Handle(Cmd, Json, Id);
+        }
+
+        // --- VFX ---
+
+        if (Cmd == TEXT("get_niagara")       ||
+            Cmd == TEXT("set_niagara_param") ||
+            Cmd == TEXT("play_niagara")      ||
+            Cmd == TEXT("stop_niagara"))
+        {
+            return FVFXCommands::Handle(Cmd, Json, Id);
+        }
+
+        // --- TIMELINE ---
+
+        if (Cmd == TEXT("get_sequence")  ||
+            Cmd == TEXT("add_track")     ||
+            Cmd == TEXT("set_key")       ||
+            Cmd == TEXT("get_keys")      ||
+            Cmd == TEXT("play_sequence") ||
+            Cmd == TEXT("stop_sequence"))
+        {
+            return FTimelineCommands::Handle(Cmd, Json, Id);
+        }
+
+        // --- BLUEPRINT ---
+
+        if (Cmd == TEXT("get_bp")            ||
+            Cmd == TEXT("list_bp_variables") ||
+            Cmd == TEXT("set_bp_variable")   ||
+            Cmd == TEXT("compile_bp"))
+        {
+            return FBlueprintCommands::Handle(Cmd, Json, Id);
         }
 
         return JsonHelper::Error(

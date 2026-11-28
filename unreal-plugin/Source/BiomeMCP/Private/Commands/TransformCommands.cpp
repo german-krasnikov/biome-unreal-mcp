@@ -6,13 +6,6 @@
 #include "Engine/World.h"
 #include "ScopedTransaction.h"
 
-static TSharedPtr<FJsonObject> GetArgs(const FString& Json)
-{
-    TSharedPtr<FJsonObject> Root = JsonHelper::Parse(Json);
-    if (!Root.IsValid()) return nullptr;
-    return Root->GetObjectField(TEXT("args"));
-}
-
 static FVector ParseVec3FromArray(const TArray<TSharedPtr<FJsonValue>>& Arr)
 {
     if (Arr.Num() < 3) return FVector::ZeroVector;
@@ -27,7 +20,7 @@ FString FTransformCommands::Handle(const FString& Cmd, const FString& Json, cons
     if (!World)
         return JsonHelper::Error(Id, TEXT("No editor world available"));
 
-    TSharedPtr<FJsonObject> Args = GetArgs(Json);
+    TSharedPtr<FJsonObject> Args = JsonHelper::GetArgs(Json);
 
     if (Cmd == TEXT("get_transform"))
     {

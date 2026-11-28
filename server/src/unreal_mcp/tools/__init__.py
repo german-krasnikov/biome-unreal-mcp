@@ -1,4 +1,4 @@
-"""Tool module — register_all wires Phase 2 tools into an MCPServer instance."""
+"""Tool module — register_all wires Phase 2+3 tools into an MCPServer instance."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 
 
 def register_all(mcp: "MCPServer", bridge) -> None:
-    """Register all Phase 2 MCP tools with the given server instance."""
+    """Register all Phase 2+3 MCP tools with the given server instance."""
     # Import with aliases to avoid shadowing by the inner @mcp.tool() closures
     from .scene import (
         get_scene_tree as _get_scene_tree,
@@ -45,6 +45,40 @@ def register_all(mcp: "MCPServer", bridge) -> None:
         get_version as _get_version,
         ping as _ping,
         sync_ue as _sync_ue,
+    )
+    from .materials import (
+        create_material as _create_material,
+        get_material as _get_material,
+        set_material_param as _set_material_param,
+        assign_material as _assign_material,
+        list_material_params as _list_material_params,
+    )
+    from .animation import (
+        list_anims as _list_anims,
+        play_anim as _play_anim,
+        stop_anim as _stop_anim,
+        get_anim as _get_anim,
+        set_anim_property as _set_anim_property,
+    )
+    from .vfx import (
+        get_niagara as _get_niagara,
+        set_niagara_param as _set_niagara_param,
+        play_niagara as _play_niagara,
+        stop_niagara as _stop_niagara,
+    )
+    from .timeline import (
+        get_sequence as _get_sequence,
+        add_track as _add_track,
+        set_key as _set_key,
+        get_keys as _get_keys,
+        play_sequence as _play_sequence,
+        stop_sequence as _stop_sequence,
+    )
+    from .blueprint import (
+        get_bp as _get_bp,
+        list_bp_variables as _list_bp_variables,
+        set_bp_variable as _set_bp_variable,
+        compile_bp as _compile_bp,
     )
 
     # --- Scene ---
@@ -183,3 +217,133 @@ def register_all(mcp: "MCPServer", bridge) -> None:
     async def get_compile_status() -> dict:
         """Get compilation state and errors."""
         return await _get_compile_status(bridge)
+
+    # --- Materials ---
+
+    @mcp.tool()
+    async def create_material(path: str, parent: str) -> dict:
+        """Create a new UMaterialInstanceConstant from a parent material."""
+        return await _create_material(bridge, path=path, parent=parent)
+
+    @mcp.tool()
+    async def get_material(path: str) -> dict:
+        """Get scalar, vector, and texture parameters of a material asset."""
+        return await _get_material(bridge, path=path)
+
+    @mcp.tool()
+    async def set_material_param(path: str, param: str, value: str) -> dict:
+        """Set a scalar, vector, or texture parameter on a material instance."""
+        return await _set_material_param(bridge, path=path, param=param, value=value)
+
+    @mcp.tool()
+    async def assign_material(label: str, material: str, slot: int = 0) -> dict:
+        """Assign a material to a mesh slot on the named actor."""
+        return await _assign_material(bridge, label=label, material=material, slot=slot)
+
+    @mcp.tool()
+    async def list_material_params(path: str) -> dict:
+        """List all exposed parameters of a material."""
+        return await _list_material_params(bridge, path=path)
+
+    # --- Animation ---
+
+    @mcp.tool()
+    async def list_anims(label: str) -> dict:
+        """List UAnimSequence assets for the named actor's skeleton."""
+        return await _list_anims(bridge, label=label)
+
+    @mcp.tool()
+    async def play_anim(label: str, anim_path: str, loop: bool = False, speed: float = 1.0) -> dict:
+        """Play an animation on the named actor."""
+        return await _play_anim(bridge, label=label, anim_path=anim_path, loop=loop, speed=speed)
+
+    @mcp.tool()
+    async def stop_anim(label: str) -> dict:
+        """Stop the current animation on the named actor."""
+        return await _stop_anim(bridge, label=label)
+
+    @mcp.tool()
+    async def get_anim(anim_path: str) -> dict:
+        """Get metadata for an animation asset."""
+        return await _get_anim(bridge, anim_path=anim_path)
+
+    @mcp.tool()
+    async def set_anim_property(label: str, prop: str, value: str) -> dict:
+        """Set an AnimInstance variable on the named actor."""
+        return await _set_anim_property(bridge, label=label, prop=prop, value=value)
+
+    # --- VFX ---
+
+    @mcp.tool()
+    async def get_niagara(label: str) -> dict:
+        """Get UNiagaraSystem info and exposed parameters."""
+        return await _get_niagara(bridge, label=label)
+
+    @mcp.tool()
+    async def set_niagara_param(label: str, param: str, value: str) -> dict:
+        """Set an exposed parameter on a UNiagaraComponent."""
+        return await _set_niagara_param(bridge, label=label, param=param, value=value)
+
+    @mcp.tool()
+    async def play_niagara(label: str) -> dict:
+        """Activate the Niagara system on the named actor."""
+        return await _play_niagara(bridge, label=label)
+
+    @mcp.tool()
+    async def stop_niagara(label: str) -> dict:
+        """Deactivate the Niagara system on the named actor."""
+        return await _stop_niagara(bridge, label=label)
+
+    # --- Timeline ---
+
+    @mcp.tool()
+    async def get_sequence(path: str) -> dict:
+        """Get tracks and metadata for a ULevelSequence asset."""
+        return await _get_sequence(bridge, path=path)
+
+    @mcp.tool()
+    async def add_track(path: str, track_type: str, target: str = "") -> dict:
+        """Add a track to a ULevelSequence."""
+        return await _add_track(bridge, path=path, track_type=track_type, target=target)
+
+    @mcp.tool()
+    async def set_key(path: str, track: int, time: float, value: str) -> dict:
+        """Set a keyframe on a track section in a ULevelSequence."""
+        return await _set_key(bridge, path=path, track=track, time=time, value=value)
+
+    @mcp.tool()
+    async def get_keys(path: str, track: int) -> dict:
+        """Get all keyframes on a track in a ULevelSequence."""
+        return await _get_keys(bridge, path=path, track=track)
+
+    @mcp.tool()
+    async def play_sequence(path: str, from_time: float = 0.0) -> dict:
+        """Begin playback of a ULevelSequence."""
+        return await _play_sequence(bridge, path=path, from_time=from_time)
+
+    @mcp.tool()
+    async def stop_sequence(path: str) -> dict:
+        """Stop sequencer playback."""
+        return await _stop_sequence(bridge, path=path)
+
+    # --- Blueprint ---
+
+    @mcp.tool()
+    async def get_bp(path: str) -> dict:
+        """Get metadata for a Blueprint asset."""
+        return await _get_bp(bridge, path=path)
+
+    @mcp.tool()
+    async def list_bp_variables(path: str) -> dict:
+        """List all editable variables in a Blueprint."""
+        return await _list_bp_variables(bridge, path=path)
+
+    @mcp.tool()
+    async def set_bp_variable(path: str, variable: str, value: str) -> dict:
+        """Set a default variable value on a Blueprint's CDO."""
+        return await _set_bp_variable(bridge, path=path, variable=variable, value=value)
+
+    @mcp.tool()
+    async def compile_bp(path: str) -> dict:
+        """Compile a Blueprint and return errors/warnings."""
+        return await _compile_bp(bridge, path=path)

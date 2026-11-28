@@ -14,13 +14,6 @@ AActor* FindActorByLabel(UWorld* World, const FString& Label)
     return nullptr;
 }
 
-static TSharedPtr<FJsonObject> GetArgs(const FString& Json)
-{
-    TSharedPtr<FJsonObject> Root = JsonHelper::Parse(Json);
-    if (!Root.IsValid()) return nullptr;
-    return Root->GetObjectField(TEXT("args"));
-}
-
 FString FActorCommands::Handle(const FString& Cmd, const FString& Json, const FString& Id)
 {
     check(IsInGameThread());
@@ -29,7 +22,7 @@ FString FActorCommands::Handle(const FString& Cmd, const FString& Json, const FS
     if (!World)
         return JsonHelper::Error(Id, TEXT("No editor world available"));
 
-    TSharedPtr<FJsonObject> Args = GetArgs(Json);
+    TSharedPtr<FJsonObject> Args = JsonHelper::GetArgs(Json);
 
     if (Cmd == TEXT("create_actor"))
     {

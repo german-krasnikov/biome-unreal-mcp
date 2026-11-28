@@ -1,0 +1,24 @@
+{
+    "FileVersion": 3,
+    "Version": 1,
+    "VersionName": "0.1.0",
+    "FriendlyName": "BiomeMCP",
+    "Description": "MCP server bridge for Unreal Engine 5 Editor automation",
+    "Category": "Editor",
+    "CreatedBy": "biome-ue-mcp",
+    "CreatedByURL": "https://github.com/biome-mcp/biome-ue-mcp",
+    "DocsURL": "",
+    "MarketplaceURL": "",
+    "SupportURL": "",
+    "CanContainContent": false,
+    "IsBetaVersion": true,
+    "IsExperimentalVersion": false,
+    "Installed": false,
+    "Modules": [
+        {
+            "Name": "BiomeMCP",
+            "Type": "Editor",
+            "LoadingPhase": "PostEngineInit"
+        }
+    ]
+}

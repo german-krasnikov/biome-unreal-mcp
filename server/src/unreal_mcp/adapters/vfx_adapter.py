@@ -1,0 +1,27 @@
+"""UnrealVFXAdapter — IVFXSystem backed by UnrealBridge."""
+from __future__ import annotations
+
+from typing import Any
+
+from biome_editor.interfaces.vfx import IVFXSystem
+
+
+class UnrealVFXAdapter(IVFXSystem):
+    """Adapts IVFXSystem contract to UE bridge commands (Niagara)."""
+
+    def __init__(self, bridge) -> None:
+        self._bridge = bridge
+
+    async def get_particle_system(self, object_path: str) -> dict:
+        return await self._bridge.send("get_niagara", {"label": object_path})
+
+    async def set_particle_property(self, object_path: str, prop: str, value: Any) -> dict:
+        return await self._bridge.send("set_niagara_param", {
+            "label": object_path, "param": prop, "value": str(value),
+        })
+
+    async def play_particles(self, object_path: str) -> dict:
+        return await self._bridge.send("play_niagara", {"label": object_path})
+
+    async def stop_particles(self, object_path: str) -> dict:
+        return await self._bridge.send("stop_niagara", {"label": object_path})
