@@ -1,10 +1,4 @@
-"""BridgeState enum."""
-import enum
+"""Re-export from biome_mcp.transport — P7 single source."""
+from biome_mcp.transport.state import BridgeState
 
-
-class BridgeState(enum.Enum):
-    DISCONNECTED = "disconnected"
-    CONNECTED = "connected"
-    FAILED = "failed"
-    DORMANT = "dormant"
-    WAKING = "waking"
+__all__ = ["BridgeState"]
