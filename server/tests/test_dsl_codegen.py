@@ -25,21 +25,23 @@ def _parse_biome():
     return parse_biome(BIOME_FILE)
 
 
-def test_biome_file_has_57_tools():
-    """unreal-tools.biome must define all 57 tools."""
+def test_biome_file_has_107_tools():
+    """unreal-tools.biome must define all 107 tools."""
     tools = _parse_biome()
-    assert len(tools) == 57, f"Expected 57 tools, got {len(tools)}"
+    assert len(tools) == 107, f"Expected 107 tools, got {len(tools)}"
 
 
 def test_biome_has_all_categories():
-    """All 14 categories must be present."""
+    """All 22 categories must be present."""
     tools = _parse_biome()
     cats = {t["category"] for t in tools}
     expected = {
         "SCENE", "ACTORS", "TRANSFORM", "COMPONENTS",
         "MATERIALS", "ANIMATION", "VFX", "TIMELINE",
         "BLUEPRINT", "VIEWPORT", "CONSOLE", "PLAY",
-        "ASSETS", "SYSTEM",
+        "ASSETS", "SYSTEM", "DELEGATES", "EDITOR",
+        "FILES", "SETTINGS", "VERIFY", "TESTING",
+        "BATCH", "META",
     }
     assert expected == cats, f"Category mismatch: {cats ^ expected}"
 
@@ -75,17 +77,14 @@ def test_generated_catalog_exists_after_generate():
     assert GENERATED_CATALOG.exists(), "Missing _generated_catalog.py"
 
 
-def test_generated_catalog_has_57_tools():
-    """Generated catalog dict must have 57 entries."""
+def test_generated_catalog_has_107_tools():
+    """Generated catalog dict must have 107 entries."""
     subprocess.run(["python", "dsl/generate.py"], cwd=str(PROJECT_ROOT), check=True)
     content = GENERATED_CATALOG.read_text()
-    # Count TOOL_CATALOG entries by counting unique tool name keys
-    import ast
-    # Find the TOOL_CATALOG dict literal
     ns: dict = {}
     exec(compile(content, "<generated>", "exec"), ns)  # noqa: S102
     catalog = ns.get("TOOL_CATALOG", {})
-    assert len(catalog) == 57, f"Expected 57 tools in TOOL_CATALOG, got {len(catalog)}"
+    assert len(catalog) == 107, f"Expected 107 tools in TOOL_CATALOG, got {len(catalog)}"
 
 
 def test_generated_cpp_router_exists():

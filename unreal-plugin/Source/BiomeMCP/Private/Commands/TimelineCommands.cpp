@@ -211,5 +211,34 @@ FString FTimelineCommands::Handle(const FString& Cmd, const FString& Json, const
         return JsonHelper::Ok(Id, TEXT("ok"));
     }
 
+    if (Cmd == TEXT("remove_track"))
+    {
+        if (!Args.IsValid())
+            return JsonHelper::Error(Id, TEXT("remove_track: missing args"));
+
+        FString Path = Args->GetStringField(TEXT("path"));
+        int32 TrackIdx = 0;
+        Args->TryGetNumberField(TEXT("track"), TrackIdx);
+
+        FString Err;
+        ULevelSequence* Seq = LoadSequence(Path, Err);
+        if (!Seq)
+            return JsonHelper::Error(Id, FString::Printf(TEXT("remove_track: %s"), *Err));
+
+        UMovieScene* Scene = Seq->GetMovieScene();
+        if (!Scene)
+            return JsonHelper::Error(Id, TEXT("remove_track: no MovieScene"));
+
+        const TArray<UMovieSceneTrack*>& Tracks = Scene->GetTracks();
+        if (!Tracks.IsValidIndex(TrackIdx))
+            return JsonHelper::Error(Id, FString::Printf(TEXT("remove_track: track index %d out of range"), TrackIdx));
+
+        Seq->Modify();
+        bool bRemoved = Scene->RemoveTrack(*Tracks[TrackIdx]);
+        return bRemoved
+            ? JsonHelper::Ok(Id, FString::Printf(TEXT("removed:track_%d"), TrackIdx))
+            : JsonHelper::Error(Id, TEXT("remove_track: RemoveTrack failed"));
+    }
+
     return JsonHelper::Error(Id, FString::Printf(TEXT("TimelineCommands: unknown cmd '%s'"), *Cmd));
 }

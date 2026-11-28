@@ -15,3 +15,8 @@ async def get_camera(bridge) -> dict:
 async def set_camera(bridge, location: str = "", rotation: str = "") -> dict:
     """Set the editor viewport camera location and rotation."""
     return await bridge.send("set_camera", {"location": location, "rotation": rotation})
+
+
+async def screenshot_game(bridge) -> dict:
+    """Capture the PIE game viewport as base64 PNG."""
+    return await bridge.send("screenshot_game", {})

@@ -9,6 +9,8 @@
 #include "IImageWrapperModule.h"
 #include "Misc/Base64.h"
 #include "RenderingThread.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/Engine.h"
 
 FString FViewportCommands::Handle(const FString& Cmd, const FString& Json, const FString& Id)
 {
@@ -108,6 +110,46 @@ FString FViewportCommands::Handle(const FString& Cmd, const FString& Json, const
 
         VC->Invalidate();
         return JsonHelper::Ok(Id, TEXT("ok"));
+    }
+
+    if (Cmd == TEXT("screenshot_game"))
+    {
+        if (!GEditor || !GEditor->PlayWorld)
+            return JsonHelper::Error(Id, TEXT("screenshot_game: PIE not running"));
+
+        // Find PIE viewport
+        for (const FWorldContext& Context : GEngine->GetWorldContexts())
+        {
+            if (Context.WorldType == EWorldType::PIE && Context.GameViewport)
+            {
+                FViewport* Viewport = Context.GameViewport->GetGameViewport();
+                if (!Viewport)
+                    return JsonHelper::Error(Id, TEXT("screenshot_game: no PIE viewport"));
+
+                FlushRenderingCommands();
+
+                TArray<FColor> Pixels;
+                FIntRect Rect(0, 0, Viewport->GetSizeXY().X, Viewport->GetSizeXY().Y);
+                if (!Viewport->ReadPixels(Pixels, FReadSurfaceDataFlags(), Rect))
+                    return JsonHelper::Error(Id, TEXT("screenshot_game: ReadPixels failed"));
+
+                IImageWrapperModule& IWM =
+                    FModuleManager::LoadModuleChecked<IImageWrapperModule>(TEXT("ImageWrapper"));
+                TSharedPtr<IImageWrapper> IW = IWM.CreateImageWrapper(EImageFormat::PNG);
+
+                const int32 W = Rect.Width();
+                const int32 H = Rect.Height();
+                IW->SetRaw(Pixels.GetData(), Pixels.Num() * sizeof(FColor), W, H,
+                           ERGBFormat::BGRA, 8);
+
+                TArray64<uint8> PngData = IW->GetCompressed();
+                FString B64 = FBase64::Encode(PngData.GetData(),
+                                              static_cast<uint32>(PngData.Num()));
+                return JsonHelper::Ok(Id, B64);
+            }
+        }
+
+        return JsonHelper::Error(Id, TEXT("screenshot_game: no PIE world context found"));
     }
 
     return JsonHelper::Error(Id, FString::Printf(TEXT("ViewportCommands: unknown cmd %s"), *Cmd));

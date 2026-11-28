@@ -139,5 +139,45 @@ FString FComponentCommands::Handle(const FString& Cmd, const FString& Json, cons
         return JsonHelper::Error(Id, FString::Printf(TEXT("remove_component: '%s' not found"), *ComponentName));
     }
 
+    if (Cmd == TEXT("set_component_property"))
+    {
+        if (!Args.IsValid())
+            return JsonHelper::Error(Id, TEXT("set_component_property: missing args"));
+
+        FString Label         = Args->GetStringField(TEXT("label"));
+        FString ComponentName = Args->GetStringField(TEXT("comp_name"));
+        FString PropName      = Args->GetStringField(TEXT("prop"));
+        FString Value         = Args->GetStringField(TEXT("value"));
+
+        AActor* Actor = FindActorByLabel(World, Label);
+        if (!Actor)
+            return JsonHelper::Error(Id, FString::Printf(TEXT("set_component_property: actor '%s' not found"), *Label));
+
+        TArray<UActorComponent*> Components;
+        Actor->GetComponents(Components);
+
+        UActorComponent* Found = nullptr;
+        for (UActorComponent* Comp : Components)
+        {
+            if (Comp && Comp->GetName() == ComponentName)
+            {
+                Found = Comp;
+                break;
+            }
+        }
+        if (!Found)
+            return JsonHelper::Error(Id, FString::Printf(TEXT("set_component_property: component '%s' not found"), *ComponentName));
+
+        FProperty* Property = FindFProperty<FProperty>(Found->GetClass(), *PropName);
+        if (!Property)
+            return JsonHelper::Error(Id, FString::Printf(TEXT("set_component_property: property '%s' not found"), *PropName));
+
+        FScopedTransaction Tx(NSLOCTEXT("BiomeMCP", "SetCompProp", "Set Component Property"));
+        Found->Modify();
+        Property->ImportText_Direct(*Value, Property->ContainerPtrToValuePtr<void>(Found), Found, PPF_None);
+        Found->MarkRenderStateDirty();
+        return JsonHelper::Ok(Id, TEXT("ok"));
+    }
+
     return JsonHelper::Error(Id, FString::Printf(TEXT("ComponentCommands: unknown cmd '%s'"), *Cmd));
 }

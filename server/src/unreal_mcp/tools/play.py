@@ -15,3 +15,8 @@ async def stop_pie(bridge) -> dict:
 async def is_playing(bridge) -> dict:
     """Get current PIE state: 'stopped', 'playing', or 'simulating'."""
     return await bridge.send("is_playing", {})
+
+
+async def get_play_state(bridge) -> dict:
+    """Get detailed PIE state: mode, world context, elapsed time."""
+    return await bridge.send("get_play_state", {})

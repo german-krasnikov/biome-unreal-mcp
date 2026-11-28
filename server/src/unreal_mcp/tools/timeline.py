@@ -30,3 +30,8 @@ async def play_sequence(bridge, path: str, from_time: float = 0.0) -> dict:
 async def stop_sequence(bridge, path: str) -> dict:
     """Stop sequencer playback."""
     return await bridge.send("stop_sequence", {"path": path})
+
+
+async def remove_track(bridge, path: str, track: int) -> dict:
+    """Remove a track from a ULevelSequence by index."""
+    return await bridge.send("remove_track", {"path": path, "track": track})

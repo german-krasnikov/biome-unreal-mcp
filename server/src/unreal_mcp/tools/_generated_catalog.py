@@ -38,6 +38,35 @@ TOOL_CATALOG: dict = {
         'level': 1,
         'args': [],
     },
+    'find_actors': {
+        'name': 'find_actors',
+        'category': 'SCENE',
+        'effect': 'RO',
+        'summary': 'Find actors by name pattern, class filter, or tag.',
+        'level': 1,
+        'args': [
+            {'name': 'pattern', 'type': 'str', 'default': '*', 'description': 'Name pattern with wildcards', 'required': False},
+            {'name': 'class_filter', 'type': 'str', 'default': '', 'description': 'UClass filter (e.g. StaticMeshActor)', 'required': False},
+            {'name': 'tag', 'type': 'str', 'default': '', 'description': 'Actor tag filter', 'required': False},
+            {'name': 'max_results', 'type': 'int', 'default': 100, 'description': 'Max results to return', 'required': False}
+        ],
+    },
+    'scene_diff': {
+        'name': 'scene_diff',
+        'category': 'SCENE',
+        'effect': 'RO',
+        'summary': 'Get a diff of scene state changes since last fingerprint.',
+        'level': 1,
+        'args': [],
+    },
+    'fingerprint': {
+        'name': 'fingerprint',
+        'category': 'SCENE',
+        'effect': 'RO',
+        'summary': 'Compute a hash fingerprint of the current scene state.',
+        'level': 1,
+        'args': [],
+    },
     'create_actor': {
         'name': 'create_actor',
         'category': 'ACTORS',
@@ -91,6 +120,72 @@ TOOL_CATALOG: dict = {
         'args': [
             {'name': 'label', 'type': 'str', 'default': None, 'description': 'Current actor display label', 'required': True},
             {'name': 'new_label', 'type': 'str', 'default': None, 'description': 'New display label', 'required': True}
+        ],
+    },
+    'duplicate_actor': {
+        'name': 'duplicate_actor',
+        'category': 'ACTORS',
+        'effect': 'RW',
+        'summary': 'Duplicate an actor with an optional new label.',
+        'level': 2,
+        'args': [
+            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label to duplicate', 'required': True},
+            {'name': 'new_label', 'type': 'str', 'default': '', 'description': 'Label for the duplicate (empty = auto)', 'required': False},
+            {'name': 'offset', 'type': 'str', 'default': '0,0,100', 'description': 'Offset from original as X,Y,Z', 'required': False}
+        ],
+    },
+    'reparent_actor': {
+        'name': 'reparent_actor',
+        'category': 'ACTORS',
+        'effect': 'RW',
+        'summary': 'Attach an actor to a new parent actor.',
+        'level': 2,
+        'args': [
+            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor to reparent', 'required': True},
+            {'name': 'parent_label', 'type': 'str', 'default': None, 'description': 'New parent actor label (empty = detach)', 'required': True}
+        ],
+    },
+    'describe_actor': {
+        'name': 'describe_actor',
+        'category': 'ACTORS',
+        'effect': 'RO',
+        'summary': 'Get detailed description: class, components, properties, bounds.',
+        'level': 1,
+        'args': [
+            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label', 'required': True}
+        ],
+    },
+    'set_actor_hidden': {
+        'name': 'set_actor_hidden',
+        'category': 'ACTORS',
+        'effect': 'RW',
+        'summary': 'Set actor visibility (Hidden in Game flag).',
+        'level': 1,
+        'args': [
+            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label', 'required': True},
+            {'name': 'hidden', 'type': 'bool', 'default': None, 'description': 'True = hidden, False = visible', 'required': True}
+        ],
+    },
+    'get_actor_properties': {
+        'name': 'get_actor_properties',
+        'category': 'ACTORS',
+        'effect': 'RO',
+        'summary': 'Get all UPROPERTY values on the named actor.',
+        'level': 1,
+        'args': [
+            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label', 'required': True},
+            {'name': 'category', 'type': 'str', 'default': '', 'description': 'Filter by property category (empty = all)', 'required': False}
+        ],
+    },
+    'inspect': {
+        'name': 'inspect',
+        'category': 'ACTORS',
+        'effect': 'RO',
+        'summary': 'Inspect multiple actors at once — returns components and properties.',
+        'level': 1,
+        'args': [
+            {'name': 'labels', 'type': 'str', 'default': None, 'description': 'Comma-separated actor labels', 'required': True},
+            {'name': 'compress', 'type': 'bool', 'default': False, 'description': 'Strip default values to reduce response size', 'required': False}
         ],
     },
     'get_transform': {
@@ -149,6 +244,17 @@ TOOL_CATALOG: dict = {
             {'name': 'scale', 'type': 'str', 'default': None, 'description': 'X,Y,Z scale', 'required': True}
         ],
     },
+    'get_spatial_context': {
+        'name': 'get_spatial_context',
+        'category': 'TRANSFORM',
+        'effect': 'RO',
+        'summary': 'Get nearby actors and spatial relationships for an actor.',
+        'level': 1,
+        'args': [
+            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label', 'required': True},
+            {'name': 'radius', 'type': 'float', 'default': 1000.0, 'description': 'Search radius in world units', 'required': False}
+        ],
+    },
     'add_component': {
         'name': 'add_component',
         'category': 'COMPONENTS',
@@ -180,7 +286,8 @@ TOOL_CATALOG: dict = {
         'level': 2,
         'args': [
             {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label', 'required': True},
-            {'name': 'comp_name', 'type': 'str', 'default': None, 'description': 'Component name', 'required': True}
+            {'name': 'comp_name', 'type': 'str', 'default': None, 'description': 'Component name', 'required': True},
+            {'name': 'compress', 'type': 'bool', 'default': False, 'description': 'Strip default values to reduce response size', 'required': False}
         ],
     },
     'list_components': {
@@ -191,6 +298,19 @@ TOOL_CATALOG: dict = {
         'level': 1,
         'args': [
             {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label', 'required': True}
+        ],
+    },
+    'set_component_property': {
+        'name': 'set_component_property',
+        'category': 'COMPONENTS',
+        'effect': 'RW',
+        'summary': 'Set a UPROPERTY on a component by name.',
+        'level': 2,
+        'args': [
+            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label', 'required': True},
+            {'name': 'comp_name', 'type': 'str', 'default': None, 'description': 'Component name', 'required': True},
+            {'name': 'prop', 'type': 'str', 'default': None, 'description': 'Property name', 'required': True},
+            {'name': 'value', 'type': 'str', 'default': None, 'description': 'New value as string', 'required': True}
         ],
     },
     'create_material': {
@@ -412,6 +532,17 @@ TOOL_CATALOG: dict = {
             {'name': 'path', 'type': 'str', 'default': None, 'description': '/Game/... path to ULevelSequence asset', 'required': True}
         ],
     },
+    'remove_track': {
+        'name': 'remove_track',
+        'category': 'TIMELINE',
+        'effect': 'RW',
+        'summary': 'Remove a track from a ULevelSequence by index.',
+        'level': 3,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': '/Game/... path to ULevelSequence asset', 'required': True},
+            {'name': 'track', 'type': 'int', 'default': None, 'description': 'Track index to remove', 'required': True}
+        ],
+    },
     'get_bp': {
         'name': 'get_bp',
         'category': 'BLUEPRINT',
@@ -462,6 +593,14 @@ TOOL_CATALOG: dict = {
         'level': 1,
         'args': [],
     },
+    'screenshot_game': {
+        'name': 'screenshot_game',
+        'category': 'VIEWPORT',
+        'effect': 'RO',
+        'summary': 'Capture the PIE game viewport as base64 PNG.',
+        'level': 1,
+        'args': [],
+    },
     'set_camera': {
         'name': 'set_camera',
         'category': 'VIEWPORT',
@@ -502,6 +641,32 @@ TOOL_CATALOG: dict = {
             {'name': 'cmd', 'type': 'str', 'default': None, 'description': 'Console command string (e.g. stat fps, r.setres 1920x1080)', 'required': True}
         ],
     },
+    'console_mark': {
+        'name': 'console_mark',
+        'category': 'CONSOLE',
+        'effect': 'RO',
+        'summary': 'Set a log marker and return a mark_id for get_console_since.',
+        'level': 1,
+        'args': [],
+    },
+    'get_console_since': {
+        'name': 'get_console_since',
+        'category': 'CONSOLE',
+        'effect': 'RO',
+        'summary': 'Get log entries since a mark_id from console_mark.',
+        'level': 1,
+        'args': [
+            {'name': 'mark_id', 'type': 'str', 'default': None, 'description': 'Mark ID returned by console_mark', 'required': True}
+        ],
+    },
+    'console_clear': {
+        'name': 'console_clear',
+        'category': 'CONSOLE',
+        'effect': 'RW',
+        'summary': 'Clear the plugin log capture buffer.',
+        'level': 1,
+        'args': [],
+    },
     'start_pie': {
         'name': 'start_pie',
         'category': 'PLAY',
@@ -525,6 +690,14 @@ TOOL_CATALOG: dict = {
         'category': 'PLAY',
         'effect': 'RO',
         'summary': "Get current PIE state: 'stopped', 'playing', or 'simulating'.",
+        'level': 1,
+        'args': [],
+    },
+    'get_play_state': {
+        'name': 'get_play_state',
+        'category': 'PLAY',
+        'effect': 'RO',
+        'summary': 'Get detailed PIE state: mode, world context, elapsed time.',
         'level': 1,
         'args': [],
     },
@@ -561,6 +734,37 @@ TOOL_CATALOG: dict = {
             {'name': 'path', 'type': 'str', 'default': None, 'description': '/Game/... path to the asset', 'required': True}
         ],
     },
+    'create_asset': {
+        'name': 'create_asset',
+        'category': 'ASSETS',
+        'effect': 'RW',
+        'summary': 'Create a new asset of the given class at the specified path.',
+        'level': 3,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': '/Game/... save path for the new asset', 'required': True},
+            {'name': 'asset_class', 'type': 'str', 'default': None, 'description': 'Asset class (e.g. Material, Blueprint, DataTable)', 'required': True},
+            {'name': 'factory', 'type': 'str', 'default': '', 'description': 'Factory class override (empty = auto)', 'required': False}
+        ],
+    },
+    'delete_asset': {
+        'name': 'delete_asset',
+        'category': 'ASSETS',
+        'effect': 'RW',
+        'summary': 'Delete an asset from the content browser.',
+        'level': 3,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': '/Game/... path to the asset', 'required': True},
+            {'name': 'force', 'type': 'bool', 'default': False, 'description': 'Force delete even if referenced', 'required': False}
+        ],
+    },
+    'rescan_assets': {
+        'name': 'rescan_assets',
+        'category': 'ASSETS',
+        'effect': 'RW',
+        'summary': 'Force rescan of asset registry (like right-click Rescan).',
+        'level': 2,
+        'args': [],
+    },
     'ping': {
         'name': 'ping',
         'category': 'SYSTEM',
@@ -592,6 +796,306 @@ TOOL_CATALOG: dict = {
         'category': 'SYSTEM',
         'effect': 'RO',
         'summary': 'Get current compile state and any Blueprint/C++ errors.',
+        'level': 'ALWAYS',
+        'args': [],
+    },
+    'get_capabilities': {
+        'name': 'get_capabilities',
+        'category': 'SYSTEM',
+        'effect': 'RO',
+        'summary': 'Get plugin capabilities, enabled tool categories, and feature flags.',
+        'level': 'ALWAYS',
+        'args': [],
+    },
+    'doctor': {
+        'name': 'doctor',
+        'category': 'SYSTEM',
+        'effect': 'RO',
+        'summary': 'Run diagnostics: check editor state, project config, plugin health.',
+        'level': 'ALWAYS',
+        'args': [],
+    },
+    'list_delegates': {
+        'name': 'list_delegates',
+        'category': 'DELEGATES',
+        'effect': 'RO',
+        'summary': 'List all dynamic multicast delegates and event dispatchers on an actor.',
+        'level': 2,
+        'args': [
+            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label', 'required': True}
+        ],
+    },
+    'bind_delegate': {
+        'name': 'bind_delegate',
+        'category': 'DELEGATES',
+        'effect': 'RW',
+        'summary': 'Bind a function to a dynamic delegate on the named actor.',
+        'level': 3,
+        'args': [
+            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label', 'required': True},
+            {'name': 'delegate_name', 'type': 'str', 'default': None, 'description': 'Delegate property name', 'required': True},
+            {'name': 'target_label', 'type': 'str', 'default': None, 'description': 'Target actor label', 'required': True},
+            {'name': 'function_name', 'type': 'str', 'default': None, 'description': 'Function name on target actor', 'required': True}
+        ],
+    },
+    'unbind_delegate': {
+        'name': 'unbind_delegate',
+        'category': 'DELEGATES',
+        'effect': 'RW',
+        'summary': 'Remove a binding from a dynamic delegate.',
+        'level': 3,
+        'args': [
+            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label', 'required': True},
+            {'name': 'delegate_name', 'type': 'str', 'default': None, 'description': 'Delegate property name', 'required': True},
+            {'name': 'target_label', 'type': 'str', 'default': '', 'description': 'Target to unbind (empty = unbind all)', 'required': False}
+        ],
+    },
+    'get_delegate_bindings': {
+        'name': 'get_delegate_bindings',
+        'category': 'DELEGATES',
+        'effect': 'RO',
+        'summary': 'Get all current bindings for a specific delegate.',
+        'level': 2,
+        'args': [
+            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label', 'required': True},
+            {'name': 'delegate_name', 'type': 'str', 'default': None, 'description': 'Delegate property name', 'required': True}
+        ],
+    },
+    'undo_last': {
+        'name': 'undo_last',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'Undo the last editor transaction.',
+        'level': 2,
+        'args': [],
+    },
+    'get_selection': {
+        'name': 'get_selection',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Get the currently selected actors in the editor.',
+        'level': 1,
+        'args': [],
+    },
+    'select_actor': {
+        'name': 'select_actor',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'Select an actor in the editor viewport.',
+        'level': 1,
+        'args': [
+            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label to select', 'required': True},
+            {'name': 'add', 'type': 'bool', 'default': False, 'description': 'True = add to selection, False = replace', 'required': False}
+        ],
+    },
+    'describe_class': {
+        'name': 'describe_class',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Describe a UClass: properties, functions, parent class hierarchy.',
+        'level': 2,
+        'args': [
+            {'name': 'class_name', 'type': 'str', 'default': None, 'description': 'UClass name (e.g. AActor, UStaticMeshComponent)', 'required': True}
+        ],
+    },
+    'get_project_path': {
+        'name': 'get_project_path',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Get the project root directory path.',
+        'level': 1,
+        'args': [],
+    },
+    'get_editor_mode': {
+        'name': 'get_editor_mode',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Get current editor mode (e.g. Default, Landscape, Foliage).',
+        'level': 1,
+        'args': [],
+    },
+    'get_project_stats': {
+        'name': 'get_project_stats',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Get project statistics: asset counts, map count, code modules.',
+        'level': 2,
+        'args': [],
+    },
+    'read_file': {
+        'name': 'read_file',
+        'category': 'FILES',
+        'effect': 'RO',
+        'summary': 'Read a text file from the project directory.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Path relative to project root', 'required': True},
+            {'name': 'max_lines', 'type': 'int', 'default': 500, 'description': 'Max lines to return (0 = unlimited)', 'required': False}
+        ],
+    },
+    'write_file': {
+        'name': 'write_file',
+        'category': 'FILES',
+        'effect': 'RW',
+        'summary': 'Write content to a file in the project directory.',
+        'level': 3,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Path relative to project root', 'required': True},
+            {'name': 'content', 'type': 'str', 'default': None, 'description': 'File content', 'required': True},
+            {'name': 'create_dirs', 'type': 'bool', 'default': True, 'description': 'Create parent directories if needed', 'required': False}
+        ],
+    },
+    'list_dir': {
+        'name': 'list_dir',
+        'category': 'FILES',
+        'effect': 'RO',
+        'summary': 'List files and directories at a path relative to the project root.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': '.', 'description': 'Path relative to project root', 'required': False},
+            {'name': 'pattern', 'type': 'str', 'default': '*', 'description': 'Glob pattern filter', 'required': False},
+            {'name': 'recursive', 'type': 'bool', 'default': False, 'description': 'Include subdirectories', 'required': False}
+        ],
+    },
+    'search_files': {
+        'name': 'search_files',
+        'category': 'FILES',
+        'effect': 'RO',
+        'summary': 'Search for files by name pattern or content regex.',
+        'level': 2,
+        'args': [
+            {'name': 'pattern', 'type': 'str', 'default': None, 'description': 'Filename glob or content regex', 'required': True},
+            {'name': 'path', 'type': 'str', 'default': '.', 'description': 'Search root relative to project', 'required': False},
+            {'name': 'content_search', 'type': 'bool', 'default': False, 'description': 'True = search file contents, False = filename only', 'required': False},
+            {'name': 'max_results', 'type': 'int', 'default': 50, 'description': 'Max results', 'required': False}
+        ],
+    },
+    'get_project_setting': {
+        'name': 'get_project_setting',
+        'category': 'SETTINGS',
+        'effect': 'RO',
+        'summary': 'Get a project setting from DefaultEngine.ini / DefaultGame.ini.',
+        'level': 2,
+        'args': [
+            {'name': 'section', 'type': 'str', 'default': None, 'description': 'Config section (e.g. /Script/Engine.RendererSettings)', 'required': True},
+            {'name': 'key', 'type': 'str', 'default': None, 'description': 'Setting key name', 'required': True},
+            {'name': 'config_file', 'type': 'str', 'default': 'Engine', 'description': 'Config file: Engine, Game, Editor, Input', 'required': False}
+        ],
+    },
+    'set_project_setting': {
+        'name': 'set_project_setting',
+        'category': 'SETTINGS',
+        'effect': 'RW',
+        'summary': 'Set a project setting value.',
+        'level': 3,
+        'args': [
+            {'name': 'section', 'type': 'str', 'default': None, 'description': 'Config section', 'required': True},
+            {'name': 'key', 'type': 'str', 'default': None, 'description': 'Setting key name', 'required': True},
+            {'name': 'value', 'type': 'str', 'default': None, 'description': 'New value', 'required': True},
+            {'name': 'config_file', 'type': 'str', 'default': 'Engine', 'description': 'Config file: Engine, Game, Editor, Input', 'required': False}
+        ],
+    },
+    'get_editor_pref': {
+        'name': 'get_editor_pref',
+        'category': 'SETTINGS',
+        'effect': 'RO',
+        'summary': 'Get an editor preference value.',
+        'level': 2,
+        'args': [
+            {'name': 'section', 'type': 'str', 'default': None, 'description': 'Preference section', 'required': True},
+            {'name': 'key', 'type': 'str', 'default': None, 'description': 'Preference key', 'required': True}
+        ],
+    },
+    'validate_references': {
+        'name': 'validate_references',
+        'category': 'VERIFY',
+        'effect': 'RO',
+        'summary': 'Validate all asset references in the current level — report broken refs.',
+        'level': 2,
+        'args': [],
+    },
+    'scan_scene': {
+        'name': 'scan_scene',
+        'category': 'VERIFY',
+        'effect': 'RO',
+        'summary': 'Scan the current scene for common issues: overlaps, missing meshes, etc.',
+        'level': 2,
+        'args': [],
+    },
+    'verify_after_change': {
+        'name': 'verify_after_change',
+        'category': 'VERIFY',
+        'effect': 'RO',
+        'summary': 'Post-mutation verification: compile status + reference check.',
+        'level': 2,
+        'args': [],
+    },
+    'compile_preflight': {
+        'name': 'compile_preflight',
+        'category': 'VERIFY',
+        'effect': 'RO',
+        'summary': 'Pre-mutation check: ensure no compile errors before proceeding.',
+        'level': 2,
+        'args': [],
+    },
+    'run_tests': {
+        'name': 'run_tests',
+        'category': 'TESTING',
+        'effect': 'RW',
+        'summary': 'Run Unreal Automation tests by filter pattern.',
+        'level': 3,
+        'args': [
+            {'name': 'filter', 'type': 'str', 'default': '', 'description': 'Test name filter pattern (empty = all)', 'required': False},
+            {'name': 'mode', 'type': 'str', 'default': 'editor', 'description': 'Mode: editor, game, smoke', 'required': False}
+        ],
+    },
+    'get_test_run': {
+        'name': 'get_test_run',
+        'category': 'TESTING',
+        'effect': 'RO',
+        'summary': 'Get results of a test run by run_id.',
+        'level': 2,
+        'args': [
+            {'name': 'run_id', 'type': 'str', 'default': None, 'description': 'Test run ID from run_tests response', 'required': True}
+        ],
+    },
+    'run_tests_wait': {
+        'name': 'run_tests_wait',
+        'category': 'TESTING',
+        'effect': 'RW',
+        'summary': 'Run Automation tests and block until complete.',
+        'level': 3,
+        'args': [
+            {'name': 'filter', 'type': 'str', 'default': '', 'description': 'Test name filter pattern', 'required': False},
+            {'name': 'mode', 'type': 'str', 'default': 'editor', 'description': 'Mode: editor, game, smoke', 'required': False},
+            {'name': 'timeout', 'type': 'float', 'default': 300.0, 'description': 'Timeout in seconds', 'required': False}
+        ],
+    },
+    'batch': {
+        'name': 'batch',
+        'category': 'BATCH',
+        'effect': 'RW',
+        'summary': 'Execute multiple commands atomically in a single FScopedTransaction.',
+        'level': 2,
+        'args': [
+            {'name': 'commands', 'type': 'str', 'default': None, 'description': 'JSON array of {cmd, args} objects', 'required': True}
+        ],
+    },
+    'set_effort': {
+        'name': 'set_effort',
+        'category': 'META',
+        'effect': 'RW',
+        'summary': 'Set the tool filtering effort level (1-5) for this session.',
+        'level': 'ALWAYS',
+        'args': [
+            {'name': 'level', 'type': 'int', 'default': None, 'description': 'Effort level 1-5', 'required': True}
+        ],
+    },
+    'get_effort': {
+        'name': 'get_effort',
+        'category': 'META',
+        'effect': 'RO',
+        'summary': 'Get the current effort level for this session.',
         'level': 'ALWAYS',
         'args': [],
     },

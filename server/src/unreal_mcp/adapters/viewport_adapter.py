@@ -1,21 +1,31 @@
-"""UnrealViewportAdapter — viewport capture and camera control."""
+"""UnrealViewportAdapter — IViewportCapture backed by UnrealBridge."""
 from __future__ import annotations
 
+from biome_editor.interfaces import IViewportCapture
 
-class UnrealViewportAdapter:
+
+class UnrealViewportAdapter(IViewportCapture):
     """Viewport capture and camera control backed by UnrealBridge."""
 
     def __init__(self, bridge) -> None:
         self._bridge = bridge
 
-    async def screenshot(self) -> dict:
-        """Capture the active editor viewport as base64 PNG."""
-        return await self._bridge.send("screenshot", {})
+    async def screenshot(self, camera: str = "scene") -> bytes:
+        result = await self._bridge.send("screenshot", {})
+        if isinstance(result, dict) and "png_base64" in result:
+            import base64
+            return base64.b64decode(result["png_base64"])
+        return b""
+
+    async def screenshot_game(self, camera: str | None = None) -> bytes:
+        result = await self._bridge.send("screenshot_game", {})
+        if isinstance(result, dict) and "png_base64" in result:
+            import base64
+            return base64.b64decode(result["png_base64"])
+        return b""
 
     async def get_camera(self) -> dict:
-        """Get the editor viewport camera location, rotation, and FOV."""
         return await self._bridge.send("get_camera", {})
 
     async def set_camera(self, location: str = "", rotation: str = "") -> dict:
-        """Set the editor viewport camera location and rotation."""
         return await self._bridge.send("set_camera", {"location": location, "rotation": rotation})

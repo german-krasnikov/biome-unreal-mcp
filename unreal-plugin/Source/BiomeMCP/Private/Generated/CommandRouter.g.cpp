@@ -2,20 +2,28 @@
 // Source: dsl/unreal-tools.biome
 
 #include "CommandRouter.h"
-#include "Commands/SceneCommands.h"
 #include "Commands/ActorCommands.h"
-#include "Commands/TransformCommands.h"
-#include "Commands/ComponentCommands.h"
-#include "Commands/MaterialCommands.h"
 #include "Commands/AnimationCommands.h"
-#include "Commands/VFXCommands.h"
-#include "Commands/TimelineCommands.h"
-#include "Commands/BlueprintCommands.h"
-#include "Commands/ViewportCommands.h"
-#include "Commands/ConsoleCommands.h"
-#include "Commands/PlayModeCommands.h"
 #include "Commands/AssetCommands.h"
+#include "Commands/BatchCommands.h"
+#include "Commands/BlueprintCommands.h"
+#include "Commands/ComponentCommands.h"
+#include "Commands/ConsoleCommands.h"
+#include "Commands/DelegateCommands.h"
+#include "Commands/EditorCommands.h"
+#include "Commands/FileCommands.h"
+#include "Commands/MaterialCommands.h"
+#include "Commands/MetaCommands.h"
+#include "Commands/PlayModeCommands.h"
+#include "Commands/SceneCommands.h"
+#include "Commands/SettingsCommands.h"
 #include "Commands/SystemCommands.h"
+#include "Commands/TestingCommands.h"
+#include "Commands/TimelineCommands.h"
+#include "Commands/TransformCommands.h"
+#include "Commands/VFXCommands.h"
+#include "Commands/VerifyCommands.h"
+#include "Commands/ViewportCommands.h"
 
 FString CommandRouter::DispatchGenerated(
     const FString& Cmd, const FString& Json, const FString& Id)
@@ -24,20 +32,31 @@ FString CommandRouter::DispatchGenerated(
     if (Cmd == TEXT("load_level")) return FSceneCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("save_level")) return FSceneCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("get_world_info")) return FSceneCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("find_actors")) return FSceneCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("scene_diff")) return FSceneCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("fingerprint")) return FSceneCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("create_actor")) return FActorCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("delete_actor")) return FActorCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("get_actor")) return FActorCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("set_actor_property")) return FActorCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("rename_actor")) return FActorCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("duplicate_actor")) return FActorCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("reparent_actor")) return FActorCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("describe_actor")) return FActorCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("set_actor_hidden")) return FActorCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("get_actor_properties")) return FActorCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("inspect")) return FActorCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("get_transform")) return FTransformCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("set_transform")) return FTransformCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("set_position")) return FTransformCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("set_rotation")) return FTransformCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("set_scale")) return FTransformCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("get_spatial_context")) return FTransformCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("add_component")) return FComponentCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("remove_component")) return FComponentCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("get_component")) return FComponentCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("list_components")) return FComponentCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("set_component_property")) return FComponentCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("create_material")) return FMaterialCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("get_material")) return FMaterialCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("set_material_param")) return FMaterialCommands::Handle(Cmd, Json, Id);
@@ -58,24 +77,63 @@ FString CommandRouter::DispatchGenerated(
     if (Cmd == TEXT("get_keys")) return FTimelineCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("play_sequence")) return FTimelineCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("stop_sequence")) return FTimelineCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("remove_track")) return FTimelineCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("get_bp")) return FBlueprintCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("list_bp_variables")) return FBlueprintCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("set_bp_variable")) return FBlueprintCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("compile_bp")) return FBlueprintCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("screenshot")) return FViewportCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("screenshot_game")) return FViewportCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("set_camera")) return FViewportCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("get_camera")) return FViewportCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("get_log")) return FConsoleCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("execute_console_cmd")) return FConsoleCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("console_mark")) return FConsoleCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("get_console_since")) return FConsoleCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("console_clear")) return FConsoleCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("start_pie")) return FPlayModeCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("stop_pie")) return FPlayModeCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("is_playing")) return FPlayModeCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("get_play_state")) return FPlayModeCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("list_assets")) return FAssetCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("import_asset")) return FAssetCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("get_asset_info")) return FAssetCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("create_asset")) return FAssetCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("delete_asset")) return FAssetCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("rescan_assets")) return FAssetCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("ping")) return FSystemCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("get_version")) return FSystemCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("sync_ue")) return FSystemCommands::Handle(Cmd, Json, Id);
     if (Cmd == TEXT("get_compile_status")) return FSystemCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("get_capabilities")) return FSystemCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("doctor")) return FSystemCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("list_delegates")) return FDelegateCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("bind_delegate")) return FDelegateCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("unbind_delegate")) return FDelegateCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("get_delegate_bindings")) return FDelegateCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("undo_last")) return FEditorCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("get_selection")) return FEditorCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("select_actor")) return FEditorCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("describe_class")) return FEditorCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("get_project_path")) return FEditorCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("get_editor_mode")) return FEditorCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("get_project_stats")) return FEditorCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("read_file")) return FFileCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("write_file")) return FFileCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("list_dir")) return FFileCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("search_files")) return FFileCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("get_project_setting")) return FSettingsCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("set_project_setting")) return FSettingsCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("get_editor_pref")) return FSettingsCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("validate_references")) return FVerifyCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("scan_scene")) return FVerifyCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("verify_after_change")) return FVerifyCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("compile_preflight")) return FVerifyCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("run_tests")) return FTestingCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("get_test_run")) return FTestingCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("run_tests_wait")) return FTestingCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("batch")) return FBatchCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("set_effort")) return FMetaCommands::Handle(Cmd, Json, Id);
+    if (Cmd == TEXT("get_effort")) return FMetaCommands::Handle(Cmd, Json, Id);
     return FString{};
 }

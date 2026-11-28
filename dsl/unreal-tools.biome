@@ -1,6 +1,6 @@
 SURFACE unreal-tools
 # biome-ue-mcp tool catalog — single source of truth.
-# All 57 tools, all C0 experimental, all forwarded to C++ via TCP.
+# 105 tools across 22 categories, all C0 experimental, all forwarded to C++ via TCP.
 
 # ── Scene ─────────────────────────────────────────────────────────────────────
 
@@ -35,6 +35,34 @@ TOOL save_level SCENE RW "Save the current persistent level."
 END
 
 TOOL get_world_info SCENE RO "Get world settings: level name, gravity, game mode, actor count."
+  FORWARD
+  HANDLER FSceneCommands
+  MODULE scene
+  LEVEL 1
+  TAG experimental
+END
+
+TOOL find_actors SCENE RO "Find actors by name pattern, class filter, or tag."
+  FORWARD
+  HANDLER FSceneCommands
+  MODULE scene
+  LEVEL 1
+  TAG experimental
+  ARG pattern str DEFAULT '*' "Name pattern with wildcards"
+  ARG class_filter str DEFAULT '' "UClass filter (e.g. StaticMeshActor)"
+  ARG tag str DEFAULT '' "Actor tag filter"
+  ARG max_results int DEFAULT 100 "Max results to return"
+END
+
+TOOL scene_diff SCENE RO "Get a diff of scene state changes since last fingerprint."
+  FORWARD
+  HANDLER FSceneCommands
+  MODULE scene
+  LEVEL 1
+  TAG experimental
+END
+
+TOOL fingerprint SCENE RO "Compute a hash fingerprint of the current scene state."
   FORWARD
   HANDLER FSceneCommands
   MODULE scene
@@ -106,6 +134,75 @@ TOOL rename_actor ACTORS RW "Change the display label of an actor."
   ARG new_label str "New display label"
 END
 
+TOOL duplicate_actor ACTORS RW "Duplicate an actor with an optional new label."
+  FORWARD
+  HANDLER FActorCommands
+  MODULE actors
+  LEVEL 2
+  BLAST 2
+  EXPECT "duplicated:"
+  TAG experimental
+  TAG undo
+  ARG label str "Actor display label to duplicate"
+  ARG new_label str DEFAULT '' "Label for the duplicate (empty = auto)"
+  ARG offset str DEFAULT '0,0,100' "Offset from original as X,Y,Z"
+END
+
+TOOL reparent_actor ACTORS RW "Attach an actor to a new parent actor."
+  FORWARD
+  HANDLER FActorCommands
+  MODULE actors
+  LEVEL 2
+  BLAST 2
+  EXPECT "ok"
+  TAG experimental
+  TAG undo
+  ARG label str "Actor to reparent"
+  ARG parent_label str "New parent actor label (empty = detach)"
+END
+
+TOOL describe_actor ACTORS RO "Get detailed description: class, components, properties, bounds."
+  FORWARD
+  HANDLER FActorCommands
+  MODULE actors
+  LEVEL 1
+  TAG experimental
+  ARG label str "Actor display label"
+END
+
+TOOL set_actor_hidden ACTORS RW "Set actor visibility (Hidden in Game flag)."
+  FORWARD
+  HANDLER FActorCommands
+  MODULE actors
+  LEVEL 1
+  BLAST 1
+  EXPECT "ok"
+  TAG experimental
+  TAG undo
+  ARG label str "Actor display label"
+  ARG hidden bool "True = hidden, False = visible"
+END
+
+TOOL get_actor_properties ACTORS RO "Get all UPROPERTY values on the named actor."
+  FORWARD
+  HANDLER FActorCommands
+  MODULE actors
+  LEVEL 1
+  TAG experimental
+  ARG label str "Actor display label"
+  ARG category str DEFAULT '' "Filter by property category (empty = all)"
+END
+
+TOOL inspect ACTORS RO "Inspect multiple actors at once — returns components and properties."
+  FORWARD
+  HANDLER FActorCommands
+  MODULE actors
+  LEVEL 1
+  TAG experimental
+  ARG labels str "Comma-separated actor labels"
+  ARG compress bool DEFAULT False "Strip default values to reduce response size"
+END
+
 # ── Transform ─────────────────────────────────────────────────────────────────
 
 TOOL get_transform TRANSFORM RO "Get world transform (location, rotation, scale) of an actor."
@@ -171,6 +268,16 @@ TOOL set_scale TRANSFORM RW "Set world scale of an actor."
   ARG scale str "X,Y,Z scale"
 END
 
+TOOL get_spatial_context TRANSFORM RO "Get nearby actors and spatial relationships for an actor."
+  FORWARD
+  HANDLER FTransformCommands
+  MODULE transform
+  LEVEL 1
+  TAG experimental
+  ARG label str "Actor display label"
+  ARG radius float DEFAULT 1000.0 "Search radius in world units"
+END
+
 # ── Components ────────────────────────────────────────────────────────────────
 
 TOOL add_component COMPONENTS RW "Add a UActorComponent subclass to the named actor."
@@ -208,6 +315,7 @@ TOOL get_component COMPONENTS RO "Get properties of a component on the named act
   TAG experimental
   ARG label str "Actor display label"
   ARG comp_name str "Component name"
+  ARG compress bool DEFAULT False "Strip default values to reduce response size"
 END
 
 TOOL list_components COMPONENTS RO "List all components attached to the named actor."
@@ -217,6 +325,21 @@ TOOL list_components COMPONENTS RO "List all components attached to the named ac
   LEVEL 1
   TAG experimental
   ARG label str "Actor display label"
+END
+
+TOOL set_component_property COMPONENTS RW "Set a UPROPERTY on a component by name."
+  FORWARD
+  HANDLER FComponentCommands
+  MODULE components
+  LEVEL 2
+  BLAST 1
+  EXPECT "ok"
+  TAG experimental
+  TAG undo
+  ARG label str "Actor display label"
+  ARG comp_name str "Component name"
+  ARG prop str "Property name"
+  ARG value str "New value as string"
 END
 
 # ── Materials ─────────────────────────────────────────────────────────────────
@@ -453,6 +576,18 @@ TOOL stop_sequence TIMELINE RW "Stop sequencer playback."
   ARG path str "/Game/... path to ULevelSequence asset"
 END
 
+TOOL remove_track TIMELINE RW "Remove a track from a ULevelSequence by index."
+  FORWARD
+  HANDLER FTimelineCommands
+  MODULE timeline
+  LEVEL 3
+  BLAST 3
+  EXPECT "removed:"
+  TAG experimental
+  ARG path str "/Game/... path to ULevelSequence asset"
+  ARG track int "Track index to remove"
+END
+
 # ── Blueprint ─────────────────────────────────────────────────────────────────
 
 TOOL get_bp BLUEPRINT RO "Get metadata for a Blueprint asset: parent class, variables, functions."
@@ -508,6 +643,14 @@ TOOL screenshot VIEWPORT RO "Capture the active editor viewport as base64 PNG."
   TAG experimental
 END
 
+TOOL screenshot_game VIEWPORT RO "Capture the PIE game viewport as base64 PNG."
+  FORWARD
+  HANDLER FViewportCommands
+  MODULE viewport
+  LEVEL 1
+  TAG experimental
+END
+
 TOOL set_camera VIEWPORT RW "Set the editor viewport camera location and rotation."
   FORWARD
   HANDLER FViewportCommands
@@ -551,6 +694,31 @@ TOOL execute_console_cmd CONSOLE RW "Execute an Unreal console command via GEdit
   ARG cmd str "Console command string (e.g. stat fps, r.setres 1920x1080)"
 END
 
+TOOL console_mark CONSOLE RO "Set a log marker and return a mark_id for get_console_since."
+  FORWARD
+  HANDLER FConsoleCommands
+  MODULE console
+  LEVEL 1
+  TAG experimental
+END
+
+TOOL get_console_since CONSOLE RO "Get log entries since a mark_id from console_mark."
+  FORWARD
+  HANDLER FConsoleCommands
+  MODULE console
+  LEVEL 1
+  TAG experimental
+  ARG mark_id str "Mark ID returned by console_mark"
+END
+
+TOOL console_clear CONSOLE RW "Clear the plugin log capture buffer."
+  FORWARD
+  HANDLER FConsoleCommands
+  MODULE console
+  LEVEL 1
+  TAG experimental
+END
+
 # ── Play ──────────────────────────────────────────────────────────────────────
 
 TOOL start_pie PLAY RW "Request Play In Editor (PIE) session. PIE starts on next engine tick."
@@ -575,6 +743,14 @@ TOOL stop_pie PLAY RW "Request end of the current PIE session."
 END
 
 TOOL is_playing PLAY RO "Get current PIE state: 'stopped', 'playing', or 'simulating'."
+  FORWARD
+  HANDLER FPlayModeCommands
+  MODULE play
+  LEVEL 1
+  TAG experimental
+END
+
+TOOL get_play_state PLAY RO "Get detailed PIE state: mode, world context, elapsed time."
   FORWARD
   HANDLER FPlayModeCommands
   MODULE play
@@ -616,6 +792,41 @@ TOOL get_asset_info ASSETS RO "Get metadata for an asset: class, package name, t
   ARG path str "/Game/... path to the asset"
 END
 
+TOOL create_asset ASSETS RW "Create a new asset of the given class at the specified path."
+  FORWARD
+  HANDLER FAssetCommands
+  MODULE assets
+  LEVEL 3
+  BLAST 2
+  EXPECT "created:"
+  TAG experimental
+  ARG path str "/Game/... save path for the new asset"
+  ARG asset_class str "Asset class (e.g. Material, Blueprint, DataTable)"
+  ARG factory str DEFAULT '' "Factory class override (empty = auto)"
+END
+
+TOOL delete_asset ASSETS RW "Delete an asset from the content browser."
+  FORWARD
+  HANDLER FAssetCommands
+  MODULE assets
+  LEVEL 3
+  BLAST 4
+  EXPECT "deleted:"
+  TAG experimental
+  ARG path str "/Game/... path to the asset"
+  ARG force bool DEFAULT False "Force delete even if referenced"
+END
+
+TOOL rescan_assets ASSETS RW "Force rescan of asset registry (like right-click Rescan)."
+  FORWARD
+  HANDLER FAssetCommands
+  MODULE assets
+  LEVEL 2
+  BLAST 1
+  EXPECT "ok"
+  TAG experimental
+END
+
 # ── System ────────────────────────────────────────────────────────────────────
 
 TOOL ping SYSTEM RO "Health-check: returns 'pong' with plugin version and engine version."
@@ -651,4 +862,324 @@ TOOL get_compile_status SYSTEM RO "Get current compile state and any Blueprint/C
   MODULE system
   LEVEL ALWAYS
   TAG experimental
+END
+
+TOOL get_capabilities SYSTEM RO "Get plugin capabilities, enabled tool categories, and feature flags."
+  FORWARD
+  HANDLER FSystemCommands
+  MODULE system
+  LEVEL ALWAYS
+  TAG experimental
+END
+
+TOOL doctor SYSTEM RO "Run diagnostics: check editor state, project config, plugin health."
+  FORWARD
+  HANDLER FSystemCommands
+  MODULE system
+  LEVEL ALWAYS
+  TAG experimental
+END
+
+# ── Delegates ─────────────────────────────────────────────────────────────────
+
+TOOL list_delegates DELEGATES RO "List all dynamic multicast delegates and event dispatchers on an actor."
+  FORWARD
+  HANDLER FDelegateCommands
+  MODULE delegates
+  LEVEL 2
+  TAG experimental
+  ARG label str "Actor display label"
+END
+
+TOOL bind_delegate DELEGATES RW "Bind a function to a dynamic delegate on the named actor."
+  FORWARD
+  HANDLER FDelegateCommands
+  MODULE delegates
+  LEVEL 3
+  BLAST 2
+  EXPECT "bound:"
+  TAG experimental
+  TAG undo
+  ARG label str "Actor display label"
+  ARG delegate_name str "Delegate property name"
+  ARG target_label str "Target actor label"
+  ARG function_name str "Function name on target actor"
+END
+
+TOOL unbind_delegate DELEGATES RW "Remove a binding from a dynamic delegate."
+  FORWARD
+  HANDLER FDelegateCommands
+  MODULE delegates
+  LEVEL 3
+  BLAST 2
+  EXPECT "unbound:"
+  TAG experimental
+  TAG undo
+  ARG label str "Actor display label"
+  ARG delegate_name str "Delegate property name"
+  ARG target_label str DEFAULT '' "Target to unbind (empty = unbind all)"
+END
+
+TOOL get_delegate_bindings DELEGATES RO "Get all current bindings for a specific delegate."
+  FORWARD
+  HANDLER FDelegateCommands
+  MODULE delegates
+  LEVEL 2
+  TAG experimental
+  ARG label str "Actor display label"
+  ARG delegate_name str "Delegate property name"
+END
+
+# ── Editor ────────────────────────────────────────────────────────────────────
+
+TOOL undo_last EDITOR RW "Undo the last editor transaction."
+  FORWARD
+  HANDLER FEditorCommands
+  MODULE editor
+  LEVEL 2
+  BLAST 1
+  EXPECT "ok"
+  TAG experimental
+END
+
+TOOL get_selection EDITOR RO "Get the currently selected actors in the editor."
+  FORWARD
+  HANDLER FEditorCommands
+  MODULE editor
+  LEVEL 1
+  TAG experimental
+END
+
+TOOL select_actor EDITOR RW "Select an actor in the editor viewport."
+  FORWARD
+  HANDLER FEditorCommands
+  MODULE editor
+  LEVEL 1
+  BLAST 1
+  EXPECT "ok"
+  TAG experimental
+  ARG label str "Actor display label to select"
+  ARG add bool DEFAULT False "True = add to selection, False = replace"
+END
+
+TOOL describe_class EDITOR RO "Describe a UClass: properties, functions, parent class hierarchy."
+  FORWARD
+  HANDLER FEditorCommands
+  MODULE editor
+  LEVEL 2
+  TAG experimental
+  ARG class_name str "UClass name (e.g. AActor, UStaticMeshComponent)"
+END
+
+TOOL get_project_path EDITOR RO "Get the project root directory path."
+  FORWARD
+  HANDLER FEditorCommands
+  MODULE editor
+  LEVEL 1
+  TAG experimental
+END
+
+TOOL get_editor_mode EDITOR RO "Get current editor mode (e.g. Default, Landscape, Foliage)."
+  FORWARD
+  HANDLER FEditorCommands
+  MODULE editor
+  LEVEL 1
+  TAG experimental
+END
+
+TOOL get_project_stats EDITOR RO "Get project statistics: asset counts, map count, code modules."
+  FORWARD
+  HANDLER FEditorCommands
+  MODULE editor
+  LEVEL 2
+  TAG experimental
+END
+
+# ── Files ─────────────────────────────────────────────────────────────────────
+
+TOOL read_file FILES RO "Read a text file from the project directory."
+  FORWARD
+  HANDLER FFileCommands
+  MODULE files
+  LEVEL 2
+  TAG experimental
+  ARG path str "Path relative to project root"
+  ARG max_lines int DEFAULT 500 "Max lines to return (0 = unlimited)"
+END
+
+TOOL write_file FILES RW "Write content to a file in the project directory."
+  FORWARD
+  HANDLER FFileCommands
+  MODULE files
+  LEVEL 3
+  BLAST 3
+  EXPECT "ok"
+  TAG experimental
+  ARG path str "Path relative to project root"
+  ARG content str "File content"
+  ARG create_dirs bool DEFAULT True "Create parent directories if needed"
+END
+
+TOOL list_dir FILES RO "List files and directories at a path relative to the project root."
+  FORWARD
+  HANDLER FFileCommands
+  MODULE files
+  LEVEL 2
+  TAG experimental
+  ARG path str DEFAULT '.' "Path relative to project root"
+  ARG pattern str DEFAULT '*' "Glob pattern filter"
+  ARG recursive bool DEFAULT False "Include subdirectories"
+END
+
+TOOL search_files FILES RO "Search for files by name pattern or content regex."
+  FORWARD
+  HANDLER FFileCommands
+  MODULE files
+  LEVEL 2
+  TAG experimental
+  ARG pattern str "Filename glob or content regex"
+  ARG path str DEFAULT '.' "Search root relative to project"
+  ARG content_search bool DEFAULT False "True = search file contents, False = filename only"
+  ARG max_results int DEFAULT 50 "Max results"
+END
+
+# ── Settings ──────────────────────────────────────────────────────────────────
+
+TOOL get_project_setting SETTINGS RO "Get a project setting from DefaultEngine.ini / DefaultGame.ini."
+  FORWARD
+  HANDLER FSettingsCommands
+  MODULE settings
+  LEVEL 2
+  TAG experimental
+  ARG section str "Config section (e.g. /Script/Engine.RendererSettings)"
+  ARG key str "Setting key name"
+  ARG config_file str DEFAULT 'Engine' "Config file: Engine, Game, Editor, Input"
+END
+
+TOOL set_project_setting SETTINGS RW "Set a project setting value."
+  FORWARD
+  HANDLER FSettingsCommands
+  MODULE settings
+  LEVEL 3
+  BLAST 3
+  EXPECT "ok"
+  TAG experimental
+  ARG section str "Config section"
+  ARG key str "Setting key name"
+  ARG value str "New value"
+  ARG config_file str DEFAULT 'Engine' "Config file: Engine, Game, Editor, Input"
+END
+
+TOOL get_editor_pref SETTINGS RO "Get an editor preference value."
+  FORWARD
+  HANDLER FSettingsCommands
+  MODULE settings
+  LEVEL 2
+  TAG experimental
+  ARG section str "Preference section"
+  ARG key str "Preference key"
+END
+
+# ── Verify ────────────────────────────────────────────────────────────────────
+
+TOOL validate_references VERIFY RO "Validate all asset references in the current level — report broken refs."
+  FORWARD
+  HANDLER FVerifyCommands
+  MODULE verify
+  LEVEL 2
+  TAG experimental
+END
+
+TOOL scan_scene VERIFY RO "Scan the current scene for common issues: overlaps, missing meshes, etc."
+  FORWARD
+  HANDLER FVerifyCommands
+  MODULE verify
+  LEVEL 2
+  TAG experimental
+END
+
+TOOL verify_after_change VERIFY RO "Post-mutation verification: compile status + reference check."
+  FORWARD
+  HANDLER FVerifyCommands
+  MODULE verify
+  LEVEL 2
+  TAG experimental
+END
+
+TOOL compile_preflight VERIFY RO "Pre-mutation check: ensure no compile errors before proceeding."
+  FORWARD
+  HANDLER FVerifyCommands
+  MODULE verify
+  LEVEL 2
+  TAG experimental
+END
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+
+TOOL run_tests TESTING RW "Run Unreal Automation tests by filter pattern."
+  FORWARD
+  HANDLER FTestingCommands
+  MODULE testing
+  LEVEL 3
+  BLAST 2
+  EXPECT "started:"
+  TAG experimental
+  ARG filter str DEFAULT '' "Test name filter pattern (empty = all)"
+  ARG mode str DEFAULT 'editor' "Mode: editor, game, smoke"
+END
+
+TOOL get_test_run TESTING RO "Get results of a test run by run_id."
+  FORWARD
+  HANDLER FTestingCommands
+  MODULE testing
+  LEVEL 2
+  TAG experimental
+  ARG run_id str "Test run ID from run_tests response"
+END
+
+TOOL run_tests_wait TESTING RW "Run Automation tests and block until complete."
+  FORWARD
+  HANDLER FTestingCommands
+  MODULE testing
+  LEVEL 3
+  BLAST 2
+  EXPECT "ok"
+  TAG experimental
+  ARG filter str DEFAULT '' "Test name filter pattern"
+  ARG mode str DEFAULT 'editor' "Mode: editor, game, smoke"
+  ARG timeout float DEFAULT 300.0 "Timeout in seconds"
+END
+
+# ── Batch ─────────────────────────────────────────────────────────────────────
+
+TOOL batch BATCH RW "Execute multiple commands atomically in a single FScopedTransaction."
+  FORWARD
+  HANDLER FBatchCommands
+  MODULE batch
+  LEVEL 2
+  BLAST 3
+  TAG experimental
+  TAG undo
+  ARG commands str "JSON array of {cmd, args} objects"
+END
+
+# ── Meta ──────────────────────────────────────────────────────────────────────
+
+TOOL set_effort META RW "Set the tool filtering effort level (1-5) for this session."
+  FORWARD
+  HANDLER FMetaCommands
+  MODULE meta
+  LEVEL ALWAYS
+  TAG experimental
+  ARG level int "Effort level 1-5"
+END
+
+TOOL get_effort META RO "Get the current effort level for this session."
+  FORWARD
+  HANDLER FMetaCommands
+  MODULE meta
+  LEVEL ALWAYS
+  TAG experimental
+END
+
 END

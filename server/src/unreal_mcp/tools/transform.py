@@ -33,3 +33,8 @@ async def set_rotation(bridge, label: str, pitch: float, yaw: float, roll: float
 async def set_scale(bridge, label: str, x: float, y: float, z: float) -> dict:
     """Set actor scale."""
     return await bridge.send("set_scale", {"label": label, "x": x, "y": y, "z": z})
+
+
+async def get_spatial_context(bridge, label: str, radius: float = 1000.0) -> dict:
+    """Get nearby actors and spatial relationships for an actor."""
+    return await bridge.send("get_spatial_context", {"label": label, "radius": radius})

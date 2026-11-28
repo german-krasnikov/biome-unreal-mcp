@@ -48,6 +48,25 @@ FString FPlayModeCommands::Handle(const FString& Cmd, const FString& Json, const
         return JsonHelper::Ok(Id, State);
     }
 
+    if (Cmd == TEXT("get_play_state"))
+    {
+        FString Mode = TEXT("stopped");
+        float Elapsed = 0.0f;
+        int32 WorldContexts = 0;
+
+        if (GEditor->PlayWorld)
+        {
+            if (GEditor->bIsSimulatingInEditor)
+                Mode = TEXT("simulating");
+            else
+                Mode = TEXT("playing");
+
+            Elapsed = GEditor->PlayWorld->GetTimeSeconds();
+        }
+
+        return JsonHelper::Ok(Id, FString::Printf(TEXT("mode:%s elapsed:%.2f"), *Mode, Elapsed));
+    }
+
     return JsonHelper::Error(Id,
         FString::Printf(TEXT("PlayModeCommands: unknown cmd %s"), *Cmd));
 }

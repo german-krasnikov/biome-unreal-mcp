@@ -142,11 +142,11 @@ async def test_get_asset_info_calls_bridge(mock_bridge):
 # --- Adapters ---
 
 async def test_viewport_adapter_screenshot(mock_bridge):
-    mock_bridge.send.return_value = {"ok": True, "data": "iVBORw0KGgo="}
+    mock_bridge.send.return_value = {"ok": True, "png_base64": "iVBORw0KGgo="}
     adapter = UnrealViewportAdapter(mock_bridge)
     result = await adapter.screenshot()
     mock_bridge.send.assert_called_once_with("screenshot", {})
-    assert result["data"].startswith("iVBORw0KGgo")
+    assert isinstance(result, bytes)
 
 
 async def test_viewport_adapter_get_camera(mock_bridge):
@@ -156,22 +156,24 @@ async def test_viewport_adapter_get_camera(mock_bridge):
     mock_bridge.send.assert_called_once_with("get_camera", {})
 
 
-async def test_playmode_adapter_start(mock_bridge):
+async def test_playmode_adapter_enter(mock_bridge):
     mock_bridge.send.return_value = {"ok": True, "data": "ok"}
     adapter = UnrealPlayModeAdapter(mock_bridge)
-    await adapter.start_play_mode()
+    await adapter.enter()
     mock_bridge.send.assert_called_once_with("start_pie", {"simulate": False})
 
 
-async def test_playmode_adapter_stop(mock_bridge):
+async def test_playmode_adapter_exit(mock_bridge):
     mock_bridge.send.return_value = {"ok": True, "data": "ok"}
     adapter = UnrealPlayModeAdapter(mock_bridge)
-    await adapter.stop_play_mode()
+    await adapter.exit()
     mock_bridge.send.assert_called_once_with("stop_pie", {})
 
 
 async def test_playmode_adapter_is_playing(mock_bridge):
-    mock_bridge.send.return_value = {"ok": True, "data": "playing"}
     adapter = UnrealPlayModeAdapter(mock_bridge)
-    result = await adapter.is_playing()
-    assert result["data"] == "playing"
+    assert adapter.is_playing is False
+    mock_bridge.send.return_value = {"ok": True, "data": "playing"}
+    state = await adapter.get_state()
+    assert state == "playing"
+    assert adapter.is_playing is True

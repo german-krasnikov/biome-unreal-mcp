@@ -3,6 +3,7 @@
 #include "Commands/ActorCommands.h"
 #include "JsonHelper.h"
 #include "Editor.h"
+#include "EngineUtils.h"
 #include "Engine/World.h"
 #include "ScopedTransaction.h"
 
@@ -134,6 +135,44 @@ FString FTransformCommands::Handle(const FString& Cmd, const FString& Json, cons
         Actor->Modify();
         Actor->SetActorScale3D(FVector(X, Y, Z));
         return JsonHelper::Ok(Id, TEXT("ok"));
+    }
+
+    if (Cmd == TEXT("get_spatial_context"))
+    {
+        if (!Args.IsValid())
+            return JsonHelper::Error(Id, TEXT("get_spatial_context: missing args"));
+
+        FString Label = Args->GetStringField(TEXT("label"));
+        float Radius = 1000.0f;
+        if (Args->HasField(TEXT("radius")))
+            Radius = static_cast<float>(Args->GetNumberField(TEXT("radius")));
+
+        AActor* Actor = FindActorByLabel(World, Label);
+        if (!Actor)
+            return JsonHelper::Error(Id, FString::Printf(TEXT("get_spatial_context: actor '%s' not found"), *Label));
+
+        FVector Origin = Actor->GetActorLocation();
+        FString Result = FString::Printf(TEXT("origin:%.1f,%.1f,%.1f radius:%.0f\\nNearby:"),
+            Origin.X, Origin.Y, Origin.Z, Radius);
+
+        int32 Count = 0;
+        for (TActorIterator<AActor> It(World); It; ++It)
+        {
+            if (*It == Actor) continue;
+            float Dist = FVector::Dist(Origin, It->GetActorLocation());
+            if (Dist <= Radius)
+            {
+                FVector Loc = It->GetActorLocation();
+                Result += FString::Printf(TEXT("\\n  %s dist:%.0f loc:%.0f,%.0f,%.0f"),
+                    *It->GetActorLabel(), Dist, Loc.X, Loc.Y, Loc.Z);
+                if (++Count >= 50) break;
+            }
+        }
+
+        if (Count == 0)
+            Result += TEXT(" (none)");
+
+        return JsonHelper::Ok(Id, Result);
     }
 
     return JsonHelper::Error(Id, FString::Printf(TEXT("TransformCommands: unknown cmd '%s'"), *Cmd));

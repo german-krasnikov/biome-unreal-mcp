@@ -20,3 +20,13 @@ async def sync_ue(bridge) -> dict:
 async def get_compile_status(bridge) -> dict:
     """Get current compilation state and any errors."""
     return await bridge.send("get_compile_status", {})
+
+
+async def get_capabilities(bridge) -> dict:
+    """Get plugin capabilities, enabled tool categories, and feature flags."""
+    return await bridge.send("get_capabilities", {})
+
+
+async def doctor(bridge) -> dict:
+    """Run diagnostics: check editor state, project config, plugin health."""
+    return await bridge.send("doctor", {})

@@ -20,3 +20,15 @@ async def get_component(bridge, label: str, component_name: str) -> dict:
 async def list_components(bridge, label: str) -> dict:
     """List all components attached to an actor."""
     return await bridge.send("list_components", {"label": label})
+
+
+async def set_component_property(
+    bridge, label: str, comp_name: str, prop: str, value: str,
+) -> dict:
+    """Set a UPROPERTY on a component by name."""
+    return await bridge.send("set_component_property", {
+        "label": label,
+        "comp_name": comp_name,
+        "prop": prop,
+        "value": value,
+    })

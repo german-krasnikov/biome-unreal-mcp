@@ -24,3 +24,24 @@ async def import_asset(bridge, source_path: str, dest_path: str) -> dict:
 async def get_asset_info(bridge, path: str) -> dict:
     """Get metadata for an asset: class, package name, tags, file size."""
     return await bridge.send("get_asset_info", {"path": path})
+
+
+async def create_asset(
+    bridge, path: str, asset_class: str, factory: str = "",
+) -> dict:
+    """Create a new asset of the given class at the specified path."""
+    return await bridge.send("create_asset", {
+        "path": path,
+        "asset_class": asset_class,
+        "factory": factory,
+    })
+
+
+async def delete_asset(bridge, path: str, force: bool = False) -> dict:
+    """Delete an asset from the content browser."""
+    return await bridge.send("delete_asset", {"path": path, "force": force})
+
+
+async def rescan_assets(bridge) -> dict:
+    """Force rescan of asset registry."""
+    return await bridge.send("rescan_assets", {})

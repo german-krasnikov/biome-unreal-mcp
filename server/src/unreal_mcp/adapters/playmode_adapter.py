@@ -1,21 +1,34 @@
-"""UnrealPlayModeAdapter — PIE control."""
+"""UnrealPlayModeAdapter — IPlayMode backed by UnrealBridge."""
 from __future__ import annotations
 
+from biome_editor.interfaces import IPlayMode
 
-class UnrealPlayModeAdapter:
+
+class UnrealPlayModeAdapter(IPlayMode):
     """Play-In-Editor control backed by UnrealBridge."""
 
     def __init__(self, bridge) -> None:
         self._bridge = bridge
+        self._playing = False
 
-    async def start_play_mode(self, simulate: bool = False) -> dict:
-        """Start PIE session."""
-        return await self._bridge.send("start_pie", {"simulate": simulate})
+    async def enter(self) -> dict:
+        result = await self._bridge.send("start_pie", {"simulate": False})
+        self._playing = True
+        return result
 
-    async def stop_play_mode(self) -> dict:
-        """Stop PIE session."""
-        return await self._bridge.send("stop_pie", {})
+    async def exit(self) -> dict:
+        result = await self._bridge.send("stop_pie", {})
+        self._playing = False
+        return result
 
-    async def is_playing(self) -> dict:
-        """Get current PIE state."""
-        return await self._bridge.send("is_playing", {})
+    @property
+    def is_playing(self) -> bool:
+        return self._playing
+
+    async def get_state(self) -> str:
+        result = await self._bridge.send("is_playing", {})
+        if isinstance(result, dict):
+            state = result.get("data", result.get("state", "stopped"))
+            self._playing = state != "stopped"
+            return state
+        return str(result)

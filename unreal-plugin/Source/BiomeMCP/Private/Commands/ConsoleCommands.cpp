@@ -90,5 +90,44 @@ FString FConsoleCommands::Handle(const FString& Cmd, const FString& Json, const 
         return JsonHelper::Ok(Id, TEXT("ok"));
     }
 
+    if (Cmd == TEXT("console_mark"))
+    {
+        FBiomeMCPLogDevice& Dev = GetLogDevice();
+        int32 MarkId = Dev.Entries.Num();
+        return JsonHelper::Ok(Id, FString::Printf(TEXT("mark_id:%d"), MarkId));
+    }
+
+    if (Cmd == TEXT("get_console_since"))
+    {
+        TSharedPtr<FJsonObject> Root = JsonHelper::Parse(Json);
+        int32 MarkId = 0;
+        if (Root.IsValid())
+        {
+            TSharedPtr<FJsonObject> Args = Root->GetObjectField(TEXT("args"));
+            if (Args.IsValid() && Args->HasField(TEXT("mark_id")))
+            {
+                FString MarkStr = Args->GetStringField(TEXT("mark_id"));
+                MarkId = FCString::Atoi(*MarkStr);
+            }
+        }
+
+        FBiomeMCPLogDevice& Dev = GetLogDevice();
+        int32 Start = FMath::Clamp(MarkId, 0, Dev.Entries.Num());
+        FString Out;
+        for (int32 i = Start; i < Dev.Entries.Num(); ++i)
+        {
+            if (!Out.IsEmpty()) Out += TEXT("\n");
+            Out += Dev.Entries[i];
+        }
+        return JsonHelper::Ok(Id, Out.IsEmpty() ? TEXT("(no new entries)") : *Out);
+    }
+
+    if (Cmd == TEXT("console_clear"))
+    {
+        FBiomeMCPLogDevice& Dev = GetLogDevice();
+        Dev.Entries.Empty();
+        return JsonHelper::Ok(Id, TEXT("ok"));
+    }
+
     return JsonHelper::Error(Id, FString::Printf(TEXT("ConsoleCommands: unknown cmd %s"), *Cmd));
 }

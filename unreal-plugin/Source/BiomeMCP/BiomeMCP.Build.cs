@@ -32,6 +32,8 @@ public class BiomeMCP : ModuleRules
             "BlueprintGraph",    // UBlueprint, FBlueprintEditorUtils (Phase 3: blueprint)
             "RenderCore",        // FlushRenderingCommands (Phase 5: viewport screenshot)
             "ImageWrapper",      // IImageWrapperModule, PNG encode (Phase 5: screenshot)
+            "EditorSubsystem",   // UAssetEditorSubsystem (editor commands)
+            "SubobjectDataInterface", // Object duplication helpers
         });
 
         // Niagara is optional — only add if the plugin is enabled in this project

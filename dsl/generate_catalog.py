@@ -52,28 +52,19 @@ def generate_cpp_router(tools: list) -> str:
     """Generate CommandRouter.g.cpp: DispatchGenerated if-chain."""
     forward_tools = [t for t in tools if t.get("forward")]
 
+    # Collect unique handlers from DSL, sorted for stable output
+    handlers = sorted({t["handler"] for t in forward_tools})
+
     lines = [
         _CPP_HEADER,
         "#include \"CommandRouter.h\"\n",
-        "#include \"Commands/SceneCommands.h\"\n",
-        "#include \"Commands/ActorCommands.h\"\n",
-        "#include \"Commands/TransformCommands.h\"\n",
-        "#include \"Commands/ComponentCommands.h\"\n",
-        "#include \"Commands/MaterialCommands.h\"\n",
-        "#include \"Commands/AnimationCommands.h\"\n",
-        "#include \"Commands/VFXCommands.h\"\n",
-        "#include \"Commands/TimelineCommands.h\"\n",
-        "#include \"Commands/BlueprintCommands.h\"\n",
-        "#include \"Commands/ViewportCommands.h\"\n",
-        "#include \"Commands/ConsoleCommands.h\"\n",
-        "#include \"Commands/PlayModeCommands.h\"\n",
-        "#include \"Commands/AssetCommands.h\"\n",
-        "#include \"Commands/SystemCommands.h\"\n",
-        "\n",
-        "FString CommandRouter::DispatchGenerated(\n",
-        "    const FString& Cmd, const FString& Json, const FString& Id)\n",
-        "{\n",
     ]
+    for h in handlers:
+        lines.append(f"#include \"Commands/{h.removeprefix('F')}.h\"\n")
+    lines.append("\n")
+    lines.append("FString CommandRouter::DispatchGenerated(\n")
+    lines.append("    const FString& Cmd, const FString& Json, const FString& Id)\n")
+    lines.append("{\n")
 
     for t in forward_tools:
         cmd = t.get("cmd") or t["name"]

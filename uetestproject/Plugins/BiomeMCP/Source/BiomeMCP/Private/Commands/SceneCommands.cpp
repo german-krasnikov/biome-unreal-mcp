@@ -88,5 +88,90 @@ FString FSceneCommands::Handle(const FString& Cmd, const FString& Json, const FS
         return JsonHelper::Ok(Id, EscapeForJsonString(Info));
     }
 
+    if (Cmd == TEXT("find_actors"))
+    {
+        TSharedPtr<FJsonObject> Root = JsonHelper::Parse(Json);
+        FString Pattern = TEXT("*");
+        FString ClassFilter;
+        FString TagFilter;
+        int32 MaxResults = 100;
+
+        if (Root.IsValid())
+        {
+            TSharedPtr<FJsonObject> Args = Root->GetObjectField(TEXT("args"));
+            if (Args.IsValid())
+            {
+                if (Args->HasField(TEXT("pattern")))
+                    Pattern = Args->GetStringField(TEXT("pattern"));
+                if (Args->HasField(TEXT("class_filter")))
+                    ClassFilter = Args->GetStringField(TEXT("class_filter"));
+                if (Args->HasField(TEXT("tag")))
+                    TagFilter = Args->GetStringField(TEXT("tag"));
+                if (Args->HasField(TEXT("max_results")))
+                    MaxResults = static_cast<int32>(Args->GetNumberField(TEXT("max_results")));
+            }
+        }
+
+        FString Result;
+        int32 Count = 0;
+        for (TActorIterator<AActor> It(World); It; ++It)
+        {
+            if (Count >= MaxResults) break;
+            AActor* Actor = *It;
+
+            if (Pattern != TEXT("*") && !Actor->GetActorLabel().MatchesWildcard(Pattern))
+                continue;
+            if (!ClassFilter.IsEmpty() && Actor->GetClass()->GetName() != ClassFilter)
+                continue;
+            if (!TagFilter.IsEmpty() && !Actor->Tags.Contains(FName(*TagFilter)))
+                continue;
+
+            if (!Result.IsEmpty()) Result += TEXT("\\n");
+            FVector Loc = Actor->GetActorLocation();
+            Result += FString::Printf(TEXT("%s|%s|%.0f,%.0f,%.0f"),
+                *Actor->GetActorLabel(), *Actor->GetClass()->GetName(),
+                Loc.X, Loc.Y, Loc.Z);
+            ++Count;
+        }
+        return JsonHelper::Ok(Id, Result.IsEmpty() ? TEXT("(none)") : Result);
+    }
+
+    if (Cmd == TEXT("scene_diff"))
+    {
+        // Lightweight diff: list all actors with their modified-since-load state
+        FString Result;
+        int32 Count = 0;
+        for (TActorIterator<AActor> It(World); It; ++It)
+        {
+            UPackage* Pkg = It->GetPackage();
+            if (Pkg && Pkg->IsDirty())
+            {
+                if (!Result.IsEmpty()) Result += TEXT("\\n");
+                Result += FString::Printf(TEXT("modified:%s"), *It->GetActorLabel());
+                ++Count;
+            }
+        }
+        return JsonHelper::Ok(Id, Count > 0
+            ? FString::Printf(TEXT("modified_actors:%d\\n%s"), Count, *Result)
+            : TEXT("no_changes"));
+    }
+
+    if (Cmd == TEXT("fingerprint"))
+    {
+        uint32 Hash = 0;
+        int32 ActorCount = 0;
+        for (TActorIterator<AActor> It(World); It; ++It)
+        {
+            FVector Loc = It->GetActorLocation();
+            Hash = HashCombine(Hash, GetTypeHash(It->GetActorLabel()));
+            Hash = HashCombine(Hash, GetTypeHash(It->GetClass()->GetName()));
+            Hash = HashCombine(Hash, GetTypeHash(FMath::RoundToInt(Loc.X)));
+            Hash = HashCombine(Hash, GetTypeHash(FMath::RoundToInt(Loc.Y)));
+            Hash = HashCombine(Hash, GetTypeHash(FMath::RoundToInt(Loc.Z)));
+            ++ActorCount;
+        }
+        return JsonHelper::Ok(Id, FString::Printf(TEXT("hash:%08X actors:%d"), Hash, ActorCount));
+    }
+
     return JsonHelper::Error(Id, FString::Printf(TEXT("SceneCommands: unknown cmd '%s'"), *Cmd));
 }

@@ -140,5 +140,216 @@ FString FActorCommands::Handle(const FString& Cmd, const FString& Json, const FS
         return JsonHelper::Ok(Id, TEXT("ok"));
     }
 
+    if (Cmd == TEXT("duplicate_actor"))
+    {
+        if (!Args.IsValid())
+            return JsonHelper::Error(Id, TEXT("duplicate_actor: missing args"));
+
+        FString Label = Args->GetStringField(TEXT("label"));
+        FString NewLabel = Args->HasField(TEXT("new_label")) ? Args->GetStringField(TEXT("new_label")) : TEXT("");
+        FString OffsetStr = Args->HasField(TEXT("offset")) ? Args->GetStringField(TEXT("offset")) : TEXT("0,0,100");
+
+        AActor* Actor = FindActorByLabel(World, Label);
+        if (!Actor)
+            return JsonHelper::Error(Id, FString::Printf(TEXT("duplicate_actor: actor '%s' not found"), *Label));
+
+        FVector Offset = FVector::ZeroVector;
+        TArray<FString> Parts;
+        OffsetStr.ParseIntoArray(Parts, TEXT(","));
+        if (Parts.Num() == 3)
+            Offset = FVector(FCString::Atof(*Parts[0]), FCString::Atof(*Parts[1]), FCString::Atof(*Parts[2]));
+
+        FScopedTransaction Tx(NSLOCTEXT("BiomeMCP", "DuplicateActor", "Duplicate Actor"));
+
+        FActorSpawnParameters Params;
+        Params.Template = Actor;
+        FTransform SpawnTransform = Actor->GetActorTransform();
+        AActor* Dupe = World->SpawnActor(Actor->GetClass(), &SpawnTransform, Params);
+        if (!Dupe)
+            return JsonHelper::Error(Id, TEXT("duplicate_actor: SpawnActor failed"));
+
+        Dupe->SetActorLocation(Actor->GetActorLocation() + Offset);
+        if (!NewLabel.IsEmpty())
+            Dupe->SetActorLabel(NewLabel);
+        else
+            Dupe->SetActorLabel(Label + TEXT("_Copy"));
+
+        return JsonHelper::Ok(Id, FString::Printf(TEXT("duplicated:%s"), *Dupe->GetActorLabel()));
+    }
+
+    if (Cmd == TEXT("reparent_actor"))
+    {
+        if (!Args.IsValid())
+            return JsonHelper::Error(Id, TEXT("reparent_actor: missing args"));
+
+        FString Label = Args->GetStringField(TEXT("label"));
+        FString ParentLabel = Args->GetStringField(TEXT("parent_label"));
+
+        AActor* Actor = FindActorByLabel(World, Label);
+        if (!Actor)
+            return JsonHelper::Error(Id, FString::Printf(TEXT("reparent_actor: actor '%s' not found"), *Label));
+
+        FScopedTransaction Tx(NSLOCTEXT("BiomeMCP", "ReparentActor", "Reparent Actor"));
+        Actor->Modify();
+
+        if (ParentLabel.IsEmpty())
+        {
+            Actor->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+        }
+        else
+        {
+            AActor* Parent = FindActorByLabel(World, ParentLabel);
+            if (!Parent)
+                return JsonHelper::Error(Id, FString::Printf(TEXT("reparent_actor: parent '%s' not found"), *ParentLabel));
+            Actor->AttachToActor(Parent, FAttachmentTransformRules::KeepWorldTransform);
+        }
+        return JsonHelper::Ok(Id, TEXT("ok"));
+    }
+
+    if (Cmd == TEXT("describe_actor"))
+    {
+        if (!Args.IsValid())
+            return JsonHelper::Error(Id, TEXT("describe_actor: missing args"));
+
+        FString Label = Args->GetStringField(TEXT("label"));
+        AActor* Actor = FindActorByLabel(World, Label);
+        if (!Actor)
+            return JsonHelper::Error(Id, FString::Printf(TEXT("describe_actor: actor '%s' not found"), *Label));
+
+        FTransform T = Actor->GetActorTransform();
+        FVector Loc = T.GetLocation();
+        FRotator Rot = T.GetRotation().Rotator();
+        FVector Scale = T.GetScale3D();
+        FBox Bounds = Actor->GetComponentsBoundingBox();
+
+        FString Info = FString::Printf(
+            TEXT("Label:%s Class:%s Loc:%.1f,%.1f,%.1f Rot:%.1f,%.1f,%.1f Scale:%.2f,%.2f,%.2f Hidden:%s"),
+            *Actor->GetActorLabel(), *Actor->GetClass()->GetName(),
+            Loc.X, Loc.Y, Loc.Z, Rot.Pitch, Rot.Yaw, Rot.Roll,
+            Scale.X, Scale.Y, Scale.Z,
+            Actor->IsHidden() ? TEXT("true") : TEXT("false"));
+
+        // Bounds
+        if (Bounds.IsValid)
+        {
+            FVector Extent = Bounds.GetExtent();
+            Info += FString::Printf(TEXT("\\nBounds:%.1f,%.1f,%.1f"), Extent.X, Extent.Y, Extent.Z);
+        }
+
+        // Components
+        TArray<UActorComponent*> Components;
+        Actor->GetComponents(Components);
+        for (UActorComponent* Comp : Components)
+        {
+            if (Comp)
+                Info += FString::Printf(TEXT("\\nComp:%s|%s"), *Comp->GetName(), *Comp->GetClass()->GetName());
+        }
+
+        // Tags
+        for (const FName& Tag : Actor->Tags)
+            Info += FString::Printf(TEXT("\\nTag:%s"), *Tag.ToString());
+
+        Info = Info.Replace(TEXT("\""), TEXT("\\\""), ESearchCase::CaseSensitive);
+        return JsonHelper::Ok(Id, Info);
+    }
+
+    if (Cmd == TEXT("set_actor_hidden"))
+    {
+        if (!Args.IsValid())
+            return JsonHelper::Error(Id, TEXT("set_actor_hidden: missing args"));
+
+        FString Label = Args->GetStringField(TEXT("label"));
+        bool bHidden = Args->GetBoolField(TEXT("hidden"));
+
+        AActor* Actor = FindActorByLabel(World, Label);
+        if (!Actor)
+            return JsonHelper::Error(Id, FString::Printf(TEXT("set_actor_hidden: actor '%s' not found"), *Label));
+
+        FScopedTransaction Tx(NSLOCTEXT("BiomeMCP", "SetActorHidden", "Set Actor Hidden"));
+        Actor->Modify();
+        Actor->SetIsTemporarilyHiddenInEditor(!bHidden ? false : true);
+        Actor->SetActorHiddenInGame(bHidden);
+        return JsonHelper::Ok(Id, TEXT("ok"));
+    }
+
+    if (Cmd == TEXT("get_actor_properties"))
+    {
+        if (!Args.IsValid())
+            return JsonHelper::Error(Id, TEXT("get_actor_properties: missing args"));
+
+        FString Label = Args->GetStringField(TEXT("label"));
+        FString Category = Args->HasField(TEXT("category")) ? Args->GetStringField(TEXT("category")) : TEXT("");
+
+        AActor* Actor = FindActorByLabel(World, Label);
+        if (!Actor)
+            return JsonHelper::Error(Id, FString::Printf(TEXT("get_actor_properties: actor '%s' not found"), *Label));
+
+        FString Result;
+        for (TFieldIterator<FProperty> It(Actor->GetClass()); It; ++It)
+        {
+            FProperty* Prop = *It;
+            if (!Prop->HasAnyPropertyFlags(CPF_Edit)) continue;
+            if (!Category.IsEmpty())
+            {
+                FString PropCategory = Prop->GetMetaData(TEXT("Category"));
+                if (!PropCategory.Contains(Category)) continue;
+            }
+            FString ValStr;
+            Prop->ExportTextItem_Direct(ValStr, Prop->ContainerPtrToValuePtr<void>(Actor), nullptr, Actor, PPF_None);
+            if (!Result.IsEmpty()) Result += TEXT("\\n");
+            Result += FString::Printf(TEXT("%s:%s"), *Prop->GetName(), *ValStr);
+        }
+        return JsonHelper::Ok(Id, Result.IsEmpty() ? TEXT("(no properties)") : Result);
+    }
+
+    if (Cmd == TEXT("inspect"))
+    {
+        if (!Args.IsValid())
+            return JsonHelper::Error(Id, TEXT("inspect: missing args"));
+
+        FString LabelsStr = Args->GetStringField(TEXT("labels"));
+        bool bCompress = Args->HasField(TEXT("compress")) && Args->GetBoolField(TEXT("compress"));
+
+        TArray<FString> Labels;
+        LabelsStr.ParseIntoArray(Labels, TEXT(","));
+
+        FString Result;
+        for (const FString& Label : Labels)
+        {
+            FString Trimmed = Label.TrimStartAndEnd();
+            AActor* Actor = FindActorByLabel(World, Trimmed);
+            if (!Actor)
+            {
+                Result += FString::Printf(TEXT("--- %s: NOT FOUND\\n"), *Trimmed);
+                continue;
+            }
+
+            Result += FString::Printf(TEXT("--- %s [%s]\\n"),
+                *Actor->GetActorLabel(), *Actor->GetClass()->GetName());
+
+            TArray<UActorComponent*> Components;
+            Actor->GetComponents(Components);
+            for (UActorComponent* Comp : Components)
+            {
+                if (!Comp) continue;
+                Result += FString::Printf(TEXT("  %s|%s\\n"), *Comp->GetName(), *Comp->GetClass()->GetName());
+
+                if (!bCompress)
+                {
+                    for (TFieldIterator<FProperty> It(Comp->GetClass()); It; ++It)
+                    {
+                        if (!It->HasAnyPropertyFlags(CPF_Edit)) continue;
+                        FString ValStr;
+                        It->ExportTextItem_Direct(ValStr, It->ContainerPtrToValuePtr<void>(Comp), nullptr, Comp, PPF_None);
+                        Result += FString::Printf(TEXT("    %s:%s\\n"), *It->GetName(), *ValStr);
+                    }
+                }
+            }
+        }
+
+        Result = Result.Replace(TEXT("\""), TEXT("\\\""), ESearchCase::CaseSensitive);
+        return JsonHelper::Ok(Id, Result);
+    }
+
     return JsonHelper::Error(Id, FString::Printf(TEXT("ActorCommands: unknown cmd '%s'"), *Cmd));
 }
