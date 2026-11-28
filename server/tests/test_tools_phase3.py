@@ -1,7 +1,4 @@
-"""Phase 3 TDD tests — materials/animation/vfx/timeline/blueprint tools.
-
-Red phase: written before implementation; every test must FAIL initially.
-"""
+"""Phase 3 tests — materials/animation/vfx/timeline/blueprint tools."""
 from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock

@@ -1,7 +1,4 @@
-"""Phase 2 TDD tests — scene/actor/transform/component tools.
-
-Red phase: written before implementation; every test must FAIL initially.
-"""
+"""Phase 2 tests — scene/actor/transform/component tools."""
 from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock

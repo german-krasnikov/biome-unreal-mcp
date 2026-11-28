@@ -80,12 +80,14 @@ FString FVFXCommands::Handle(const FString& Cmd, const FString& Json, const FStr
         if (Parts.Num() >= 3)
         {
             FVector Vec(FCString::Atof(*Parts[0]), FCString::Atof(*Parts[1]), FCString::Atof(*Parts[2]));
+            // TODO(UE5.8+): migrate to UNiagaraParameterCollection / SetVariableVec3 on FNiagaraUserRedirectionParameterStore
             PRAGMA_DISABLE_DEPRECATION_WARNINGS
             NC->SetNiagaraVariableVec3(Param, Vec);
             PRAGMA_ENABLE_DEPRECATION_WARNINGS
         }
         else
         {
+            // TODO(UE5.8+): migrate to UNiagaraParameterCollection / SetVariableFloat on FNiagaraUserRedirectionParameterStore
             PRAGMA_DISABLE_DEPRECATION_WARNINGS
             NC->SetNiagaraVariableFloat(Param, FCString::Atof(*Value));
             PRAGMA_ENABLE_DEPRECATION_WARNINGS

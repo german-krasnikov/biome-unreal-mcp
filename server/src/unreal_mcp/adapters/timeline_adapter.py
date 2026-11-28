@@ -12,7 +12,8 @@ class UnrealTimelineAdapter(ITimelineSystem):
     def __init__(self, bridge) -> None:
         self._bridge = bridge
 
-    async def list_tracks(self, object_path: str) -> list[dict]:
+    async def list_tracks(self, object_path: str) -> dict:
+        """Return sequence info dict. UE returns a summary dict, not a list."""
         result = await self._bridge.send("get_sequence", {"path": object_path})
         return result
 
@@ -22,13 +23,15 @@ class UnrealTimelineAdapter(ITimelineSystem):
         })
 
     async def set_keyframe(
-        self, object_path: str, track: str, time: float, value: Any
+        self, object_path: str, track: int, time: float, value: Any
     ) -> dict:
+        """UE LevelSequence uses integer track indices, not string names."""
         return await self._bridge.send("set_key", {
             "path": object_path, "track": track, "time": time, "value": str(value),
         })
 
-    async def get_keyframes(self, object_path: str, track: str) -> list[dict]:
+    async def get_keyframes(self, object_path: str, track: int) -> list[dict]:
+        """UE LevelSequence uses integer track indices, not string names."""
         result = await self._bridge.send("get_keys", {"path": object_path, "track": track})
         return result
 

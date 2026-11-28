@@ -17,6 +17,11 @@ class UnrealAnimationAdapter(IAnimationSystem):
         return result
 
     async def get_animation(self, object_path: str, name: str) -> dict:
+        """Fetch animation asset metadata by path.
+
+        UE animation assets are global (not per-actor); `object_path` is
+        accepted for ABC compatibility but not forwarded to the bridge.
+        """
         return await self._bridge.send("get_anim", {"anim_path": name})
 
     async def play_animation(self, object_path: str, name: str, speed: float = 1.0) -> dict:

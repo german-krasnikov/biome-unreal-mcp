@@ -153,6 +153,7 @@ FString FMaterialCommands::Handle(const FString& Cmd, const FString& Json, const
 
         FScopedTransaction Tx(NSLOCTEXT("BiomeMCP", "AssignMat", "Assign Material"));
         Actor->Modify();
+        Mesh->Modify();
         Mesh->SetMaterial(Slot, Mat);
         return JsonHelper::Ok(Id, TEXT("ok"));
     }
