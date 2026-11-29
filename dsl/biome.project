@@ -1,0 +1,6 @@
+# biome-unreal-mcp dsl pin
+TOOLCHAIN biome-dsl VERSION 1.0.0
+GENERATE server/src/unreal_mcp/tools/_generated_server.py FROM dsl/unreal-tools.biome
+GENERATE server/src/unreal_mcp/tools/_generated_catalog.py FROM dsl/unreal-tools.biome
+GENERATE unreal-plugin/Source/BiomeMCP/Private/Generated/CommandRouter.g.cpp FROM dsl/unreal-tools.biome
+GENERATE unreal-plugin/Source/BiomeMCP/Private/Generated/ToolRoster.g.cpp FROM dsl/unreal-tools.biome

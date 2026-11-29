@@ -133,6 +133,29 @@ def test_generated_server_uses_command_result():
     assert "json.dumps" not in src, "json.dumps still present — not migrated to CommandResult"
 
 
+def test_content_lock_exists():
+    """T11: dsl/content-lock.json must exist."""
+    lock_path = PROJECT_ROOT / "dsl" / "content-lock.json"
+    assert lock_path.exists(), "dsl/content-lock.json missing — run python dsl/generate.py"
+
+
+def test_content_lock_matches_generated_files():
+    """T11: SHA256 of generated targets must match content-lock.json."""
+    import hashlib
+    import json
+    lock_path = PROJECT_ROOT / "dsl" / "content-lock.json"
+    assert lock_path.exists(), "dsl/content-lock.json missing"
+    lock = json.loads(lock_path.read_bytes())
+    for rel_path, expected in lock.get("targets", {}).items():
+        actual = "sha256:" + hashlib.sha256((PROJECT_ROOT / rel_path).read_bytes()).hexdigest()
+        assert actual == expected, f"{rel_path} out of sync — run python dsl/generate.py"
+
+
+def test_biome_project_exists():
+    """T11: dsl/biome.project pin file must exist."""
+    assert (PROJECT_ROOT / "dsl" / "biome.project").exists(), "dsl/biome.project missing"
+
+
 def test_generate_check_passes_after_generate():
     """python dsl/generate.py --check must exit 0 immediately after generate."""
     subprocess.run(["python", "dsl/generate.py"], cwd=str(PROJECT_ROOT), check=True)

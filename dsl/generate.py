@@ -13,6 +13,8 @@ Usage:
     python dsl/generate.py --check   # verify generated files match disk, exit 0/1
 """
 import argparse
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -29,6 +31,20 @@ from generate_protocol import (  # noqa: E402
     _DEFAULT_PROTOCOL_BIOME, _DEFAULT_PY_OUT, _DEFAULT_CPP_OUT,
 )
 
+_ROOT = Path(__file__).parent.parent
+_LOCK_FILE = Path(__file__).parent / "content-lock.json"
+_LOCK_TARGETS = [
+    "server/src/unreal_mcp/tools/_generated_server.py",
+    "server/src/unreal_mcp/tools/_generated_catalog.py",
+    "server/src/unreal_mcp/tools/_generated_protocol.py",
+    "unreal-plugin/Source/BiomeMCP/Private/Generated/CommandRouter.g.cpp",
+    "unreal-plugin/Source/BiomeMCP/Private/Generated/ToolRoster.g.cpp",
+]
+_LOCK_SOURCES = [
+    "dsl/unreal-tools.biome",
+    "dsl/protocol.biome",
+]
+
 _DEFAULT_BIOME = Path(__file__).parent / "unreal-tools.biome"
 _DEFAULT_SETTINGS_BIOME = Path(__file__).parent / "settings.biome"
 _DEFAULT_OUT = Path(__file__).parent.parent / "server" / "src" / "unreal_mcp" / "tools"
@@ -36,6 +52,20 @@ _DEFAULT_ROUTER_OUT = (
     Path(__file__).parent.parent
     / "unreal-plugin" / "Source" / "BiomeMCP" / "Private" / "Generated"
 )
+
+
+def _sha256(path: Path) -> str:
+    return "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _write_content_lock() -> None:
+    """Write dsl/content-lock.json with SHA256 of tracked source and target files."""
+    lock = {
+        "schema": 1,
+        "sources": {p: _sha256(_ROOT / p) for p in _LOCK_SOURCES if (_ROOT / p).exists()},
+        "targets": {p: _sha256(_ROOT / p) for p in _LOCK_TARGETS if (_ROOT / p).exists()},
+    }
+    _LOCK_FILE.write_text(json.dumps(lock, indent=2) + "\n")
 
 
 def _check_file(path: Path, expected: str) -> str | None:
@@ -149,6 +179,7 @@ def main() -> None:
     cpp_out.write_text(generate_protocol_cpp(consts))
     print(f"  → {cpp_out}")
 
+    _write_content_lock()
     print(f"Done. {len(tools)} tools generated.")
 
 
