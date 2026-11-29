@@ -12,5 +12,6 @@ private:
     static void OpenSettings();
     static void PingServer();
     static FSlateColor GetStatusColor();
+    static FText GetStatusLabel();
     static FText GetStatusTooltip();
 };

@@ -8,20 +8,21 @@
 #include "Framework/Notifications/NotificationManager.h"
 #include "ISettingsModule.h"
 
-static bool GBiomeMCPConnected = false;
+bool GBiomeMCPConnected = false;
 
 void FBiomeMCPToolbar::Register()
 {
     UToolMenus::RegisterStartupCallback(FSimpleMulticastDelegate::FDelegate::CreateLambda([]()
     {
         UToolMenu* Menu = UToolMenus::Get()->ExtendMenu(
-            "LevelEditor.StatusBar.ToolBar");
+            "LevelEditor.LevelEditorToolBar.User");
 
         FToolMenuSection& Section = Menu->FindOrAddSection("BiomeMCP");
-        Section.AddMenuEntry("BiomeMCPSettings",
-            FText::FromString(TEXT("Biome")),
+
+        Section.AddMenuEntry("BiomeMCPStatus",
+            TAttribute<FText>::Create(&FBiomeMCPToolbar::GetStatusLabel),
             TAttribute<FText>::Create(&FBiomeMCPToolbar::GetStatusTooltip),
-            FSlateIcon(FAppStyle::GetAppStyleSetName(), "LevelEditor.Tabs.StatsViewer"),
+            FSlateIcon(FAppStyle::GetAppStyleSetName(), "LevelEditor.Tabs.Outliner"),
             FUIAction(FExecuteAction::CreateStatic(&FBiomeMCPToolbar::OpenSettings))
         );
     }));
@@ -53,8 +54,15 @@ FSlateColor FBiomeMCPToolbar::GetStatusColor()
     return GBiomeMCPConnected ? FSlateColor(FLinearColor::Green) : FSlateColor(FLinearColor::Red);
 }
 
+FText FBiomeMCPToolbar::GetStatusLabel()
+{
+    return FText::FromString(GBiomeMCPConnected ? TEXT("MCP: On") : TEXT("MCP: Off"));
+}
+
 FText FBiomeMCPToolbar::GetStatusTooltip()
 {
     return FText::FromString(
-        GBiomeMCPConnected ? TEXT("Biome: Connected") : TEXT("Biome: Not connected"));
+        GBiomeMCPConnected
+            ? TEXT("Biome MCP: Connected — click to open settings")
+            : TEXT("Biome MCP: Waiting for connection — click to open settings"));
 }

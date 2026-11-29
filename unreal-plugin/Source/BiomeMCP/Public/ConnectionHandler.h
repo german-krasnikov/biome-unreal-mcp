@@ -29,8 +29,9 @@ public:
     /** Drain commands from worker threads; called by FBiomeMCPModule::Tick on GameThread. */
     void DrainGameThreadQueue();
 
-    bool  IsRunning()        const { return bRunning; }
-    int32 GetActivePort()    const { return ActivePort; }
+    bool  IsRunning()          const { return bRunning; }
+    int32 GetActivePort()      const { return ActivePort; }
+    bool  IsClientConnected()  const;
 
 private:
     bool TryBind(int32 Port);

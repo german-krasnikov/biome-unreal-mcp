@@ -236,6 +236,13 @@ void FConnectionHandler::HandleClient(TSharedPtr<FClientSession> Session)
 }
 
 
+bool FConnectionHandler::IsClientConnected() const
+{
+    FScopeLock Lock(const_cast<FCriticalSection*>(&SessionsLock));
+    return ActiveSessions.Num() > 0;
+}
+
+
 void FConnectionHandler::DrainGameThreadQueue()
 {
     // GameThread only — called by FBiomeMCPModule::Tick
