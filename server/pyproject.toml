@@ -31,3 +31,15 @@ core = ["biome-editor-core"]
 [tool.uv.sources]
 biome-mcp = { path = "../../biome-mcp" }
 biome-editor-core = { path = "../../biome-game-engine-core-mcp" }
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"*/_generated_*.py" = ["E501"]
+"*/tools/__init__.py" = ["E501", "I001"]
+"*/bridge/_constants.py" = ["F401", "F811", "I001"]

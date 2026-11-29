@@ -1,0 +1,77 @@
+name: CI Python
+
+on:
+  push:
+    branches: [master, "feat/**", "feature/**", "fix/**"]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v4
+        with:
+          version: "0.5.6"
+      - run: uv tool install ruff
+      - run: ruff check server/src/ --config server/pyproject.toml
+
+  test:
+    name: Test (py${{ matrix.python-version }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: astral-sh/setup-uv@v4
+        with:
+          version: "0.5.6"
+
+      - name: Install dependencies
+        working-directory: server
+        run: |
+          uv venv
+          uv pip install "mcp>=1.28.0"
+          uv pip install "biome-mcp @ git+https://github.com/german-krasnikov/biome-mcp.git"
+          uv pip install "biome-editor-core @ git+https://github.com/german-krasnikov/biome-game-engine-core-mcp.git"
+          uv pip install -e .
+          uv pip install pytest pytest-asyncio
+
+      - name: Run tests
+        working-directory: server
+        env:
+          PYTHONWARNDEFAULTENCODING: "1"
+        run: uv run pytest tests -q --tb=short
+
+  dsl-check:
+    name: DSL freshness
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check generated files
+        run: python dsl/generate.py --check

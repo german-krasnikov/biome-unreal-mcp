@@ -8,8 +8,8 @@ import uuid
 from biome_mcp.transport.framing import frame_read, frame_write
 
 try:
-    from biome_editor.interfaces import IEditorBridge
     from biome_editor.errors import EditorUnavailableError
+    from biome_editor.interfaces import IEditorBridge
 except ImportError:
     from abc import ABC as IEditorBridge
 
