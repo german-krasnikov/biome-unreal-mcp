@@ -50,9 +50,10 @@ jobs:
 
       - name: Install dependencies
         working-directory: server
+        env:
+          UV_NO_SOURCES: "1"
         run: |
           uv venv
-          uv pip install "mcp>=1.28.0"
           uv pip install "biome-mcp @ git+https://github.com/german-krasnikov/biome-mcp.git"
           uv pip install "biome-editor-core @ git+https://github.com/german-krasnikov/biome-game-engine-core-mcp.git"
           uv pip install -e .
