@@ -23,6 +23,17 @@ void FBiomeMCPModule::StartupModule()
 
     UE_LOG(LogBiomeMCP, Log, TEXT("[BiomeMCP] StartupModule — port %d"), Port);
 
+    // Explicit settings registration for Project Settings panel
+    if (ISettingsModule* SettingsModule = FModuleManager::GetModulePtr<ISettingsModule>("Settings"))
+    {
+        SettingsModule->RegisterSettings(
+            "Project", "Plugins", "BiomeMCP",
+            FText::FromString(TEXT("Biome MCP")),
+            FText::FromString(TEXT("Configure the Biome MCP bridge for AI-assisted editing.")),
+            UBiomeMCPSettings::Get()
+        );
+    }
+
     ConnectionHandler = MakeUnique<FConnectionHandler>();
     ConnectionHandler->Start(Port);
 
@@ -35,6 +46,11 @@ void FBiomeMCPModule::StartupModule()
 void FBiomeMCPModule::ShutdownModule()
 {
     UE_LOG(LogBiomeMCP, Log, TEXT("[BiomeMCP] ShutdownModule"));
+
+    if (ISettingsModule* SettingsModule = FModuleManager::GetModulePtr<ISettingsModule>("Settings"))
+    {
+        SettingsModule->UnregisterSettings("Project", "Plugins", "BiomeMCP");
+    }
 
     FBiomeMCPToolbar::Unregister();
 

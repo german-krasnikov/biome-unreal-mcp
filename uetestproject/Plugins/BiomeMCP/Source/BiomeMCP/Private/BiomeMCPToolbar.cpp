@@ -19,7 +19,7 @@ void FBiomeMCPToolbar::Register()
 
         FToolMenuSection& Section = Menu->FindOrAddSection("BiomeMCP");
         Section.AddMenuEntry("BiomeMCPSettings",
-            FText::FromString(TEXT("BiomeMCP")),
+            FText::FromString(TEXT("Biome")),
             TAttribute<FText>::Create(&FBiomeMCPToolbar::GetStatusTooltip),
             FSlateIcon(FAppStyle::GetAppStyleSetName(), "LevelEditor.Tabs.StatsViewer"),
             FUIAction(FExecuteAction::CreateStatic(&FBiomeMCPToolbar::OpenSettings))
@@ -43,7 +43,7 @@ void FBiomeMCPToolbar::OpenSettings()
 void FBiomeMCPToolbar::PingServer()
 {
     FNotificationInfo Info(FText::FromString(
-        GBiomeMCPConnected ? TEXT("BiomeMCP: Connected") : TEXT("BiomeMCP: Not connected")));
+        GBiomeMCPConnected ? TEXT("Biome: Connected") : TEXT("Biome: Not connected")));
     Info.ExpireDuration = 3.0f;
     FSlateNotificationManager::Get().AddNotification(Info);
 }
@@ -56,5 +56,5 @@ FSlateColor FBiomeMCPToolbar::GetStatusColor()
 FText FBiomeMCPToolbar::GetStatusTooltip()
 {
     return FText::FromString(
-        GBiomeMCPConnected ? TEXT("BiomeMCP: Connected") : TEXT("BiomeMCP: Not connected"));
+        GBiomeMCPConnected ? TEXT("Biome: Connected") : TEXT("Biome: Not connected"));
 }
