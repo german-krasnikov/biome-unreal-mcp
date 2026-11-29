@@ -1,5 +1,5 @@
 [project]
-name = "biome-ue-mcp"
+name = "biome-unreal-mcp"
 version = "0.1.0"
 description = "MCP server for Unreal Engine 5 Editor automation"
 requires-python = ">=3.11"

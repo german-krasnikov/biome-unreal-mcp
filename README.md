@@ -1,4 +1,4 @@
-# biome-ue-mcp
+# biome-unreal-mcp
 
 MCP server for Unreal Engine 5.8 Editor automation. A Python MCP server talks to a
 C++ editor plugin over TCP on port 9800.

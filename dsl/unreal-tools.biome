@@ -1,5 +1,5 @@
 SURFACE unreal-tools
-# biome-ue-mcp tool catalog — single source of truth.
+# biome-unreal-mcp tool catalog — single source of truth.
 # 105 tools across 22 categories, all C0 experimental, all forwarded to C++ via TCP.
 
 # ── Scene ─────────────────────────────────────────────────────────────────────

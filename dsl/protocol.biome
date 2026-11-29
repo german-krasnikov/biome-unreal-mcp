@@ -1,5 +1,5 @@
 SURFACE protocol
-# biome-ue-mcp wire protocol constants — single source of truth
+# biome-unreal-mcp wire protocol constants — single source of truth
 
 CONST DEFAULT_PORT 9800
 CONST MAX_FRAME_BYTES 4194304

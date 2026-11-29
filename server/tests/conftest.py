@@ -1,4 +1,4 @@
-"""Test fixtures for biome-ue-mcp server tests."""
+"""Test fixtures for biome-unreal-mcp server tests."""
 import asyncio
 import contextlib
 import json

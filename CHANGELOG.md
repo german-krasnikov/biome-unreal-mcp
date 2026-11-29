@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to biome-ue-mcp are documented here.
+All notable changes to biome-unreal-mcp are documented here.
 
 ## [Unreleased]
 

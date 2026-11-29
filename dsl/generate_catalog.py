@@ -1,4 +1,4 @@
-"""Catalog generators: catalog, server, C++ router and roster — for biome-ue-mcp."""
+"""Catalog generators: catalog, server, C++ router and roster — for biome-unreal-mcp."""
 import sys
 from pathlib import Path
 

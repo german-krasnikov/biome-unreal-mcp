@@ -1,4 +1,4 @@
-"""Health check for biome-ue-mcp."""
+"""Health check for biome-unreal-mcp."""
 import asyncio
 import sys
 

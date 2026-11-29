@@ -53,7 +53,7 @@ requires-dist = [
 provides-extras = ["mcp", "dev"]
 
 [[package]]
-name = "biome-ue-mcp"
+name = "biome-unreal-mcp"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
