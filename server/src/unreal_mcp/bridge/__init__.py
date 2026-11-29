@@ -5,16 +5,13 @@ import json
 import logging
 import uuid
 
+from biome_mcp.errors import BiomeError, ErrorCode
 from biome_mcp.transport.framing import frame_read, frame_write
 
 try:
-    from biome_editor.errors import EditorUnavailableError
     from biome_editor.interfaces import IEditorBridge
 except ImportError:
     from abc import ABC as IEditorBridge
-
-    class EditorUnavailableError(ConnectionError):
-        pass
 
 from ..constants import (
     CONNECT_TIMEOUT,
@@ -67,17 +64,19 @@ class UnrealBridge(IEditorBridge):
             )
         except (OSError, asyncio.TimeoutError) as exc:
             self.state = BridgeState.DISCONNECTED
-            raise EditorUnavailableError(
-                f"Unreal Editor not reachable at {self.host}:{self.port}"
+            raise BiomeError(
+                ErrorCode.CONNECTION_LOST,
+                f"Unreal Editor not reachable at {self.host}:{self.port}",
             ) from exc
 
         if self.project_path is not None:
             resp = await self._raw_send("project_path", {})
             if resp.get("data") != self.project_path:
                 await self.disconnect()
-                raise ConnectionError(
+                raise BiomeError(
+                    ErrorCode.CONNECTION_LOST,
                     f"Refusing Unreal: project mismatch "
-                    f"(expected {self.project_path!r}, got {resp.get('data')!r})"
+                    f"(expected {self.project_path!r}, got {resp.get('data')!r})",
                 )
 
         self.state = BridgeState.CONNECTED
@@ -105,5 +104,5 @@ class UnrealBridge(IEditorBridge):
     async def send(self, cmd: str, args: dict) -> dict:
         """Send a command and return the response dict."""
         if not self.is_connected:
-            raise EditorUnavailableError("UnrealBridge is not connected")
+            raise BiomeError(ErrorCode.CONNECTION_LOST, "UnrealBridge is not connected")
         return await self._raw_send(cmd, args)

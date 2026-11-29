@@ -6,6 +6,7 @@ Phase 1: implement framing in bridge/__init__.py to make them pass.
 import asyncio
 import pytest
 
+from biome_mcp.errors import BiomeError
 from unreal_mcp.bridge import UnrealBridge
 from .conftest import mock_tcp_server, MOCK_PORT
 
@@ -40,7 +41,7 @@ async def test_project_identity_mismatch_raises():
             port=MOCK_PORT + 1,
             project_path="/expected/path",
         )
-        with pytest.raises(ConnectionError, match="Refusing Unreal"):
+        with pytest.raises(BiomeError, match="Refusing Unreal"):
             await bridge.connect()
 
 
@@ -48,9 +49,9 @@ async def test_project_identity_mismatch_raises():
 
 @pytest.mark.asyncio
 async def test_connect_refused_raises_connection_error():
-    """Bridge raises ConnectionError when no server is listening."""
+    """Bridge raises BiomeError when no server is listening."""
     bridge = UnrealBridge(host="127.0.0.1", port=MOCK_PORT + 2)
-    with pytest.raises(ConnectionError, match="Unreal Editor not reachable"):
+    with pytest.raises(BiomeError, match="Unreal Editor not reachable"):
         await bridge.connect()
 
 
@@ -88,9 +89,9 @@ async def test_framing_round_trip():
 
 @pytest.mark.asyncio
 async def test_send_before_connect_raises():
-    """send() without connect() raises ConnectionError (not generic exceptions)."""
+    """send() without connect() raises BiomeError."""
     bridge = UnrealBridge(host="127.0.0.1", port=MOCK_PORT + 3)
-    with pytest.raises(ConnectionError):
+    with pytest.raises(BiomeError):
         await bridge.send("ping", {})
 
 
@@ -160,7 +161,7 @@ async def test_reconnect_after_close():
         assert bridge.state == BridgeState.DISCONNECTED
 
     # After server is gone, reconnect raises cleanly
-    with pytest.raises(ConnectionError, match="Unreal Editor not reachable"):
+    with pytest.raises(BiomeError, match="Unreal Editor not reachable"):
         await bridge.connect()
 
     # After an error, state stays DISCONNECTED and is_connected is False
@@ -185,6 +186,18 @@ def test_bridge_constants_match_protocol():
     assert _BACKOFF_MAX_S == BACKOFF_MAX_S, (
         f"_BACKOFF_MAX_S {_BACKOFF_MAX_S} != protocol {BACKOFF_MAX_S}"
     )
+
+
+# --- Test T1: BiomeError adoption ---
+
+@pytest.mark.asyncio
+async def test_connect_raises_biome_error():
+    """Bridge raises BiomeError (not bare ConnectionError) on connection failure."""
+    from biome_mcp.errors import BiomeError, ErrorCode
+    bridge = UnrealBridge(host="127.0.0.1", port=MOCK_PORT + 20)
+    with pytest.raises(BiomeError) as exc_info:
+        await bridge.connect()
+    assert exc_info.value.code == ErrorCode.CONNECTION_LOST
 
 
 def test_session_timeout_protocol_value_is_300():
