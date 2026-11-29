@@ -130,6 +130,9 @@ FString FComponentCommands::Handle(const FString& Cmd, const FString& Json, cons
         {
             if (Comp && Comp->GetName() == ComponentName)
             {
+                if (Comp->CreationMethod == EComponentCreationMethod::Native)
+                    return JsonHelper::Error(Id, FString::Printf(TEXT("remove_component: '%s' is a native component and cannot be removed"), *ComponentName));
+
                 FScopedTransaction Tx(NSLOCTEXT("BiomeMCP", "RemoveComponent", "Remove Component"));
                 Actor->Modify();
                 Comp->DestroyComponent();

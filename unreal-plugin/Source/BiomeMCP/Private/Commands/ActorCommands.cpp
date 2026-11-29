@@ -308,6 +308,9 @@ FString FActorCommands::Handle(const FString& Cmd, const FString& Json, const FS
             return JsonHelper::Error(Id, TEXT("inspect: missing args"));
 
         FString LabelsStr = Args->GetStringField(TEXT("labels"));
+        if (LabelsStr.IsEmpty())
+            return JsonHelper::Error(Id, TEXT("inspect: labels parameter is required"));
+
         bool bCompress = Args->HasField(TEXT("compress")) && Args->GetBoolField(TEXT("compress"));
 
         TArray<FString> Labels;
@@ -317,6 +320,8 @@ FString FActorCommands::Handle(const FString& Cmd, const FString& Json, const FS
         for (const FString& Label : Labels)
         {
             FString Trimmed = Label.TrimStartAndEnd();
+            if (Trimmed.IsEmpty()) continue;
+
             AActor* Actor = FindActorByLabel(World, Trimmed);
             if (!Actor)
             {
@@ -347,8 +352,12 @@ FString FActorCommands::Handle(const FString& Cmd, const FString& Json, const FS
             }
         }
 
-        Result = Result.Replace(TEXT("\""), TEXT("\\\""), ESearchCase::CaseSensitive);
-        return JsonHelper::Ok(Id, Result);
+        // Use FJsonObject for large responses to avoid Printf truncation
+        TSharedPtr<FJsonObject> ResultObj = MakeShareable(new FJsonObject());
+        ResultObj->SetStringField(TEXT("id"), Id);
+        ResultObj->SetBoolField(TEXT("ok"), true);
+        ResultObj->SetStringField(TEXT("data"), Result);
+        return JsonHelper::Stringify(ResultObj);
     }
 
     return JsonHelper::Error(Id, FString::Printf(TEXT("ActorCommands: unknown cmd '%s'"), *Cmd));

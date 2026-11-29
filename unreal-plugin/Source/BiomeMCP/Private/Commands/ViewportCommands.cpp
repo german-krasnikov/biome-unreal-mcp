@@ -44,7 +44,11 @@ FString FViewportCommands::Handle(const FString& Cmd, const FString& Json, const
         TArray64<uint8> PngData = IW->GetCompressed();
         FString B64 = FBase64::Encode(PngData.GetData(),
                                       static_cast<uint32>(PngData.Num()));
-        return JsonHelper::Ok(Id, B64);
+        TSharedPtr<FJsonObject> Result = MakeShareable(new FJsonObject());
+        Result->SetStringField(TEXT("id"), Id);
+        Result->SetBoolField(TEXT("ok"), true);
+        Result->SetStringField(TEXT("data"), B64);
+        return JsonHelper::Stringify(Result);
     }
 
     if (Cmd == TEXT("get_camera"))
@@ -145,7 +149,11 @@ FString FViewportCommands::Handle(const FString& Cmd, const FString& Json, const
                 TArray64<uint8> PngData = IW->GetCompressed();
                 FString B64 = FBase64::Encode(PngData.GetData(),
                                               static_cast<uint32>(PngData.Num()));
-                return JsonHelper::Ok(Id, B64);
+                TSharedPtr<FJsonObject> Result = MakeShareable(new FJsonObject());
+                Result->SetStringField(TEXT("id"), Id);
+                Result->SetBoolField(TEXT("ok"), true);
+                Result->SetStringField(TEXT("data"), B64);
+                return JsonHelper::Stringify(Result);
             }
         }
 
