@@ -22,6 +22,7 @@ from generate_catalog import (  # noqa: E402
     generate_catalog, generate_server, generate_cpp_router, generate_cpp_tool_roster,
     generate_blast, generate_effort_levels, generate_expect,
     generate_help, generate_reads, generate_tags,
+    generate_settings_py, generate_settings_cpp,
 )
 from generate_protocol import (  # noqa: E402
     generate_protocol_py, generate_protocol_cpp,
@@ -29,6 +30,7 @@ from generate_protocol import (  # noqa: E402
 )
 
 _DEFAULT_BIOME = Path(__file__).parent / "unreal-tools.biome"
+_DEFAULT_SETTINGS_BIOME = Path(__file__).parent / "settings.biome"
 _DEFAULT_OUT = Path(__file__).parent.parent / "server" / "src" / "unreal_mcp" / "tools"
 _DEFAULT_ROUTER_OUT = (
     Path(__file__).parent.parent
@@ -47,6 +49,7 @@ def _check_file(path: Path, expected: str) -> str | None:
 def check_mode(biome: Path, out_dir: Path, router_out: Path) -> int:
     tools = biome_parser.parse_biome(biome)
     consts = biome_parser.parse_protocol(_DEFAULT_PROTOCOL_BIOME)
+    settings_data = biome_parser.parse_settings(_DEFAULT_SETTINGS_BIOME)
 
     checks = [
         (out_dir / "_generated_catalog.py", generate_catalog(tools)),
@@ -57,8 +60,10 @@ def check_mode(biome: Path, out_dir: Path, router_out: Path) -> int:
         (out_dir / "_generated_help.py", generate_help(tools)),
         (out_dir / "_generated_reads.py", generate_reads(tools)),
         (out_dir / "_generated_tags.py", generate_tags(tools)),
+        (out_dir / "_generated_settings.py", generate_settings_py(settings_data)),
         (router_out / "CommandRouter.g.cpp", generate_cpp_router(tools)),
         (router_out / "ToolRoster.g.cpp", generate_cpp_tool_roster(tools)),
+        (router_out / "BiomeMCPSettingsSchema.g.h", generate_settings_cpp(settings_data)),
         (Path(_DEFAULT_PY_OUT), generate_protocol_py(consts)),
     ]
     issues = [_check_file(p, c) for p, c in checks]
@@ -122,6 +127,16 @@ def main() -> None:
     roster_path = router_out / "ToolRoster.g.cpp"
     roster_path.write_text(generate_cpp_tool_roster(tools))
     print(f"  → {roster_path}")
+
+    # Settings
+    settings_data = biome_parser.parse_settings(_DEFAULT_SETTINGS_BIOME)
+    settings_py_path = out / "_generated_settings.py"
+    settings_py_path.write_text(generate_settings_py(settings_data))
+    print(f"  → {settings_py_path}")
+
+    settings_cpp_path = router_out / "BiomeMCPSettingsSchema.g.h"
+    settings_cpp_path.write_text(generate_settings_cpp(settings_data))
+    print(f"  → {settings_cpp_path}")
 
     # Protocol (re-run protocol generator for consistency)
     consts = biome_parser.parse_protocol(_DEFAULT_PROTOCOL_BIOME)

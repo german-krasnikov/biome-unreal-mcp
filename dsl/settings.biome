@@ -1,0 +1,28 @@
+SURFACE settings
+# BiomeMCP editor settings — single source of truth
+
+SETTING port int DEFAULT 9800 MIN 1024 MAX 65535 "TCP port for MCP bridge"
+SETTING security_level enum=standard,allow_all,strict DEFAULT standard "Security level for tool access"
+SETTING mutation_mode bool DEFAULT false "Enable mutation mode (undo tracking)"
+SETTING auto_connect bool DEFAULT true "Auto-connect to MCP server on editor start"
+
+PRESET minimal "Minimal — only scene read tools"
+  ENABLE SCENE SYSTEM
+  DISABLE ACTORS TRANSFORM COMPONENTS MATERIALS ANIMATION VFX TIMELINE BLUEPRINT VIEWPORT CONSOLE PLAY ASSETS DELEGATES EDITOR FILES SETTINGS VERIFY TESTING BATCH META
+END
+
+PRESET full "Full — all tools enabled"
+  ENABLE ALL
+END
+
+PRESET no_visuals "No visuals — disable screenshot and viewport"
+  ENABLE ALL
+  DISABLE VIEWPORT
+END
+
+STATE down COLOR red LABEL "MCP Down" "Plugin not listening"
+STATE listen COLOR yellow LABEL "Listening" "Waiting for connection"
+STATE up COLOR green LABEL "Connected" "MCP server connected"
+STATE error COLOR red LABEL "Error" "Connection error"
+
+END

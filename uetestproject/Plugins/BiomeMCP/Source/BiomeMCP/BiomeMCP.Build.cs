@@ -34,6 +34,10 @@ public class BiomeMCP : ModuleRules
             "ImageWrapper",      // IImageWrapperModule, PNG encode (Phase 5: screenshot)
             "EditorSubsystem",   // UAssetEditorSubsystem (editor commands)
             "SubobjectDataInterface", // Object duplication helpers
+            "Slate",             // SCompoundWidget, FSlateNotificationManager
+            "SlateCore",         // FSlateColor, Slate types
+            "ToolMenus",         // UToolMenus, toolbar registration
+            "Settings",          // ISettingsModule, project settings viewer
         });
 
         // Niagara is optional — only add if the plugin is enabled in this project

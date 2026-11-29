@@ -1,9 +1,12 @@
-// Copyright biome-ue-mcp
+// Copyright biome-unreal-mcp
 #include "BiomeMCPModule.h"
+#include "BiomeMCPSettings.h"
+#include "BiomeMCPToolbar.h"
 #include "ConnectionHandler.h"
 #include "ProtocolConstants.h"
 #include "Misc/CoreDelegates.h"
 #include "Containers/Ticker.h"
+#include "ISettingsModule.h"
 
 DEFINE_LOG_CATEGORY(LogBiomeMCP);
 IMPLEMENT_MODULE(FBiomeMCPModule, BiomeMCP)
@@ -15,18 +18,25 @@ FBiomeMCPModule& FBiomeMCPModule::Get()
 
 void FBiomeMCPModule::StartupModule()
 {
-    UE_LOG(LogBiomeMCP, Log, TEXT("[BiomeMCP] StartupModule — port %d"), BiomeMCP::DefaultPort);
+    const UBiomeMCPSettings* Settings = UBiomeMCPSettings::Get();
+    int32 Port = Settings ? Settings->Port : BiomeMCP::DefaultPort;
+
+    UE_LOG(LogBiomeMCP, Log, TEXT("[BiomeMCP] StartupModule — port %d"), Port);
 
     ConnectionHandler = MakeUnique<FConnectionHandler>();
-    ConnectionHandler->Start(BiomeMCP::DefaultPort);
+    ConnectionHandler->Start(Port);
 
     TickHandle = FTSTicker::GetCoreTicker().AddTicker(
         FTickerDelegate::CreateRaw(this, &FBiomeMCPModule::Tick), 0.0f);
+
+    FBiomeMCPToolbar::Register();
 }
 
 void FBiomeMCPModule::ShutdownModule()
 {
     UE_LOG(LogBiomeMCP, Log, TEXT("[BiomeMCP] ShutdownModule"));
+
+    FBiomeMCPToolbar::Unregister();
 
     FTSTicker::GetCoreTicker().RemoveTicker(TickHandle);
 
@@ -43,5 +53,5 @@ bool FBiomeMCPModule::Tick(float DeltaTime)
     {
         ConnectionHandler->DrainGameThreadQueue();
     }
-    return true;  // keep ticking
+    return true;
 }
