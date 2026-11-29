@@ -23,6 +23,11 @@ ubiome-ue = "unreal_mcp.cli:main"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+pythonpath = ["src"]
+
+[project.optional-dependencies]
+core = ["biome-editor-core"]
 
 [tool.uv.sources]
 biome-mcp = { path = "../../biome-mcp" }
+biome-editor-core = { path = "../../biome-game-engine-core-mcp" }

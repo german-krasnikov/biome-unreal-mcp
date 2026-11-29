@@ -39,6 +39,11 @@ wheels = [
 ]
 
 [[package]]
+name = "biome-editor-core"
+version = "0.1.0"
+source = { directory = "../../biome-game-engine-core-mcp" }
+
+[[package]]
 name = "biome-mcp"
 version = "0.1.0"
 source = { directory = "../../biome-mcp" }
@@ -62,12 +67,19 @@ dependencies = [
     { name = "pytest-asyncio" },
 ]
 
+[package.optional-dependencies]
+core = [
+    { name = "biome-editor-core" },
+]
+
 [package.metadata]
 requires-dist = [
+    { name = "biome-editor-core", marker = "extra == 'core'", directory = "../../biome-game-engine-core-mcp" },
     { name = "biome-mcp", directory = "../../biome-mcp" },
     { name = "mcp", specifier = ">=1.28.0" },
     { name = "pytest-asyncio", specifier = ">=0.23.0" },
 ]
+provides-extras = ["core"]
 
 [[package]]
 name = "cffi"
