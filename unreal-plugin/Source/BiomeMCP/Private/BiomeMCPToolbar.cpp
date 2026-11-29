@@ -19,7 +19,7 @@ void FBiomeMCPToolbar::Register()
 
         FToolMenuSection& Section = Menu->FindOrAddSection("BiomeMCP");
         Section.AddMenuEntry("BiomeMCPSettings",
-            FText::FromString(TEXT("BiomeMCP")),
+            FText::FromString(TEXT("Biome MCP")),
             TAttribute<FText>::Create(&FBiomeMCPToolbar::GetStatusTooltip),
             FSlateIcon(FAppStyle::GetAppStyleSetName(), "LevelEditor.Tabs.StatsViewer"),
             FUIAction(FExecuteAction::CreateStatic(&FBiomeMCPToolbar::OpenSettings))
