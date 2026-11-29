@@ -11,6 +11,8 @@
 #include "RenderingThread.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/Engine.h"
+#include "UnrealClient.h"
+#include "HAL/FileManager.h"
 
 FString FViewportCommands::Handle(const FString& Cmd, const FString& Json, const FString& Id)
 {
@@ -22,29 +24,17 @@ FString FViewportCommands::Handle(const FString& Cmd, const FString& Json, const
         if (!VC || !VC->Viewport)
             return JsonHelper::Error(Id, TEXT("No active editor viewport"));
 
-        // Flush render commands so GPU work is complete before ReadPixels
-        VC->Viewport->Draw(false);
-        FlushRenderingCommands();
+        FIntPoint Size = VC->Viewport->GetSizeXY();
+        if (Size.X <= 0 || Size.Y <= 0)
+            return JsonHelper::Error(Id, TEXT("screenshot: viewport has zero size"));
 
-        TArray<FColor> Pixels;
-        FIntRect Rect(0, 0, VC->Viewport->GetSizeXY().X, VC->Viewport->GetSizeXY().Y);
-        if (!VC->Viewport->ReadPixels(Pixels, FReadSurfaceDataFlags(), Rect))
-            return JsonHelper::Error(Id, TEXT("ReadPixels failed"));
+        // Request deferred screenshot via console command — avoids render thread deadlock
+        FString ScreenshotDir = FPaths::ProjectSavedDir() / TEXT("BiomeMCP");
+        IFileManager::Get().MakeDirectory(*ScreenshotDir, true);
+        FString FilePath = ScreenshotDir / TEXT("capture.png");
+        GEditor->Exec(nullptr, *FString::Printf(TEXT("HighResShot 1 %s"), *FilePath));
 
-        // Encode to PNG
-        IImageWrapperModule& IWM =
-            FModuleManager::LoadModuleChecked<IImageWrapperModule>(TEXT("ImageWrapper"));
-        TSharedPtr<IImageWrapper> IW = IWM.CreateImageWrapper(EImageFormat::PNG);
-
-        const int32 W = Rect.Width();
-        const int32 H = Rect.Height();
-        IW->SetRaw(Pixels.GetData(), Pixels.Num() * sizeof(FColor), W, H,
-                   ERGBFormat::BGRA, 8);
-
-        TArray64<uint8> PngData = IW->GetCompressed();
-        FString B64 = FBase64::Encode(PngData.GetData(),
-                                      static_cast<uint32>(PngData.Num()));
-        return JsonHelper::Ok(Id, B64);
+        return JsonHelper::Ok(Id, FString::Printf(TEXT("requested:%s size:%dx%d"), *FilePath, Size.X, Size.Y));
     }
 
     if (Cmd == TEXT("get_camera"))
@@ -126,8 +116,6 @@ FString FViewportCommands::Handle(const FString& Cmd, const FString& Json, const
                 if (!Viewport)
                     return JsonHelper::Error(Id, TEXT("screenshot_game: no PIE viewport"));
 
-                FlushRenderingCommands();
-
                 TArray<FColor> Pixels;
                 FIntRect Rect(0, 0, Viewport->GetSizeXY().X, Viewport->GetSizeXY().Y);
                 if (!Viewport->ReadPixels(Pixels, FReadSurfaceDataFlags(), Rect))
@@ -145,7 +133,11 @@ FString FViewportCommands::Handle(const FString& Cmd, const FString& Json, const
                 TArray64<uint8> PngData = IW->GetCompressed();
                 FString B64 = FBase64::Encode(PngData.GetData(),
                                               static_cast<uint32>(PngData.Num()));
-                return JsonHelper::Ok(Id, B64);
+                TSharedPtr<FJsonObject> Result = MakeShareable(new FJsonObject());
+                Result->SetStringField(TEXT("id"), Id);
+                Result->SetBoolField(TEXT("ok"), true);
+                Result->SetStringField(TEXT("data"), B64);
+                return JsonHelper::Stringify(Result);
             }
         }
 

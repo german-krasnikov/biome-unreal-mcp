@@ -70,8 +70,14 @@ FString FSceneCommands::Handle(const FString& Cmd, const FString& Json, const FS
 
     if (Cmd == TEXT("save_level"))
     {
+        UPackage* Pkg = World->GetOutermost();
+        FString PackageFilename;
+        if (!FPackageName::DoesPackageExist(Pkg->GetName(), &PackageFilename))
+        {
+            return JsonHelper::Error(Id, TEXT("save_level: map not yet saved — use Save As in editor first"));
+        }
         bool bOk = FEditorFileUtils::SaveCurrentLevel();
-        return bOk ? JsonHelper::Ok(Id, TEXT("ok"))
+        return bOk ? JsonHelper::Ok(Id, TEXT("saved"))
                    : JsonHelper::Error(Id, TEXT("save_level: save failed"));
     }
 
