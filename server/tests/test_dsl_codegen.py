@@ -126,6 +126,13 @@ def test_generated_tool_roster_exists():
     assert GENERATED_CPP_ROSTER.exists(), "Missing ToolRoster.g.cpp"
 
 
+def test_generated_server_uses_command_result():
+    """_generated_server.py must use CommandResult, not json.dumps."""
+    src = GENERATED_SERVER.read_text()
+    assert "CommandResult" in src, "CommandResult not found in generated server"
+    assert "json.dumps" not in src, "json.dumps still present — not migrated to CommandResult"
+
+
 def test_generate_check_passes_after_generate():
     """python dsl/generate.py --check must exit 0 immediately after generate."""
     subprocess.run(["python", "dsl/generate.py"], cwd=str(PROJECT_ROOT), check=True)

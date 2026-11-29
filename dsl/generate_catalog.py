@@ -89,7 +89,7 @@ def generate_server(tools: list) -> str:
             modules_seen.append(m)
 
     lines = [_HEADER]
-    lines.append("import json\n\n\n")
+    lines.append("from biome_mcp.models.result import CommandResult\n\n\n")
 
     lines.append("def register_all(mcp, bridge):\n")
     lines.append('    """Register all 107 MCP tools from DSL catalog."""\n\n')
@@ -103,8 +103,8 @@ def generate_server(tools: list) -> str:
         lines.append("    @mcp.tool()\n")
         lines.append(f"    async def {t['name']}({sig}) -> str:\n")
         lines.append(f'        """{summary}"""\n')
-        lines.append(f'        result = await bridge.send("{cmd}", {args_dict})\n')
-        lines.append("        return json.dumps(result) if isinstance(result, dict) else str(result)\n\n")
+        lines.append(f'        raw = await bridge.send("{cmd}", {args_dict})\n')
+        lines.append("        return CommandResult.from_raw(raw).text\n\n")
 
     return "".join(lines)
 
