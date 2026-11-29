@@ -332,3 +332,13 @@ async def test_sync_ue(bridge):
     from unreal_mcp.tools.system import sync_ue
     await sync_ue(bridge)
     bridge.send.assert_called_once_with("sync_ue", {})
+
+
+# --- T7: required-arg validation ---
+
+@pytest.mark.asyncio
+async def test_load_level_missing_path_raises():
+    """T7: load_level with no args raises Exception matching 'missing required args'."""
+    from unreal_mcp.server import mcp
+    with pytest.raises(Exception, match="missing required args"):
+        await mcp.call_tool("load_level", {})

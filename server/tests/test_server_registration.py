@@ -87,7 +87,7 @@ def test_server_module_exists():
 
 
 def test_mcp_is_compact():
-    """server.mcp must be a CompactMCP instance after T5 migration."""
+    """server.mcp must be a CompactMCP subclass after T5 migration."""
     from biome_mcp.mcp.compose import CompactMCP
     from unreal_mcp.server import mcp
     assert isinstance(mcp, CompactMCP), f"Expected CompactMCP, got {type(mcp)}"
