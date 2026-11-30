@@ -73,6 +73,7 @@ END
 # ── Actors ────────────────────────────────────────────────────────────────────
 
 TOOL create_actor ACTORS RW "Spawn a new actor of the given UClass in the current level."
+  IFACE create_node
   FORWARD
   HANDLER FActorCommands
   MODULE actors
@@ -87,6 +88,7 @@ TOOL create_actor ACTORS RW "Spawn a new actor of the given UClass in the curren
 END
 
 TOOL delete_actor ACTORS RW "Delete the actor with the given label from the current level."
+  IFACE delete_node
   FORWARD
   HANDLER FActorCommands
   MODULE actors
@@ -99,6 +101,7 @@ TOOL delete_actor ACTORS RW "Delete the actor with the given label from the curr
 END
 
 TOOL get_actor ACTORS RO "Get properties and components of the named actor."
+  IFACE describe
   FORWARD
   HANDLER FActorCommands
   MODULE actors
@@ -108,6 +111,7 @@ TOOL get_actor ACTORS RO "Get properties and components of the named actor."
 END
 
 TOOL set_actor_property ACTORS RW "Set a UPROPERTY on the named actor by name."
+  IFACE set_property
   FORWARD
   HANDLER FActorCommands
   MODULE actors
@@ -122,6 +126,7 @@ TOOL set_actor_property ACTORS RW "Set a UPROPERTY on the named actor by name."
 END
 
 TOOL rename_actor ACTORS RW "Change the display label of an actor."
+  IFACE rename
   FORWARD
   HANDLER FActorCommands
   MODULE actors
@@ -135,6 +140,7 @@ TOOL rename_actor ACTORS RW "Change the display label of an actor."
 END
 
 TOOL duplicate_actor ACTORS RW "Duplicate an actor with an optional new label."
+  IFACE duplicate
   FORWARD
   HANDLER FActorCommands
   MODULE actors
@@ -149,6 +155,7 @@ TOOL duplicate_actor ACTORS RW "Duplicate an actor with an optional new label."
 END
 
 TOOL reparent_actor ACTORS RW "Attach an actor to a new parent actor."
+  IFACE reparent
   FORWARD
   HANDLER FActorCommands
   MODULE actors
@@ -162,6 +169,7 @@ TOOL reparent_actor ACTORS RW "Attach an actor to a new parent actor."
 END
 
 TOOL describe_actor ACTORS RO "Get detailed description: class, components, properties, bounds."
+  IFACE describe
   FORWARD
   HANDLER FActorCommands
   MODULE actors
@@ -215,6 +223,7 @@ TOOL get_transform TRANSFORM RO "Get world transform (location, rotation, scale)
 END
 
 TOOL set_transform TRANSFORM RW "Set full world transform (location, rotation, scale) of an actor."
+  IFACE set_transform
   FORWARD
   HANDLER FTransformCommands
   MODULE transform
@@ -269,6 +278,7 @@ TOOL set_scale TRANSFORM RW "Set world scale of an actor."
 END
 
 TOOL get_spatial_context TRANSFORM RO "Get nearby actors and spatial relationships for an actor."
+  IFACE get_spatial_context
   FORWARD
   HANDLER FTransformCommands
   MODULE transform
@@ -308,6 +318,7 @@ TOOL remove_component COMPONENTS RW "Remove a component from the named actor by 
 END
 
 TOOL get_component COMPONENTS RO "Get properties of a component on the named actor."
+  IFACE get_properties
   FORWARD
   HANDLER FComponentCommands
   MODULE components
@@ -319,6 +330,7 @@ TOOL get_component COMPONENTS RO "Get properties of a component on the named act
 END
 
 TOOL list_components COMPONENTS RO "List all components attached to the named actor."
+  IFACE get_properties
   FORWARD
   HANDLER FComponentCommands
   MODULE components
@@ -345,6 +357,7 @@ END
 # ── Materials ─────────────────────────────────────────────────────────────────
 
 TOOL create_material MATERIALS RW "Create a new UMaterialInstanceConstant from a parent material."
+  IFACE create_material
   FORWARD
   HANDLER FMaterialCommands
   MODULE materials
@@ -357,6 +370,7 @@ TOOL create_material MATERIALS RW "Create a new UMaterialInstanceConstant from a
 END
 
 TOOL get_material MATERIALS RO "Get scalar, vector, and texture parameters of a material asset."
+  IFACE get_material
   FORWARD
   HANDLER FMaterialCommands
   MODULE materials
@@ -366,6 +380,7 @@ TOOL get_material MATERIALS RO "Get scalar, vector, and texture parameters of a 
 END
 
 TOOL set_material_param MATERIALS RW "Set a scalar, vector, or texture parameter on a material instance."
+  IFACE set_material_property
   FORWARD
   HANDLER FMaterialCommands
   MODULE materials
@@ -379,6 +394,7 @@ TOOL set_material_param MATERIALS RW "Set a scalar, vector, or texture parameter
 END
 
 TOOL assign_material MATERIALS RW "Assign a material to a mesh slot on the named actor."
+  IFACE assign_material
   FORWARD
   HANDLER FMaterialCommands
   MODULE materials
@@ -393,6 +409,7 @@ TOOL assign_material MATERIALS RW "Assign a material to a mesh slot on the named
 END
 
 TOOL list_material_params MATERIALS RO "List all exposed parameters (scalar, vector, texture) of a material."
+  IFACE list_material_properties
   FORWARD
   HANDLER FMaterialCommands
   MODULE materials
@@ -404,6 +421,7 @@ END
 # ── Animation ─────────────────────────────────────────────────────────────────
 
 TOOL list_anims ANIMATION RO "List UAnimSequence assets compatible with the skeleton on the named actor."
+  IFACE list_animations
   FORWARD
   HANDLER FAnimationCommands
   MODULE animation
@@ -413,6 +431,7 @@ TOOL list_anims ANIMATION RO "List UAnimSequence assets compatible with the skel
 END
 
 TOOL play_anim ANIMATION RW "Play an animation on the named actor's SkeletalMeshComponent."
+  IFACE play_animation
   FORWARD
   HANDLER FAnimationCommands
   MODULE animation
@@ -427,6 +446,7 @@ TOOL play_anim ANIMATION RW "Play an animation on the named actor's SkeletalMesh
 END
 
 TOOL stop_anim ANIMATION RW "Stop the current animation on the named actor."
+  IFACE stop_animation
   FORWARD
   HANDLER FAnimationCommands
   MODULE animation
@@ -438,6 +458,7 @@ TOOL stop_anim ANIMATION RW "Stop the current animation on the named actor."
 END
 
 TOOL get_anim ANIMATION RO "Get metadata for an animation asset: duration, track count, skeleton."
+  IFACE get_animation
   FORWARD
   HANDLER FAnimationCommands
   MODULE animation
@@ -447,6 +468,7 @@ TOOL get_anim ANIMATION RO "Get metadata for an animation asset: duration, track
 END
 
 TOOL set_anim_property ANIMATION RW "Set a property on an AnimInstance variable by name."
+  IFACE set_animation_property
   FORWARD
   HANDLER FAnimationCommands
   MODULE animation
@@ -462,6 +484,7 @@ END
 # ── VFX ───────────────────────────────────────────────────────────────────────
 
 TOOL get_niagara VFX RO "Get UNiagaraSystem info and exposed parameters on the named actor."
+  IFACE get_particle_system
   FORWARD
   HANDLER FVFXCommands
   MODULE vfx
@@ -471,6 +494,7 @@ TOOL get_niagara VFX RO "Get UNiagaraSystem info and exposed parameters on the n
 END
 
 TOOL set_niagara_param VFX RW "Set an exposed parameter on a UNiagaraComponent by name and type."
+  IFACE set_particle_property
   FORWARD
   HANDLER FVFXCommands
   MODULE vfx
@@ -484,6 +508,7 @@ TOOL set_niagara_param VFX RW "Set an exposed parameter on a UNiagaraComponent b
 END
 
 TOOL play_niagara VFX RW "Activate the Niagara system on the named actor (resets first)."
+  IFACE play_particles
   FORWARD
   HANDLER FVFXCommands
   MODULE vfx
@@ -495,6 +520,7 @@ TOOL play_niagara VFX RW "Activate the Niagara system on the named actor (resets
 END
 
 TOOL stop_niagara VFX RW "Deactivate the Niagara system on the named actor."
+  IFACE stop_particles
   FORWARD
   HANDLER FVFXCommands
   MODULE vfx
@@ -508,6 +534,7 @@ END
 # ── Timeline ──────────────────────────────────────────────────────────────────
 
 TOOL get_sequence TIMELINE RO "Get tracks and metadata for a ULevelSequence asset."
+  IFACE list_tracks
   FORWARD
   HANDLER FTimelineCommands
   MODULE timeline
@@ -517,6 +544,7 @@ TOOL get_sequence TIMELINE RO "Get tracks and metadata for a ULevelSequence asse
 END
 
 TOOL add_track TIMELINE RW "Add a track to a ULevelSequence. Returns track index."
+  IFACE add_track
   FORWARD
   HANDLER FTimelineCommands
   MODULE timeline
@@ -530,6 +558,7 @@ TOOL add_track TIMELINE RW "Add a track to a ULevelSequence. Returns track index
 END
 
 TOOL set_key TIMELINE RW "Set a keyframe on a track section in a ULevelSequence."
+  IFACE set_keyframe
   FORWARD
   HANDLER FTimelineCommands
   MODULE timeline
@@ -544,6 +573,7 @@ TOOL set_key TIMELINE RW "Set a keyframe on a track section in a ULevelSequence.
 END
 
 TOOL get_keys TIMELINE RO "Get all keyframes on a track in a ULevelSequence."
+  IFACE get_keyframes
   FORWARD
   HANDLER FTimelineCommands
   MODULE timeline
@@ -554,6 +584,7 @@ TOOL get_keys TIMELINE RO "Get all keyframes on a track in a ULevelSequence."
 END
 
 TOOL play_sequence TIMELINE RW "Open sequencer and begin playback of a ULevelSequence."
+  IFACE play_timeline
   FORWARD
   HANDLER FTimelineCommands
   MODULE timeline
@@ -566,6 +597,7 @@ TOOL play_sequence TIMELINE RW "Open sequencer and begin playback of a ULevelSeq
 END
 
 TOOL stop_sequence TIMELINE RW "Stop sequencer playback."
+  IFACE stop_timeline
   FORWARD
   HANDLER FTimelineCommands
   MODULE timeline
@@ -577,6 +609,7 @@ TOOL stop_sequence TIMELINE RW "Stop sequencer playback."
 END
 
 TOOL remove_track TIMELINE RW "Remove a track from a ULevelSequence by index."
+  IFACE remove_track
   FORWARD
   HANDLER FTimelineCommands
   MODULE timeline
@@ -591,6 +624,7 @@ END
 # ── Blueprint ─────────────────────────────────────────────────────────────────
 
 TOOL get_bp BLUEPRINT RO "Get metadata for a Blueprint asset: parent class, variables, functions."
+  IFACE get_properties
   FORWARD
   HANDLER FBlueprintCommands
   MODULE blueprint
@@ -636,6 +670,7 @@ END
 # ── Viewport ──────────────────────────────────────────────────────────────────
 
 TOOL screenshot VIEWPORT RO "Capture the active editor viewport as base64 PNG."
+  IFACE screenshot
   FORWARD
   HANDLER FViewportCommands
   MODULE viewport
@@ -644,6 +679,7 @@ TOOL screenshot VIEWPORT RO "Capture the active editor viewport as base64 PNG."
 END
 
 TOOL screenshot_game VIEWPORT RO "Capture the PIE game viewport as base64 PNG."
+  IFACE screenshot_game
   FORWARD
   HANDLER FViewportCommands
   MODULE viewport
@@ -674,6 +710,7 @@ END
 # ── Console ───────────────────────────────────────────────────────────────────
 
 TOOL get_log CONSOLE RO "Get the last N log entries from the plugin's FOutputDevice capture buffer."
+  IFACE get_logs
   FORWARD
   HANDLER FConsoleCommands
   MODULE console
@@ -695,6 +732,7 @@ TOOL execute_console_cmd CONSOLE RW "Execute an Unreal console command via GEdit
 END
 
 TOOL console_mark CONSOLE RO "Set a log marker and return a mark_id for get_console_since."
+  IFACE mark
   FORWARD
   HANDLER FConsoleCommands
   MODULE console
@@ -703,6 +741,7 @@ TOOL console_mark CONSOLE RO "Set a log marker and return a mark_id for get_cons
 END
 
 TOOL get_console_since CONSOLE RO "Get log entries since a mark_id from console_mark."
+  IFACE get_since
   FORWARD
   HANDLER FConsoleCommands
   MODULE console
@@ -722,6 +761,7 @@ END
 # ── Play ──────────────────────────────────────────────────────────────────────
 
 TOOL start_pie PLAY RW "Request Play In Editor (PIE) session. PIE starts on next engine tick."
+  IFACE enter
   FORWARD
   HANDLER FPlayModeCommands
   MODULE play
@@ -733,6 +773,7 @@ TOOL start_pie PLAY RW "Request Play In Editor (PIE) session. PIE starts on next
 END
 
 TOOL stop_pie PLAY RW "Request end of the current PIE session."
+  IFACE exit
   FORWARD
   HANDLER FPlayModeCommands
   MODULE play
@@ -751,6 +792,7 @@ TOOL is_playing PLAY RO "Get current PIE state: 'stopped', 'playing', or 'simula
 END
 
 TOOL get_play_state PLAY RO "Get detailed PIE state: mode, world context, elapsed time."
+  IFACE get_state
   FORWARD
   HANDLER FPlayModeCommands
   MODULE play
@@ -761,6 +803,7 @@ END
 # ── Assets ────────────────────────────────────────────────────────────────────
 
 TOOL list_assets ASSETS RO "List assets under a /Game/... path, optionally filtered by class."
+  IFACE list_assets
   FORWARD
   HANDLER FAssetCommands
   MODULE assets
@@ -784,6 +827,7 @@ TOOL import_asset ASSETS RW "Trigger asset import for a file on disk into the /G
 END
 
 TOOL get_asset_info ASSETS RO "Get metadata for an asset: class, package name, tags, file size."
+  IFACE get_asset_info
   FORWARD
   HANDLER FAssetCommands
   MODULE assets
@@ -933,6 +977,7 @@ END
 # ── Editor ────────────────────────────────────────────────────────────────────
 
 TOOL undo_last EDITOR RW "Undo the last editor transaction."
+  IFACE undo
   FORWARD
   HANDLER FEditorCommands
   MODULE editor
@@ -943,6 +988,7 @@ TOOL undo_last EDITOR RW "Undo the last editor transaction."
 END
 
 TOOL get_selection EDITOR RO "Get the currently selected actors in the editor."
+  IFACE get_selection
   FORWARD
   HANDLER FEditorCommands
   MODULE editor
@@ -951,6 +997,7 @@ TOOL get_selection EDITOR RO "Get the currently selected actors in the editor."
 END
 
 TOOL select_actor EDITOR RW "Select an actor in the editor viewport."
+  IFACE select_node
   FORWARD
   HANDLER FEditorCommands
   MODULE editor
@@ -963,6 +1010,7 @@ TOOL select_actor EDITOR RW "Select an actor in the editor viewport."
 END
 
 TOOL describe_class EDITOR RO "Describe a UClass: properties, functions, parent class hierarchy."
+  IFACE describe_class
   FORWARD
   HANDLER FEditorCommands
   MODULE editor
@@ -998,6 +1046,7 @@ END
 # ── Files ─────────────────────────────────────────────────────────────────────
 
 TOOL read_file FILES RO "Read a text file from the project directory."
+  IFACE read_file
   FORWARD
   HANDLER FFileCommands
   MODULE files
@@ -1008,6 +1057,7 @@ TOOL read_file FILES RO "Read a text file from the project directory."
 END
 
 TOOL write_file FILES RW "Write content to a file in the project directory."
+  IFACE write_file
   FORWARD
   HANDLER FFileCommands
   MODULE files
@@ -1021,6 +1071,7 @@ TOOL write_file FILES RW "Write content to a file in the project directory."
 END
 
 TOOL list_dir FILES RO "List files and directories at a path relative to the project root."
+  IFACE list_dir
   FORWARD
   HANDLER FFileCommands
   MODULE files
@@ -1032,6 +1083,7 @@ TOOL list_dir FILES RO "List files and directories at a path relative to the pro
 END
 
 TOOL search_files FILES RO "Search for files by name pattern or content regex."
+  IFACE search_files
   FORWARD
   HANDLER FFileCommands
   MODULE files
@@ -1083,6 +1135,7 @@ END
 # ── Verify ────────────────────────────────────────────────────────────────────
 
 TOOL validate_references VERIFY RO "Validate all asset references in the current level — report broken refs."
+  IFACE validate_references
   FORWARD
   HANDLER FVerifyCommands
   MODULE verify
@@ -1091,6 +1144,7 @@ TOOL validate_references VERIFY RO "Validate all asset references in the current
 END
 
 TOOL scan_scene VERIFY RO "Scan the current scene for common issues: overlaps, missing meshes, etc."
+  IFACE scan_scene
   FORWARD
   HANDLER FVerifyCommands
   MODULE verify
@@ -1099,6 +1153,7 @@ TOOL scan_scene VERIFY RO "Scan the current scene for common issues: overlaps, m
 END
 
 TOOL verify_after_change VERIFY RO "Post-mutation verification: compile status + reference check."
+  IFACE verify_after_change
   FORWARD
   HANDLER FVerifyCommands
   MODULE verify
@@ -1117,6 +1172,7 @@ END
 # ── Testing ───────────────────────────────────────────────────────────────────
 
 TOOL run_tests TESTING RW "Run Unreal Automation tests by filter pattern."
+  IFACE run_tests
   FORWARD
   HANDLER FTestingCommands
   MODULE testing
@@ -1129,6 +1185,7 @@ TOOL run_tests TESTING RW "Run Unreal Automation tests by filter pattern."
 END
 
 TOOL get_test_run TESTING RO "Get results of a test run by run_id."
+  IFACE get_test_run
   FORWARD
   HANDLER FTestingCommands
   MODULE testing
