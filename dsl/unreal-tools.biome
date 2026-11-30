@@ -1,4 +1,4 @@
-SURFACE unreal-tools
+SURFACE tools
 # biome-unreal-mcp tool catalog — single source of truth.
 # 105 tools across 22 categories, all C0 experimental, all forwarded to C++ via TCP.
 
@@ -48,7 +48,7 @@ TOOL find_actors SCENE RO "Find actors by name pattern, class filter, or tag."
   MODULE scene
   LEVEL 1
   TAG experimental
-  ARG pattern str DEFAULT '*' "Name pattern with wildcards"
+  ARG pattern str DEFAULT GLOB_ALL "Name pattern with wildcards"
   ARG class_filter str DEFAULT '' "UClass filter (e.g. StaticMeshActor)"
   ARG tag str DEFAULT '' "Actor tag filter"
   ARG max_results int DEFAULT 100 "Max results to return"
@@ -83,7 +83,7 @@ TOOL create_actor ACTORS RW "Spawn a new actor of the given UClass in the curren
   TAG undo
   ARG actor_class str "UClass name (e.g. StaticMeshActor, PointLight)"
   ARG label str DEFAULT '' "Display label for the actor (empty = auto)"
-  ARG location str DEFAULT '0,0,0' "World location as X,Y,Z"
+  ARG location str DEFAULT ORIGIN "World location as X,Y,Z"
 END
 
 TOOL delete_actor ACTORS RW "Delete the actor with the given label from the current level."
@@ -145,7 +145,7 @@ TOOL duplicate_actor ACTORS RW "Duplicate an actor with an optional new label."
   TAG undo
   ARG label str "Actor display label to duplicate"
   ARG new_label str DEFAULT '' "Label for the duplicate (empty = auto)"
-  ARG offset str DEFAULT '0,0,100' "Offset from original as X,Y,Z"
+  ARG offset str DEFAULT OFFSET_UP "Offset from original as X,Y,Z"
 END
 
 TOOL reparent_actor ACTORS RW "Attach an actor to a new parent actor."
@@ -1027,7 +1027,7 @@ TOOL list_dir FILES RO "List files and directories at a path relative to the pro
   LEVEL 2
   TAG experimental
   ARG path str DEFAULT '.' "Path relative to project root"
-  ARG pattern str DEFAULT '*' "Glob pattern filter"
+  ARG pattern str DEFAULT GLOB_ALL "Glob pattern filter"
   ARG recursive bool DEFAULT False "Include subdirectories"
 END
 
@@ -1180,6 +1180,4 @@ TOOL get_effort META RO "Get the current effort level for this session."
   MODULE meta
   LEVEL ALWAYS
   TAG experimental
-END
-
 END

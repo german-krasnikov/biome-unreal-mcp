@@ -15,6 +15,14 @@ except ImportError:
 
 _NO_DEFAULT = object()  # sentinel: arg has no default value
 
+# Symbolic DEFAULT constants used in biome DSL (tool.construct ARG pattern
+# [A-Za-z0-9_.'"/:=\-]+ disallows '*' and ','  — use these names instead).
+_SYMBOL_MAP = {
+    "GLOB_ALL": "*",
+    "ORIGIN": "0,0,0",
+    "OFFSET_UP": "0,0,100",
+}
+
 
 def parse_biome(filepath: Path | str) -> list[dict]:
     """Parse a .biome file; return list of tool dicts."""
@@ -152,6 +160,8 @@ def _parse_arg_line(line: str) -> dict | None:
 def _parse_default(raw: str):
     """Parse a DEFAULT value token or single-quoted string."""
     raw = raw.strip()
+    if raw in _SYMBOL_MAP:
+        return _SYMBOL_MAP[raw]
     if raw.startswith("'") and raw.endswith("'"):
         return raw[1:-1]
     if raw == "None":
