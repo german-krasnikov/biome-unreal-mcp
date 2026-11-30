@@ -36,6 +36,41 @@ _bridge = UnrealBridge()
 
 register_all(mcp, _bridge)
 
+# ── MCP Skills: Prompts + Resources for LLM self-discovery ──────────────
+
+def _register_skills() -> None:
+    """Register batch_guide prompt and biome://catalog resource."""
+    from .tools._generated_catalog import TOOL_CATALOG
+
+    catalog_lines = []
+    by_cat: dict[str, list[str]] = {}
+    for name, info in TOOL_CATALOG.items():
+        cat = info.get("category", "OTHER")
+        by_cat.setdefault(cat, []).append(name)
+    for cat in sorted(by_cat):
+        tools_str = ", ".join(by_cat[cat])
+        catalog_lines.append(f"{cat}: {tools_str}")
+    catalog_text = "\n".join(catalog_lines)
+
+    @mcp.resource("biome://catalog")
+    def catalog_resource() -> str:
+        """Compact tool catalog grouped by category."""
+        return catalog_text
+
+    @mcp.prompt()
+    def batch_guide() -> str:
+        """Batch DSL syntax: send multiple commands in one call."""
+        return (
+            "# Batch DSL\n"
+            "Send JSON array to `batch` tool:\n"
+            '  [{"cmd":"ping"},{"cmd":"get_version"}]\n'
+            "Each command runs in a single FScopedTransaction.\n"
+            f"\n# Available categories ({len(by_cat)}):\n{catalog_text}"
+        )
+
+
+_register_skills()
+
 
 def main() -> None:
     mcp.run()
