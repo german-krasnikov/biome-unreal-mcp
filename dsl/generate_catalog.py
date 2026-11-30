@@ -92,7 +92,7 @@ def generate_server(tools: list) -> str:
     lines.append("from biome_mcp.models.result import CommandResult\n\n\n")
 
     lines.append("def register_all(mcp, bridge):\n")
-    lines.append('    """Register all 107 MCP tools from DSL catalog."""\n\n')
+    lines.append(f'    """Register all {len(tools)} MCP tools from DSL catalog."""\n\n')
 
     for t in tools:
         sig = _py_sig(t["args"])

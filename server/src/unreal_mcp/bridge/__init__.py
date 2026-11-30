@@ -95,7 +95,7 @@ class UnrealBridge(IEditorBridge):
 
     async def _raw_send(self, cmd: str, args: dict) -> dict:
         """Frame + send + receive; does not check connection state."""
-        payload = json.dumps({"id": str(uuid.uuid4()), "cmd": cmd, **args}).encode()
+        payload = json.dumps({"id": str(uuid.uuid4()), "cmd": cmd, "args": args}).encode()
         frame_write(self._writer, payload)
         await self._writer.drain()
         body = await frame_read(self._reader)
