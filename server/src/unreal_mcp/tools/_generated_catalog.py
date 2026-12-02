@@ -45,7 +45,7 @@ TOOL_CATALOG: dict = {
         'summary': 'Find actors by name pattern, class filter, or tag.',
         'level': 1,
         'args': [
-            {'name': 'pattern', 'type': 'str', 'default': '*', 'description': 'Name pattern with wildcards', 'required': False},
+            {'name': 'pattern', 'type': 'str', 'default': 'GLOB_ALL', 'description': 'Name pattern with wildcards', 'required': False},
             {'name': 'class_filter', 'type': 'str', 'default': '', 'description': 'UClass filter (e.g. StaticMeshActor)', 'required': False},
             {'name': 'tag', 'type': 'str', 'default': '', 'description': 'Actor tag filter', 'required': False},
             {'name': 'max_results', 'type': 'int', 'default': 100, 'description': 'Max results to return', 'required': False}
@@ -76,7 +76,7 @@ TOOL_CATALOG: dict = {
         'args': [
             {'name': 'actor_class', 'type': 'str', 'default': None, 'description': 'UClass name (e.g. StaticMeshActor, PointLight)', 'required': True},
             {'name': 'label', 'type': 'str', 'default': '', 'description': 'Display label for the actor (empty = auto)', 'required': False},
-            {'name': 'location', 'type': 'str', 'default': '0,0,0', 'description': 'World location as X,Y,Z', 'required': False}
+            {'name': 'location', 'type': 'str', 'default': 'ORIGIN', 'description': 'World location as X,Y,Z', 'required': False}
         ],
     },
     'delete_actor': {
@@ -131,7 +131,7 @@ TOOL_CATALOG: dict = {
         'args': [
             {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label to duplicate', 'required': True},
             {'name': 'new_label', 'type': 'str', 'default': '', 'description': 'Label for the duplicate (empty = auto)', 'required': False},
-            {'name': 'offset', 'type': 'str', 'default': '0,0,100', 'description': 'Offset from original as X,Y,Z', 'required': False}
+            {'name': 'offset', 'type': 'str', 'default': 'OFFSET_UP', 'description': 'Offset from original as X,Y,Z', 'required': False}
         ],
     },
     'reparent_actor': {
@@ -953,7 +953,7 @@ TOOL_CATALOG: dict = {
         'level': 2,
         'args': [
             {'name': 'path', 'type': 'str', 'default': '.', 'description': 'Path relative to project root', 'required': False},
-            {'name': 'pattern', 'type': 'str', 'default': '*', 'description': 'Glob pattern filter', 'required': False},
+            {'name': 'pattern', 'type': 'str', 'default': 'GLOB_ALL', 'description': 'Glob pattern filter', 'required': False},
             {'name': 'recursive', 'type': 'bool', 'default': False, 'description': 'Include subdirectories', 'required': False}
         ],
     },

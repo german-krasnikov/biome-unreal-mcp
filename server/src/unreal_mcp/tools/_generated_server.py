@@ -32,7 +32,7 @@ def register_all(mcp, bridge):
         return json.dumps(result) if isinstance(result, dict) else str(result)
 
     @mcp.tool()
-    async def find_actors(pattern: str = '*', class_filter: str = '', tag: str = '', max_results: int = 100) -> str:
+    async def find_actors(pattern: str = 'GLOB_ALL', class_filter: str = '', tag: str = '', max_results: int = 100) -> str:
         """Find actors by name pattern, class filter, or tag."""
         result = await bridge.send("find_actors", {"pattern": pattern, "class_filter": class_filter, "tag": tag, "max_results": max_results})
         return json.dumps(result) if isinstance(result, dict) else str(result)
@@ -50,7 +50,7 @@ def register_all(mcp, bridge):
         return json.dumps(result) if isinstance(result, dict) else str(result)
 
     @mcp.tool()
-    async def create_actor(actor_class: str, label: str = '', location: str = '0,0,0') -> str:
+    async def create_actor(actor_class: str, label: str = '', location: str = 'ORIGIN') -> str:
         """Spawn a new actor of the given UClass in the current level."""
         result = await bridge.send("create_actor", {"actor_class": actor_class, "label": label, "location": location})
         return json.dumps(result) if isinstance(result, dict) else str(result)
@@ -80,7 +80,7 @@ def register_all(mcp, bridge):
         return json.dumps(result) if isinstance(result, dict) else str(result)
 
     @mcp.tool()
-    async def duplicate_actor(label: str, new_label: str = '', offset: str = '0,0,100') -> str:
+    async def duplicate_actor(label: str, new_label: str = '', offset: str = 'OFFSET_UP') -> str:
         """Duplicate an actor with an optional new label."""
         result = await bridge.send("duplicate_actor", {"label": label, "new_label": new_label, "offset": offset})
         return json.dumps(result) if isinstance(result, dict) else str(result)
@@ -560,7 +560,7 @@ def register_all(mcp, bridge):
         return json.dumps(result) if isinstance(result, dict) else str(result)
 
     @mcp.tool()
-    async def list_dir(path: str = '.', pattern: str = '*', recursive: bool = False) -> str:
+    async def list_dir(path: str = '.', pattern: str = 'GLOB_ALL', recursive: bool = False) -> str:
         """List files and directories at a path relative to the project root."""
         result = await bridge.send("list_dir", {"path": path, "pattern": pattern, "recursive": recursive})
         return json.dumps(result) if isinstance(result, dict) else str(result)

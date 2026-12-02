@@ -24,7 +24,7 @@ TOOL_DOCS: dict = {
     },
     'find_actors': {
         'summary': 'Find actors by name pattern, class filter, or tag.',
-        'args': {'pattern': "Name pattern with wildcards (default '*')", 'class_filter': "UClass filter (e.g. StaticMeshActor) (default '')", 'tag': "Actor tag filter (default '')", 'max_results': 'Max results to return (default 100)'},
+        'args': {'pattern': "Name pattern with wildcards (default 'GLOB_ALL')", 'class_filter': "UClass filter (e.g. StaticMeshActor) (default '')", 'tag': "Actor tag filter (default '')", 'max_results': 'Max results to return (default 100)'},
         'example': "find_actors(pattern='example')",
     },
     'scene_diff': {
@@ -39,7 +39,7 @@ TOOL_DOCS: dict = {
     },
     'create_actor': {
         'summary': 'Spawn a new actor of the given UClass in the current level.',
-        'args': {'actor_class': 'UClass name (e.g. StaticMeshActor, PointLight)', 'label': "Display label for the actor (empty = auto) (default '')", 'location': "World location as X,Y,Z (default '0,0,0')"},
+        'args': {'actor_class': 'UClass name (e.g. StaticMeshActor, PointLight)', 'label': "Display label for the actor (empty = auto) (default '')", 'location': "World location as X,Y,Z (default 'ORIGIN')"},
         'example': "create_actor(actor_class='example')",
     },
     'delete_actor': {
@@ -64,7 +64,7 @@ TOOL_DOCS: dict = {
     },
     'duplicate_actor': {
         'summary': 'Duplicate an actor with an optional new label.',
-        'args': {'label': 'Actor display label to duplicate', 'new_label': "Label for the duplicate (empty = auto) (default '')", 'offset': "Offset from original as X,Y,Z (default '0,0,100')"},
+        'args': {'label': 'Actor display label to duplicate', 'new_label': "Label for the duplicate (empty = auto) (default '')", 'offset': "Offset from original as X,Y,Z (default 'OFFSET_UP')"},
         'example': "duplicate_actor(label='example')",
     },
     'reparent_actor': {
@@ -464,7 +464,7 @@ TOOL_DOCS: dict = {
     },
     'list_dir': {
         'summary': 'List files and directories at a path relative to the project root.',
-        'args': {'path': "Path relative to project root (default '.')", 'pattern': "Glob pattern filter (default '*')", 'recursive': 'Include subdirectories (default False)'},
+        'args': {'path': "Path relative to project root (default '.')", 'pattern': "Glob pattern filter (default 'GLOB_ALL')", 'recursive': 'Include subdirectories (default False)'},
         'example': "list_dir(path='example')",
     },
     'search_files': {

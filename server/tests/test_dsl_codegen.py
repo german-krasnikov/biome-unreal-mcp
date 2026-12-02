@@ -19,11 +19,11 @@ GENERATED_CPP_ROSTER = PROJECT_ROOT / "unreal-plugin" / "Source" / "BiomeMCP" / 
 
 
 def _parse_biome():
-    """Parse unreal-tools.biome using biome_parser."""
+    """Parse unreal-tools.biome using product_codegen.read_tool_catalog."""
     import sys
-    sys.path.insert(0, str(DSL_DIR))
-    from biome_parser import parse_biome
-    return parse_biome(BIOME_FILE)
+    sys.path.insert(0, str(DSL_DIR.parent.parent / "biome-game-engine-core-mcp" / "dsl"))
+    from product_codegen import read_tool_catalog
+    return read_tool_catalog(BIOME_FILE, object())
 
 
 def test_biome_file_has_107_tools():

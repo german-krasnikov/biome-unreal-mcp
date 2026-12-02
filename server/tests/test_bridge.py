@@ -202,10 +202,10 @@ def test_parser_handles_category_and_summary():
     dsl_dir = str(Path(__file__).parent.parent.parent / "dsl")
     if dsl_dir not in sys.path:
         sys.path.insert(0, dsl_dir)
-    import biome_parser  # renamed from parser.py (M2 fix)
-
+    sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "biome-game-engine-core-mcp" / "dsl"))
+    from product_codegen import read_tool_catalog
     biome_path = Path(__file__).parent.parent.parent / "dsl" / "unreal-tools.biome"
-    tools = biome_parser.parse_biome(biome_path)
+    tools = read_tool_catalog(biome_path, object())
 
     ping = next((t for t in tools if t["name"] == "ping"), None)
     assert ping is not None, "ping tool not found"

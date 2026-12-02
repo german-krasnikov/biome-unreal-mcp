@@ -12,9 +12,9 @@ DSL_DIR = PROJECT_ROOT / "dsl"
 
 
 def _parse_biome():
-    sys.path.insert(0, str(DSL_DIR))
-    from biome_parser import parse_biome
-    return parse_biome(DSL_DIR / "unreal-tools.biome")
+    sys.path.insert(0, str(DSL_DIR.parent.parent / "biome-game-engine-core-mcp" / "dsl"))
+    from product_codegen import read_tool_catalog
+    return read_tool_catalog(DSL_DIR / "unreal-tools.biome", object())
 
 
 def test_generated_server_exists():

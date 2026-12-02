@@ -1,8 +1,9 @@
 # biome-unreal-mcp dsl pin — C1 migration
-TOOLCHAIN 93684797848f2a6ff3c75c9a37ed439ab656796e
+TOOLCHAIN 997f01f056cf6559c0d745504b5e0911e2a5e8ce
 CONSTRUCTS EXT ../../biome-game-engine-core-mcp/dsl/constructs AT f24a618f7035cf977da05f2739ceacd877f3692b
 
 GENERATE py-params render {dir}/unreal-tools.biome pyparams {dir}/../server/src/unreal_mcp/tools/catalog_params.py
 GENERATE md-tools render {dir}/unreal-tools.biome mdtools {dir}/../docs/tools.md#catalog
 GENERATE cpp-router render {dir}/unreal-tools.biome cpprouter unreal-plugin/Source/BiomeMCP/Private/Generated/CommandRouter.g.cpp
 GENERATE cpp-roster render {dir}/unreal-tools.biome cpproster unreal-plugin/Source/BiomeMCP/Private/Generated/ToolRoster.g.cpp
+GENERATE catalog script --exec python3 {dir}/generate.py --native
