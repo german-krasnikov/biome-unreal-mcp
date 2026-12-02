@@ -5,6 +5,7 @@ SURFACE tools
 # ── Scene ─────────────────────────────────────────────────────────────────────
 
 TOOL get_scene_tree SCENE RO "Get the actor hierarchy of the current world with optional depth limit."
+  IFACE get_tree
   FORWARD
   HANDLER FSceneCommands
   MODULE scene
@@ -890,6 +891,7 @@ TOOL get_version SYSTEM RO "Get plugin version, Unreal Engine version, and proje
 END
 
 TOOL sync_ue SYSTEM RW "Trigger LiveCoding / HotReload compile and wait for result."
+  IFACE sync
   FORWARD
   HANDLER FSystemCommands
   MODULE system
@@ -901,6 +903,7 @@ TOOL sync_ue SYSTEM RW "Trigger LiveCoding / HotReload compile and wait for resu
 END
 
 TOOL get_compile_status SYSTEM RO "Get current compile state and any Blueprint/C++ errors."
+  IFACE get_errors
   FORWARD
   HANDLER FSystemCommands
   MODULE system
@@ -936,6 +939,7 @@ TOOL list_delegates DELEGATES RO "List all dynamic multicast delegates and event
 END
 
 TOOL bind_delegate DELEGATES RW "Bind a function to a dynamic delegate on the named actor."
+  IFACE connect_signal
   FORWARD
   HANDLER FDelegateCommands
   MODULE delegates
@@ -965,6 +969,7 @@ TOOL unbind_delegate DELEGATES RW "Remove a binding from a dynamic delegate."
 END
 
 TOOL get_delegate_bindings DELEGATES RO "Get all current bindings for a specific delegate."
+  IFACE get_connections
   FORWARD
   HANDLER FDelegateCommands
   MODULE delegates
@@ -1098,6 +1103,7 @@ END
 # ── Settings ──────────────────────────────────────────────────────────────────
 
 TOOL get_project_setting SETTINGS RO "Get a project setting from DefaultEngine.ini / DefaultGame.ini."
+  IFACE get_setting
   FORWARD
   HANDLER FSettingsCommands
   MODULE settings
@@ -1109,6 +1115,7 @@ TOOL get_project_setting SETTINGS RO "Get a project setting from DefaultEngine.i
 END
 
 TOOL set_project_setting SETTINGS RW "Set a project setting value."
+  IFACE set_setting
   FORWARD
   HANDLER FSettingsCommands
   MODULE settings
@@ -1210,6 +1217,7 @@ END
 # ── Batch ─────────────────────────────────────────────────────────────────────
 
 TOOL batch BATCH RW "Execute multiple commands atomically in a single FScopedTransaction."
+  IFACE execute_batch
   FORWARD
   HANDLER FBatchCommands
   MODULE batch
