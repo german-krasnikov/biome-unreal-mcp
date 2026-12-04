@@ -1,13 +1,13 @@
-"""Tool module — register_all wires all 57 tools into an MCPServer instance."""
+"""Tool module — register_all wires all 57 tools into an FastMCP instance."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from mcp.server.mcpserver import MCPServer
+    from fastmcp import FastMCP
 
 
-def register_all(mcp: "MCPServer", bridge) -> None:
+def register_all(mcp: "FastMCP", bridge) -> None:
     """Register all Phase 2+3 MCP tools with the given server instance."""
     # Import with aliases to avoid shadowing by the inner @mcp.tool() closures
     from .scene import (

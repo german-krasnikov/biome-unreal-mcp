@@ -81,7 +81,7 @@ def _build_args_dict(args: list) -> str:
 
 
 def generate_server(tools: list) -> str:
-    """Generate _generated_server.py: register_all with @mcp.tool() for every DSL tool."""
+    """Generate _generated_server.py: register_all with @mcp.tool(output_schema=None) for every DSL tool."""
     modules_seen: list[str] = []
     for t in tools:
         m = t.get("module")
@@ -100,7 +100,7 @@ def generate_server(tools: list) -> str:
         args_dict = _build_args_dict(t["args"])
         cmd = t.get("cmd") or t["name"]
 
-        lines.append("    @mcp.tool()\n")
+        lines.append("    @mcp.tool(output_schema=None)\n")
         lines.append(f"    async def {t['name']}({sig}) -> str:\n")
         lines.append(f'        """{summary}"""\n')
         lines.append(f'        raw = await bridge.send("{cmd}", {args_dict})\n')

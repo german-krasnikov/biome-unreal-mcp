@@ -4,10 +4,7 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-try:
-    from mcp.server.mcpserver import MCPServer
-except ImportError:
-    from unittest.mock import MagicMock as MCPServer
+from fastmcp import FastMCP
 
 from unreal_mcp.tools import register_all
 from unreal_mcp.tools.scene import get_scene_tree, load_level, save_level, get_world_info
@@ -34,8 +31,8 @@ def mock_bridge():
 # --- Tool registry ---
 
 async def test_all_phase2_tools_registered(mock_bridge):
-    """register_all wires all 24 Phase 2 tools into MCPServer."""
-    mcp = MCPServer("test")
+    """register_all wires all 24 Phase 2 tools into FastMCP."""
+    mcp = FastMCP("test")
     register_all(mcp, mock_bridge)
     names = {t.name for t in await mcp.list_tools()}
     phase2_tools = {

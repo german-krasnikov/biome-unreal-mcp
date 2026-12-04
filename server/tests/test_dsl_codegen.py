@@ -89,11 +89,11 @@ def test_generated_catalog_has_107_tools():
 
 
 def test_generated_server_has_107_tools():
-    """Generated server must register all 107 tools via @mcp.tool()."""
+    """Generated server must register all 107 tools via @mcp.tool(output_schema=None)."""
     subprocess.run(["python", "dsl/generate.py"], cwd=str(PROJECT_ROOT), check=True)
     content = GENERATED_SERVER.read_text()
-    assert content.count("@mcp.tool()") == 107, (
-        f"Expected 107 @mcp.tool() in _generated_server.py, got {content.count('@mcp.tool()')}"
+    assert content.count("@mcp.tool(output_schema=None)") == 107, (
+        f"Expected 107 @mcp.tool(output_schema=None) in _generated_server.py, got {content.count('@mcp.tool(output_schema=None)')}"
     )
 
 

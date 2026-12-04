@@ -2,6 +2,8 @@
 import asyncio
 import sys
 
+from biome_mcp.errors import BiomeError
+
 from .bridge import UnrealBridge
 from .constants import DEFAULT_HOST, DEFAULT_PORT
 
@@ -11,15 +13,20 @@ async def _check() -> int:
     try:
         await bridge.connect()
         print(f"OK  Unreal Editor reachable at {DEFAULT_HOST}:{DEFAULT_PORT}")
-        await bridge.disconnect()
         return 0
-    except ConnectionError as exc:
+    except (BiomeError, OSError, EOFError) as exc:
         print(f"ERR {exc}")
         return 1
+    finally:
+        await bridge.close()
+
+
+def run_checks() -> int:
+    return asyncio.run(_check())
 
 
 def main() -> None:
-    sys.exit(asyncio.run(_check()))
+    sys.exit(run_checks())
 
 
 if __name__ == "__main__":

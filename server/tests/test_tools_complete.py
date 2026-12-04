@@ -336,9 +336,16 @@ async def test_sync_ue(bridge):
 
 # --- T7: required-arg validation ---
 
-@pytest.mark.asyncio
-async def test_load_level_missing_path_raises():
-    """T7: load_level with no args raises Exception matching 'missing required args'."""
+@pytest.mark.parametrize(("name", "arguments", "message"), [
+    ("load_level", {}, "missing required args: path"),
+    ("ping", {"extra": True}, "unknown argument.*extra"),
+])
+async def test_tool_argument_errors(name, arguments, message):
+    from fastmcp import Client
+    from fastmcp.exceptions import ToolError
+
     from unreal_mcp.server import mcp
-    with pytest.raises(Exception, match="missing required args"):
-        await mcp.call_tool("load_level", {})
+
+    async with Client(mcp, mode="legacy") as client:
+        with pytest.raises(ToolError, match=message):
+            await client.call_tool(name, arguments)

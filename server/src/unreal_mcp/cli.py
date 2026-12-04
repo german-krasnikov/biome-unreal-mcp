@@ -1,10 +1,12 @@
 """CLI entry point for biome-unreal-mcp — backed by BiomeCLI."""
 from __future__ import annotations
 
+import asyncio
 import sys
 from typing import Any
 
 from biome_mcp.cli.app import BiomeCLI, ToolInfo, ToolProvider
+from biome_mcp.models.result import CommandResult
 
 from . import __version__
 from .constants import DEFAULT_PORT
@@ -36,16 +38,17 @@ def _make_provider() -> ToolProvider:
                 effect=info.get("effect", "RO"),
             )
 
-        def call_tool_sync(self, name: str, args: dict[str, Any]) -> Any:
-            import asyncio
+        def call_tool_sync(self, name: str, args: dict[str, Any]) -> CommandResult:
             from .bridge import UnrealBridge
-            async def _run():
-                b = UnrealBridge()
-                await b.connect()
+
+            async def _run() -> CommandResult:
+                bridge = UnrealBridge()
                 try:
-                    return await b.send(name, args)
+                    await bridge.connect()
+                    return CommandResult.from_raw(await bridge.send(name, args))
                 finally:
-                    await b.close()
+                    await bridge.close()
+
             return asyncio.run(_run())
 
     return _UnrealToolProvider()
@@ -58,15 +61,7 @@ def _version_handler(argv: list[str]) -> int:
 
 def _doctor_handler(argv: list[str]) -> int:
     from . import doctor
-    results = doctor.run_checks()
-    all_ok = True
-    for r in results:
-        mark = "✓" if r.ok else "✗"
-        detail = f" — {r.detail}" if r.detail else ""
-        print(f"  {mark} {r.name}{detail}")
-        if not r.ok:
-            all_ok = False
-    return 0 if all_ok else 1
+    return doctor.run_checks()
 
 
 def _port_handler(argv: list[str]) -> int:
@@ -84,8 +79,8 @@ def _configure_handler(argv: list[str]) -> int:
     config = {
         "mcpServers": {
             "biome-unreal-mcp": {
-                "command": "uvx",
-                "args": ["--from", "biome-unreal-mcp", "unreal-biome-mcp", "serve"],
+                "command": sys.executable,
+                "args": ["-m", "unreal_mcp.server"],
                 "env": {"UNREAL_MCP_PORT": str(args.port)},
             }
         }

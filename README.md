@@ -8,7 +8,7 @@ powered by the [biome-mcp](https://github.com/german-krasnikov/biome-mcp) framew
 ```
 MCP client ──stdio──> Python MCP server ──TCP 9800──> C++ BiomeMCP editor plugin
                         │                                │
-                  CompactMCP + BiomeCLI            CommandRouter (107 handlers)
+                  FastMCP + BiomeCLI            CommandRouter (107 handlers)
                   CommandResult + BiomeError        FScopedTransaction for undo
                   DSL codegen (_generated_*)        22 command families
 ```
@@ -26,7 +26,7 @@ Built on the shared [biome-mcp](https://github.com/german-krasnikov/biome-mcp) f
 
 | Module | Usage |
 |---|---|
-| `CompactMCP` | Server with `strip_titles` + `forbid_extra_properties` schema hooks |
+| FastMCP 4.2.6 | Native stdio server with compact tool schemas and strict arguments |
 | `CommandResult` | Typed responses (`.text` for LLM, `.data` for structured) |
 | `BiomeError` | Error taxonomy with `ErrorCode` enum |
 | `BiomeCLI` + `ToolProvider` | Unified CLI framework (`list`, `call`, `describe`, `batch`, `shell`) |
@@ -66,7 +66,7 @@ Full list with arguments: `dsl/unreal-tools.biome`.
 
 - Unreal Engine 5.8
 - Python 3.11+, [uv](https://docs.astral.sh/uv/)
-- biome-mcp (sibling directory or git dependency)
+- uv and access to the pinned Biome dependencies
 
 ## Quick Start
 
@@ -74,16 +74,16 @@ Full list with arguments: `dsl/unreal-tools.biome`.
 2. **Build and open the editor.**
 3. **Install the server:**
    ```bash
-   cd server && uv sync --extra core
+   cd server && uv sync --locked --extra core
    ```
 4. **CLI:**
    ```bash
-   unreal-biome-mcp version        # 0.1.0
-   unreal-biome-mcp list           # 107 tools
-   unreal-biome-mcp call ping      # pong
-   unreal-biome-mcp doctor         # health check
-   unreal-biome-mcp serve          # start MCP server (stdio)
-   unreal-biome-mcp configure      # print MCP client config JSON
+   uv run unreal-biome-mcp version        # 0.1.0
+   uv run unreal-biome-mcp list           # 107 tools
+   uv run unreal-biome-mcp call ping      # pong
+   uv run unreal-biome-mcp doctor         # health check
+   uv run unreal-biome-mcp serve          # start MCP server (stdio)
+   uv run unreal-biome-mcp configure      # print MCP client config JSON
    ```
 
 ## Editor Settings
@@ -105,7 +105,7 @@ Full list with arguments: `dsl/unreal-tools.biome`.
 ## Development
 
 ```bash
-cd server && uv run python -m pytest tests -q   # Python tests
+cd server && uv run --locked --extra core python -m pytest tests -q   # Python tests
 python3 dsl/generate.py --check                  # verify generated files
 python3 dsl/generate.py                          # regenerate from DSL
 bash scripts/sync_plugin.sh                      # sync + build + restart UE

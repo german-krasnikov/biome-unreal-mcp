@@ -5,7 +5,7 @@
     "dsl/protocol.biome": "sha256:bb507e008b70e2a76c7ee5cb420af67e6e8f93fa364f3f04f9a4981351f48788"
   },
   "targets": {
-    "server/src/unreal_mcp/tools/_generated_server.py": "sha256:2295225ca5f1aa631852025809ef89273299bf3e8e56d4b7c59294ead5bd7f30",
+    "server/src/unreal_mcp/tools/_generated_server.py": "sha256:fef3b2271d4709aff2181154e720d1d2ab00d94fea46a303d934d74e2efac24a",
     "server/src/unreal_mcp/tools/_generated_catalog.py": "sha256:ccac0e99118ee5eba8186ef83eb8954826031ba43a4db1d4cd5327770bdece62",
     "server/src/unreal_mcp/tools/_generated_protocol.py": "sha256:4761db2f7153f8e696a46860f974754b4ee0585c0a1037d7e93d3c01f2fc9b57",
     "unreal-plugin/Source/BiomeMCP/Private/Generated/CommandRouter.g.cpp": "sha256:f1b79f8c3c8edaa5c0e9379526e79437f103f0ce0ddfd4cd0de433ac1e743abc",

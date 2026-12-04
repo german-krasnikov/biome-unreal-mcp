@@ -26,7 +26,7 @@ jobs:
           python-version: "3.12"
       - uses: astral-sh/setup-uv@v4
         with:
-          version: "0.5.6"
+          version: "0.12.1"
       - run: uv tool install ruff
       - run: ruff check server/src/ --config server/pyproject.toml
 
@@ -46,21 +46,17 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - uses: astral-sh/setup-uv@v4
         with:
-          version: "0.5.6"
+          version: "0.12.1"
 
       - name: Install dependencies
         working-directory: server
-        run: |
-          pip install "biome-mcp @ git+https://github.com/german-krasnikov/biome-mcp.git"
-          pip install "biome-editor-core @ git+https://github.com/german-krasnikov/biome-game-engine-core-mcp.git"
-          pip install pytest pytest-asyncio
-          pip install -e .
+        run: uv sync --locked --extra core --python "${{ matrix.python-version }}"
 
       - name: Run tests
         working-directory: server
         env:
           PYTHONWARNDEFAULTENCODING: "1"
-        run: pytest tests -q --tb=short
+        run: uv run --locked --extra core pytest tests -q --tb=short
 
   dsl-check:
     name: DSL freshness

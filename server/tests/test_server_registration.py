@@ -86,8 +86,23 @@ def test_server_module_exists():
     assert spec is not None
 
 
-def test_mcp_is_compact():
-    """server.mcp must be a CompactMCP subclass after T5 migration."""
-    from biome_mcp.mcp.compose import CompactMCP
+async def test_native_tool_catalog_and_skills():
+    import json
+
+    from fastmcp import Client, FastMCP
+
     from unreal_mcp.server import mcp
-    assert isinstance(mcp, CompactMCP), f"Expected CompactMCP, got {type(mcp)}"
+    from unreal_mcp.tools._generated_catalog import TOOL_CATALOG
+
+    assert type(mcp) is FastMCP
+    async with Client(mcp, mode="legacy") as client:
+        tools = {tool.name: tool for tool in await client.list_tools()}
+        assert tools.keys() == TOOL_CATALOG.keys()
+        assert tools["load_level"].input_schema["additionalProperties"] is False
+        assert tools["load_level"].output_schema is None
+        guide = (await client.get_prompt("batch_guide")).messages[0].content.text
+        assert guide == (await client.read_resource("biome://skills/unreal-batch"))[0].text
+        assert json.loads(json.loads(guide.split("```json\n", 1)[1].splitlines()[0])["commands"]) == [
+            {"cmd": "ping"}, {"cmd": "get_version"},
+        ]
+        assert "SYSTEM: " in (await client.read_resource("biome://catalog"))[0].text
