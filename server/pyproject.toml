@@ -5,7 +5,7 @@ description = "MCP server for Unreal Engine 5 Editor automation"
 requires-python = ">=3.11"
 dependencies = [
     "fastmcp==4.2.6",
-    "biome-mcp==0.2.0",
+    "biome-mcp @ git+https://github.com/german-krasnikov/biome-mcp.git@51fc3ccaf4033718e2a3d3740b3beb74d0ac94be",
 ]
 
 [build-system]
@@ -29,11 +29,10 @@ pythonpath = ["src"]
 dev = ["pytest>=8", "pytest-asyncio>=0.23.0"]
 
 [project.optional-dependencies]
-core = ["biome-editor-core==0.1.0"]
+core = ["biome-editor-core @ git+https://github.com/german-krasnikov/biome-game-engine-core-mcp.git@c6f5865224e569eff2649d62c8e7dbe353f99379"]
 
-[tool.uv.sources]
-biome-mcp = { git = "https://github.com/german-krasnikov/biome-mcp.git", rev = "51fc3ccaf4033718e2a3d3740b3beb74d0ac94be" }
-biome-editor-core = { git = "https://github.com/german-krasnikov/biome-game-engine-core-mcp.git", rev = "c6f5865224e569eff2649d62c8e7dbe353f99379" }
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.ruff]
 target-version = "py311"

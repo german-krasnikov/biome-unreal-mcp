@@ -1,0 +1,28 @@
+name: Set up the Unreal DSL toolchain
+description: Check out the compiler and constructs pinned in dsl/biome.project.
+runs:
+  using: composite
+  steps:
+    - id: refs
+      shell: bash
+      run: |
+        set -eu
+        awk '$1 == "TOOLCHAIN" {print "compiler=" $2} $1 == "CONSTRUCTS" && $2 == "EXT" {print "core=" $NF}' dsl/biome.project >> "$GITHUB_OUTPUT"
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: german-krasnikov/biome-dsl
+        ref: ${{ steps.refs.outputs.compiler }}
+        path: .dsl-deps/biome-dsl
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: german-krasnikov/biome-game-engine-core-mcp
+        ref: ${{ steps.refs.outputs.core }}
+        path: .dsl-deps/biome-game-engine-core-mcp
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+    - shell: bash
+      run: |
+        for repo in biome-dsl biome-game-engine-core-mcp; do
+          ln -s "$GITHUB_WORKSPACE/.dsl-deps/$repo" "$GITHUB_WORKSPACE/../$repo"
+        done
