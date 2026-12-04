@@ -1,6 +1,8 @@
-# biome-unreal-mcp dsl pin
-TOOLCHAIN biome-dsl VERSION 1.0.0
-GENERATE server/src/unreal_mcp/tools/_generated_server.py FROM dsl/unreal-tools.biome
-GENERATE server/src/unreal_mcp/tools/_generated_catalog.py FROM dsl/unreal-tools.biome
-GENERATE unreal-plugin/Source/BiomeMCP/Private/Generated/CommandRouter.g.cpp FROM dsl/unreal-tools.biome
-GENERATE unreal-plugin/Source/BiomeMCP/Private/Generated/ToolRoster.g.cpp FROM dsl/unreal-tools.biome
+# The editor dispatch table uses the shared engine TOOL construct.
+TOOLCHAIN b5466d2a4bff0cabfe30846567c4af92c0796d8f
+CONSTRUCTS EXT ../../biome-game-engine-core-mcp/dsl/constructs AT f29fdb1f11b754695e6c1a9683ed8e71379258af
+
+GENERATE cppheaders render {dir}/unreal-tools.biome cppheaders {dir}/../unreal-plugin/Source/BiomeMCP/Private/Generated/ToolHandlers.g.h
+GENERATE cpprouter render {dir}/unreal-tools.biome cpprouter {dir}/../unreal-plugin/Source/BiomeMCP/Private/Generated/CommandRouter.g.cpp
+GENERATE cpproster render {dir}/unreal-tools.biome cpproster {dir}/../unreal-plugin/Source/BiomeMCP/Private/Generated/ToolRoster.g.cpp
+GENERATE catalog script --exec python3 {dir}/generate.py --native
