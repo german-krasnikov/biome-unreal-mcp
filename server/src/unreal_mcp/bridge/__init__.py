@@ -13,6 +13,7 @@ from ..constants import (
     CONNECT_TIMEOUT,
     DEFAULT_HOST,
     DEFAULT_PORT,
+    SESSION_TIMEOUT,
 )
 from .state import BridgeState
 
@@ -27,7 +28,11 @@ class UnrealBridge(IEditorBridge):
         host: str = DEFAULT_HOST,
         port: int = DEFAULT_PORT,
         project_path: str | None = None,
+        *,
+        auto_connect: bool = False,
     ) -> None:
+        self.auto_connect = auto_connect
+        self._io_lock = asyncio.Lock()
         self.host = host
         self.port = port
         self.project_path = project_path
@@ -52,7 +57,13 @@ class UnrealBridge(IEditorBridge):
         return self.state.value
 
     async def connect(self) -> None:
-        """Attempt TCP connection; raises ConnectionError if unavailable."""
+        async with self._io_lock:
+            await self._connect()
+
+    async def _connect(self) -> None:
+        if self.is_connected and self._reader and not self._reader.at_eof():
+            return
+        await self._disconnect()
         try:
             self._reader, self._writer = await asyncio.wait_for(
                 asyncio.open_connection(self.host, self.port),
@@ -66,9 +77,13 @@ class UnrealBridge(IEditorBridge):
             ) from exc
 
         if self.project_path is not None:
-            resp = await self._raw_send("project_path", {})
+            try:
+                resp = await asyncio.wait_for(self._raw_send("project_path", {}), CONNECT_TIMEOUT)
+            except (OSError, asyncio.IncompleteReadError, ValueError, asyncio.CancelledError):
+                await self._disconnect()
+                raise
             if resp.get("data") != self.project_path:
-                await self.disconnect()
+                await self._disconnect()
                 raise BiomeError(
                     ErrorCode.CONNECTION_LOST,
                     f"Refusing Unreal: project mismatch "
@@ -79,6 +94,10 @@ class UnrealBridge(IEditorBridge):
         logger.info("UnrealBridge connected to %s:%d", self.host, self.port)
 
     async def disconnect(self) -> None:
+        async with self._io_lock:
+            await self._disconnect()
+
+    async def _disconnect(self) -> None:
         if self._writer:
             self._writer.close()
             with contextlib.suppress(Exception):
@@ -99,6 +118,13 @@ class UnrealBridge(IEditorBridge):
 
     async def send(self, cmd: str, args: dict) -> dict:
         """Send a command and return the response dict."""
-        if not self.is_connected:
-            raise BiomeError(ErrorCode.CONNECTION_LOST, "UnrealBridge is not connected")
-        return await self._raw_send(cmd, args)
+        async with self._io_lock:
+            try:
+                if self.auto_connect:
+                    await self._connect()
+                if not self.is_connected:
+                    raise BiomeError(ErrorCode.CONNECTION_LOST, "UnrealBridge is not connected")
+                return await asyncio.wait_for(self._raw_send(cmd, args), SESSION_TIMEOUT)
+            except (OSError, asyncio.IncompleteReadError, ValueError, asyncio.CancelledError):
+                await self._disconnect()
+                raise

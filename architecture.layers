@@ -1,0 +1,8 @@
+# Layer contract for biome-unreal-mcp
+# Direction: dsl → server → plugin. No reverse imports.
+# dsl/: DSL sources (.biome, .logic) + generation scripts. Build-time only.
+# server/: Python MCP server. Imports from dsl/ generated outputs, never from plugin.
+# unreal-plugin (C++): Native engine plugin. Communicates with server via TCP/JSON, never imports Python.
+#
+# Enforcement: not automated (no TS packages). This file is the contract for code review.
+# To add an edge (server importing plugin code): add EDGE with BECAUSE here and a comment in the PR.

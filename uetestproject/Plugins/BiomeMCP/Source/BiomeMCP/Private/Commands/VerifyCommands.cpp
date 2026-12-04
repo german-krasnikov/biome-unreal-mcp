@@ -2,14 +2,90 @@
 #include "Commands/VerifyCommands.h"
 #include "JsonHelper.h"
 #include "Editor.h"
+#include "Engine/Blueprint.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "AssetRegistry/AssetRegistryModule.h"
+#include "AssetRegistry/IAssetRegistry.h"
 #include "UObject/SoftObjectPath.h"
+#include "UObject/UnrealType.h"
 
 #if WITH_LIVE_CODING
 #include "ILiveCodingModule.h"
 #endif
+
+namespace
+{
+bool ReferenceExists(const FSoftObjectPath& Path, const IAssetRegistry& Registry)
+{
+    if (IsValid(Path.ResolveObject()))
+        return true;
+
+    const FSoftObjectPath AssetPath(Path.GetAssetPath());
+    if (Registry.GetAssetByObjectPath(AssetPath).IsValid())
+        return true;
+
+    // Blueprint-generated classes are exports of the Blueprint package.
+    FString BlueprintName = Path.GetAssetName();
+    if (!BlueprintName.RemoveFromEnd(TEXT("_C")))
+        return false;
+
+    const FSoftObjectPath BlueprintPath(FTopLevelAssetPath(
+        Path.GetLongPackageFName(), FName(*BlueprintName)));
+    return Registry.GetAssetByObjectPath(BlueprintPath).IsInstanceOf<UBlueprint>();
+}
+
+TSharedPtr<FJsonObject> ScanReferences(UWorld& World)
+{
+    IAssetRegistry& Registry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(
+        TEXT("AssetRegistry")).Get();
+    Registry.WaitForCompletion();
+
+    int32 MissingCount = 0;
+    TArray<TSharedPtr<FJsonValue>> Details;
+    for (TActorIterator<AActor> Actor(&World); Actor; ++Actor)
+    {
+        for (TFieldIterator<FProperty> Property(Actor->GetClass()); Property; ++Property)
+        {
+            if (!Property->HasAnyPropertyFlags(CPF_Edit))
+                continue;
+
+            const FSoftObjectProperty* SoftProperty = CastField<FSoftObjectProperty>(*Property);
+            const FStructProperty* StructProperty = CastField<FStructProperty>(*Property);
+            if (!SoftProperty && (!StructProperty || StructProperty->Struct != TBaseStructure<FSoftObjectPath>::Get()))
+                continue;
+
+            for (int32 Index = 0; Index < Property->ArrayDim; ++Index)
+            {
+                const void* Value = Property->ContainerPtrToValuePtr<void>(*Actor, Index);
+                const FSoftObjectPath Path = SoftProperty
+                    ? SoftProperty->GetPropertyValue(Value).ToSoftObjectPath()
+                    : *static_cast<const FSoftObjectPath*>(Value);
+                if (Path.IsNull() || ReferenceExists(Path, Registry))
+                    continue;
+
+                ++MissingCount;
+                if (Details.Num() < 20)
+                {
+                    auto Detail = MakeShared<FJsonObject>();
+                    Detail->SetStringField(TEXT("actor"), Actor->GetActorLabel());
+                    Detail->SetStringField(TEXT("property"), Property->GetName());
+                    Detail->SetStringField(TEXT("path"), Path.ToString());
+                    if (Property->ArrayDim > 1)
+                        Detail->SetNumberField(TEXT("index"), Index);
+                    Details.Add(MakeShared<FJsonValueObject>(Detail));
+                }
+            }
+        }
+    }
+
+    auto Report = MakeShared<FJsonObject>();
+    Report->SetNumberField(TEXT("missing_refs"), MissingCount);
+    Report->SetNumberField(TEXT("errors"), MissingCount);
+    Report->SetArrayField(TEXT("details"), MoveTemp(Details));
+    return Report;
+}
+}
 
 FString FVerifyCommands::Handle(const FString& Cmd, const FString& Json, const FString& Id)
 {
@@ -17,46 +93,22 @@ FString FVerifyCommands::Handle(const FString& Cmd, const FString& Json, const F
 
     UWorld* World = GEditor ? GEditor->GetEditorWorldContext().World() : nullptr;
 
-    if (Cmd == TEXT("validate_references"))
+    if (Cmd == TEXT("validate_references") || Cmd == TEXT("verify_after_change"))
     {
         if (!World)
-            return JsonHelper::Error(Id, TEXT("validate_references: no world"));
+            return JsonHelper::Error(Id, FString::Printf(TEXT("%s: no world"), *Cmd));
 
-        int32 BrokenCount = 0;
-        FString BrokenList;
-
-        for (TActorIterator<AActor> It(World); It; ++It)
+        const TSharedPtr<FJsonObject> Report = ScanReferences(*World);
+        if (Cmd == TEXT("verify_after_change"))
         {
-            AActor* Actor = *It;
-            for (TFieldIterator<FObjectPropertyBase> PropIt(Actor->GetClass()); PropIt; ++PropIt)
-            {
-                UObject* Ref = PropIt->GetObjectPropertyValue(
-                    PropIt->ContainerPtrToValuePtr<void>(Actor));
-                if (PropIt->PropertyFlags & CPF_Edit)
-                {
-                    // Check for stale soft refs — hard refs are already resolved
-                    FSoftObjectPath* SoftPath = nullptr;
-                    FStructProperty* StructProp = CastField<FStructProperty>(*PropIt);
-                    if (StructProp && StructProp->Struct == TBaseStructure<FSoftObjectPath>::Get())
-                    {
-                        SoftPath = StructProp->ContainerPtrToValuePtr<FSoftObjectPath>(Actor);
-                        if (SoftPath && !SoftPath->IsNull() && !SoftPath->ResolveObject())
-                        {
-                            ++BrokenCount;
-                            if (BrokenCount <= 20)
-                                BrokenList += FString::Printf(TEXT("\\n%s.%s -> %s"),
-                                    *Actor->GetActorLabel(), *PropIt->GetName(),
-                                    *SoftPath->ToString());
-                        }
-                    }
-                }
-            }
+            bool bCompiling = false;
+#if WITH_LIVE_CODING
+            ILiveCodingModule* LC = FModuleManager::GetModulePtr<ILiveCodingModule>(LIVE_CODING_MODULE_NAME);
+            if (LC) bCompiling = LC->IsCompiling();
+#endif
+            Report->SetStringField(TEXT("compile"), bCompiling ? TEXT("in_progress") : TEXT("idle"));
         }
-
-        FString Result = FString::Printf(TEXT("broken_refs:%d"), BrokenCount);
-        if (!BrokenList.IsEmpty())
-            Result += BrokenList;
-        return JsonHelper::Ok(Id, Result);
+        return JsonHelper::Ok(Id, JsonHelper::Stringify(Report));
     }
 
     if (Cmd == TEXT("scan_scene"))
@@ -81,44 +133,6 @@ FString FVerifyCommands::Handle(const FString& Cmd, const FString& Json, const F
 
         FString Result = FString::Printf(TEXT("actors:%d overlapping:%d"),
             ActorCount, OverlapCount);
-        return JsonHelper::Ok(Id, Result);
-    }
-
-    if (Cmd == TEXT("verify_after_change"))
-    {
-        FString Result = TEXT("compile:");
-
-        // Check compile status
-        bool bCompiling = false;
-#if WITH_LIVE_CODING
-        ILiveCodingModule* LC = FModuleManager::GetModulePtr<ILiveCodingModule>(LIVE_CODING_MODULE_NAME);
-        if (LC) bCompiling = LC->IsCompiling();
-#endif
-        Result += bCompiling ? TEXT("in_progress") : TEXT("idle");
-
-        // Check references
-        int32 BrokenRefs = 0;
-        if (World)
-        {
-            for (TActorIterator<AActor> It(World); It; ++It)
-            {
-                for (TFieldIterator<FObjectPropertyBase> PropIt(It->GetClass()); PropIt; ++PropIt)
-                {
-                    if (PropIt->PropertyFlags & CPF_Edit)
-                    {
-                        FStructProperty* StructProp = CastField<FStructProperty>(*PropIt);
-                        if (StructProp && StructProp->Struct == TBaseStructure<FSoftObjectPath>::Get())
-                        {
-                            FSoftObjectPath* SoftPath = StructProp->ContainerPtrToValuePtr<FSoftObjectPath>(*It);
-                            if (SoftPath && !SoftPath->IsNull() && !SoftPath->ResolveObject())
-                                ++BrokenRefs;
-                        }
-                    }
-                }
-            }
-        }
-
-        Result += FString::Printf(TEXT(" broken_refs:%d"), BrokenRefs);
         return JsonHelper::Ok(Id, Result);
     }
 

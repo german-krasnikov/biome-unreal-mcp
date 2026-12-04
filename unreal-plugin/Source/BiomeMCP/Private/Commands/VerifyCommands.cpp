@@ -108,11 +108,7 @@ FString FVerifyCommands::Handle(const FString& Cmd, const FString& Json, const F
 #endif
             Report->SetStringField(TEXT("compile"), bCompiling ? TEXT("in_progress") : TEXT("idle"));
         }
-        auto Response = MakeShared<FJsonObject>();
-        Response->SetStringField(TEXT("id"), Id);
-        Response->SetBoolField(TEXT("ok"), true);
-        Response->SetStringField(TEXT("data"), JsonHelper::Stringify(Report));
-        return JsonHelper::Stringify(Response);
+        return JsonHelper::Ok(Id, JsonHelper::Stringify(Report));
     }
 
     if (Cmd == TEXT("scan_scene"))

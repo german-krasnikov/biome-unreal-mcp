@@ -27,6 +27,38 @@ async def test_connect_sends_ping():
         await bridge.disconnect()
 
 
+@pytest.mark.asyncio
+async def test_auto_connect_serializes_concurrent_calls_on_one_socket():
+    import json
+    from biome_mcp.transport.framing import frame_read, frame_write
+
+    connections = 0
+
+    async def echo_commands(reader, writer):
+        nonlocal connections
+        connections += 1
+        try:
+            while True:
+                request = json.loads(await frame_read(reader))
+                reply = {"id": request["id"], "ok": True, "data": request["cmd"]}
+                frame_write(writer, json.dumps(reply).encode())
+                await writer.drain()
+        except asyncio.IncompleteReadError:
+            pass
+        finally:
+            writer.close()
+            await writer.wait_closed()
+
+    async with await asyncio.start_server(echo_commands, "127.0.0.1", 0) as listener:
+        bridge = UnrealBridge(port=listener.sockets[0].getsockname()[1], auto_connect=True)
+        try:
+            replies = await asyncio.gather(bridge.send("first", {}), bridge.send("second", {}))
+            assert [reply["data"] for reply in replies] == ["first", "second"]
+            assert connections == 1
+        finally:
+            await bridge.close()
+
+
 # --- Test 2: project identity mismatch ---
 
 @pytest.mark.asyncio

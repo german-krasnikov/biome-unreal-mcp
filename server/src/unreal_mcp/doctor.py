@@ -12,6 +12,10 @@ async def _check() -> int:
     bridge = UnrealBridge()
     try:
         await bridge.connect()
+        reply = await asyncio.wait_for(bridge.send("ping", {}), timeout=5)
+        if not reply.get("ok"):
+            print(f"ERR {reply}")
+            return 1
         print(f"OK  Unreal Editor reachable at {DEFAULT_HOST}:{DEFAULT_PORT}")
         return 0
     except (BiomeError, OSError, EOFError) as exc:

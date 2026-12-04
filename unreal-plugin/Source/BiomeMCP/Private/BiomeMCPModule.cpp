@@ -68,8 +68,6 @@ bool FBiomeMCPModule::Tick(float DeltaTime)
     if (ConnectionHandler)
     {
         ConnectionHandler->DrainGameThreadQueue();
-        extern bool GBiomeMCPConnected;
-        GBiomeMCPConnected = ConnectionHandler->IsClientConnected();
     }
     return true;
 }

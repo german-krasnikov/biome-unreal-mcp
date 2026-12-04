@@ -47,7 +47,6 @@ bool FConnectionHandler::TryBind(int32 Port)
     FIPv4Endpoint Endpoint(Addr, static_cast<uint16>(Port));
 
     ListenSocket = FTcpSocketBuilder(TEXT("BiomeMCP.Listen"))
-        .AsReusable()
         .BoundToEndpoint(Endpoint)
         .Listening(8);
 

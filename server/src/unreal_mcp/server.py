@@ -1,8 +1,8 @@
 """MCP server entry point for biome-unreal-mcp."""
 from __future__ import annotations
 
-import asyncio
 import json
+import logging
 from contextlib import asynccontextmanager
 
 from biome_mcp.errors import BiomeError
@@ -43,30 +43,16 @@ class _ValidateToolArguments(Middleware):
             raise ToolError(f"Unreal Editor connection failed: {exc}") from exc
 
 
-class _ServerBridge(UnrealBridge):
-    """Connect lazily and serialize requests over the shared editor socket."""
-
-    def __init__(self) -> None:
-        super().__init__()
-        self._request_lock = asyncio.Lock()
-
-    async def send(self, cmd: str, args: dict) -> dict:
-        async with self._request_lock:
-            if not self.connected:
-                await self.connect()
-            try:
-                return await super().send(cmd, args)
-            except (OSError, EOFError, ValueError, asyncio.CancelledError):
-                await self.close()
-                raise
-
-
-_bridge = _ServerBridge()
+_bridge = UnrealBridge(auto_connect=True)
 
 
 @asynccontextmanager
 async def lifespan(_server):
     try:
+        try:
+            await _bridge.connect()
+        except BiomeError as exc:
+            logging.getLogger(__name__).info("Waiting for Unreal Editor: %s", exc)
         yield
     finally:
         await _bridge.close()
