@@ -41,7 +41,6 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-engine-dsl
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
@@ -65,12 +64,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Resolve the pinned compiler and editor constructs
-        uses: ./.github/actions/setup-engine-dsl
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check generated files
-        run: |
-          node ../biome-dsl/implementations/typescript/packages/biome/src/bin.mjs lock check --project dsl/biome.project
-          python dsl/generate.py --check
+      - name: Check committed DSL outputs
+        run: python3 dsl/check_content_lock.py

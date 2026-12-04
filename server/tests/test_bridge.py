@@ -208,17 +208,9 @@ def test_session_timeout_protocol_value_is_300():
 
 # --- Test 11: DSL parser handles standalone CATEGORY and SUMMARY (Major fix #2) ---
 
-def test_parser_handles_category_and_summary():
-    """parse_biome must capture standalone CATEGORY/SUMMARY lines per tool."""
-    import sys
-    from pathlib import Path
-    dsl_dir = str(Path(__file__).parent.parent.parent / "dsl")
-    if dsl_dir not in sys.path:
-        sys.path.insert(0, dsl_dir)
-    import biome_parser  # renamed from parser.py (M2 fix)
-
-    biome_path = Path(__file__).parent.parent.parent / "dsl" / "unreal-tools.biome"
-    tools = biome_parser.parse_biome(biome_path)
+def test_parser_handles_category_and_summary(parsed_unreal_tools):
+    """parse_biome must capture CATEGORY and SUMMARY for each tool."""
+    tools = parsed_unreal_tools
 
     ping = next((t for t in tools if t["name"] == "ping"), None)
     assert ping is not None, "ping tool not found"

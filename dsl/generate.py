@@ -70,7 +70,7 @@ def main() -> int:
         if not all(path.is_file() for path in targets):
             print("Missing editor output", file=sys.stderr)
             return 1
-        lock = content_lock(ROOT, [DSL / "biome.project", *inputs], targets)
+        lock = content_lock(ROOT, [DSL / "biome.project", DSL / "project.lock", *inputs], targets)
         if not emit({DSL / "content-lock.json": lock}, check=check):
             return 1
     print(f"ok ({len(targets)} files verified)" if check else f"Generated {len(targets)} files")
