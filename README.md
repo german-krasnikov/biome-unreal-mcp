@@ -15,6 +15,10 @@ Editor automation for UE 5.8 across 14 areas: scene, actors, transforms, compone
 materials, animation, Niagara VFX, level sequences, Blueprints, viewport, console,
 Play In Editor, assets, and system health.
 
+## Playable demo
+
+Play [Blueprint Sandbox](https://german-krasnikov.github.io/biome-html/unreal/unreal.html) in your browser or view the [Unreal Engine demo gallery](https://german-krasnikov.github.io/biome-html/unreal/).
+
 ## Architecture
 
 ```mermaid
