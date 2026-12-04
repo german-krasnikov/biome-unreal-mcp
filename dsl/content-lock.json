@@ -1,14 +1,26 @@
 {
   "schema": 1,
   "sources": {
-    "dsl/unreal-tools.biome": "sha256:a563d7bdfe34d8d291a11a8e2413503068db574ba7e18d2708adb49e83051969",
-    "dsl/protocol.biome": "sha256:bb507e008b70e2a76c7ee5cb420af67e6e8f93fa364f3f04f9a4981351f48788"
+    "dsl/biome.project": "sha256:b52855ec5ec0a9d5f45a517ef1f075600ac8e45dfa3d7e4b297e51fcc4547ace",
+    "dsl/protocol.biome": "sha256:bb507e008b70e2a76c7ee5cb420af67e6e8f93fa364f3f04f9a4981351f48788",
+    "dsl/settings.biome": "sha256:1b9cf55e8c2e1a4f20f60454445ca8a9b989c0d7c3277e6b8f3e784b862aa263",
+    "dsl/unreal-tools.biome": "sha256:62a73348b97ab2cb8ea3538d6a3084b7191f5775732969968313bedc91df0f0a"
   },
   "targets": {
-    "server/src/unreal_mcp/tools/_generated_server.py": "sha256:fef3b2271d4709aff2181154e720d1d2ab00d94fea46a303d934d74e2efac24a",
+    "server/src/unreal_mcp/tools/_generated_blast.py": "sha256:0054b98816f8cba0547d00cc73049e6403ad9b6b9f1b8ea2c97c1f8a529c6351",
     "server/src/unreal_mcp/tools/_generated_catalog.py": "sha256:ccac0e99118ee5eba8186ef83eb8954826031ba43a4db1d4cd5327770bdece62",
+    "server/src/unreal_mcp/tools/_generated_effort_levels.py": "sha256:ab865eb85cc3c6dbb58dc4c8da14a259abbe0415236db3a91604b2a207bfcce2",
+    "server/src/unreal_mcp/tools/_generated_expect.py": "sha256:47fc23dd686267b5e1184d5931acaeac4f048e4da3c66e6b311990d9bb269623",
+    "server/src/unreal_mcp/tools/_generated_help.py": "sha256:91817504873513a37c8516745ce7f87e9371438061230cc19bc81a0cb5522b1e",
     "server/src/unreal_mcp/tools/_generated_protocol.py": "sha256:4761db2f7153f8e696a46860f974754b4ee0585c0a1037d7e93d3c01f2fc9b57",
-    "unreal-plugin/Source/BiomeMCP/Private/Generated/CommandRouter.g.cpp": "sha256:f1b79f8c3c8edaa5c0e9379526e79437f103f0ce0ddfd4cd0de433ac1e743abc",
-    "unreal-plugin/Source/BiomeMCP/Private/Generated/ToolRoster.g.cpp": "sha256:ca781d95cffb069764dce5e75e7bd065a4be354188345269763c9f23ca59270b"
+    "server/src/unreal_mcp/tools/_generated_reads.py": "sha256:31613465bcd7ec06f9ba63400211b51aecdc59222036685369ec7174ef5f04d5",
+    "server/src/unreal_mcp/tools/_generated_server.py": "sha256:fef3b2271d4709aff2181154e720d1d2ab00d94fea46a303d934d74e2efac24a",
+    "server/src/unreal_mcp/tools/_generated_settings.py": "sha256:7521a8a42c17d54f0814ae63b7faa6773650aa72b1f8282e6dc430c623f63006",
+    "server/src/unreal_mcp/tools/_generated_tags.py": "sha256:956670dd7f87dc9606c20ae9091cccff06f1713cb2c5b5a763f0fc87f01ecf9e",
+    "unreal-plugin/Source/BiomeMCP/Private/Generated/BiomeMCPSettingsSchema.g.h": "sha256:d1bbe0bfd5300a3c559d0ea1cbad195359527bc76c0426a4e724fb5dcdb2b5af",
+    "unreal-plugin/Source/BiomeMCP/Private/Generated/CommandRouter.g.cpp": "sha256:48b7be743f4f944972240bf360e528e09945dd086e395a89bf36df66077adc01",
+    "unreal-plugin/Source/BiomeMCP/Private/Generated/ToolHandlers.g.h": "sha256:bd7aeba1d1f348fd3819c150abbcea1cd772ada2a5f92cea268aff90b8cfe114",
+    "unreal-plugin/Source/BiomeMCP/Private/Generated/ToolRoster.g.cpp": "sha256:92fb9a69808be220fdb01e38e18d820641bfdc867a99f8526bc324c98dd9f4cc",
+    "unreal-plugin/Source/BiomeMCP/Public/ProtocolConstants.h": "sha256:0815da3e2cae52fcca3d826fa5391c3bb1fcf1f9503211c83539de425338cfbc"
   }
 }

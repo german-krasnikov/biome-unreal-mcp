@@ -272,7 +272,7 @@ def generate_settings_cpp(settings_data: dict) -> str:
             if s["max"] is not None:
                 lines.append(f"    constexpr int32 Max_{s['name']} = {s['max']};\n")
         elif s["type"] == "bool":
-            val = "true" if s["default"] else "false"
+            val = str(s["default"]).lower()
             lines.append(f"    constexpr bool Default_{s['name']} = {val};\n")
         elif s["type"] == "enum":
             lines.append(f"    // {s['name']} enum values: {', '.join(s['enum_values'])}\n")
@@ -281,57 +281,12 @@ def generate_settings_cpp(settings_data: dict) -> str:
     lines.append("\n")
 
     # State colors
-    lines.append("    // Status states\n")
+    lines.append("    struct FStatus { const TCHAR* Label; const TCHAR* Description; FLinearColor Color; };\n")
     color_map = {"red": "FLinearColor::Red", "yellow": "FLinearColor::Yellow", "green": "FLinearColor::Green"}
     for st in settings_data["states"]:
         c = color_map.get(st["color"], "FLinearColor::White")
-        lines.append(f"    // State {st['name']}: {st['label']} ({c})\n")
+        state = st["name"].title()
+        lines.append(f'    inline const FStatus {state}{{TEXT("{st["label"]}"), TEXT("{st["description"]}"), {c}}};\n')
 
     lines.append("}\n")
-    return "".join(lines)
-
-
-def generate_cpp_router(tools: list) -> str:
-    """Generate CommandRouter.g.cpp: DispatchGenerated if-chain."""
-    forward_tools = [t for t in tools if t.get("forward")]
-
-    # Collect unique handlers from DSL, sorted for stable output
-    handlers = sorted({t["handler"] for t in forward_tools})
-
-    lines = [
-        _CPP_HEADER,
-        "#include \"CommandRouter.h\"\n",
-    ]
-    for h in handlers:
-        lines.append(f"#include \"Commands/{h.removeprefix('F')}.h\"\n")
-    lines.append("\n")
-    lines.append("FString CommandRouter::DispatchGenerated(\n")
-    lines.append("    const FString& Cmd, const FString& Json, const FString& Id)\n")
-    lines.append("{\n")
-
-    for t in forward_tools:
-        cmd = t.get("cmd") or t["name"]
-        handler = t["handler"]
-        lines.append(f'    if (Cmd == TEXT("{cmd}")) return {handler}::Handle(Cmd, Json, Id);\n')
-
-    lines.append("    return FString{};\n")
-    lines.append("}\n")
-    return "".join(lines)
-
-
-def generate_cpp_tool_roster(tools: list) -> str:
-    """Generate ToolRoster.g.cpp: static roster array."""
-    lines = [
-        _CPP_HEADER,
-        "#include \"ToolRoster.h\"\n\n",
-        "const FBiomeMCPToolEntry GToolRoster[] =\n{\n",
-    ]
-    for t in tools:
-        name = t["name"]
-        cat = t["category"]
-        effect = t["effect"]
-        tags = ",".join(t.get("tags", []))
-        lines.append(f'    {{TEXT("{name}"), TEXT("{cat}"), TEXT("{effect}"), TEXT("{tags}")}},\n')
-    lines.append("};\n\n")
-    lines.append(f"const int32 GToolRosterCount = {len(tools)};\n")
     return "".join(lines)

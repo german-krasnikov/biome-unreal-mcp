@@ -1181,5 +1181,3 @@ TOOL get_effort META RO "Get the current effort level for this session."
   LEVEL ALWAYS
   TAG experimental
 END
-
-END
