@@ -106,3 +106,34 @@ async def test_native_tool_catalog_and_skills():
             {"cmd": "ping"}, {"cmd": "get_version"},
         ]
         assert "SYSTEM: " in (await client.read_resource("biome://catalog"))[0].text
+
+
+@pytest.mark.parametrize("command", ["validate_references", "verify_after_change"])
+async def test_mcp_reference_reports(monkeypatch, command):
+    import json
+    from unittest.mock import AsyncMock
+
+    from biome_editor.interfaces.verify import reference_report
+    from fastmcp import Client
+
+    from unreal_mcp import server
+
+    report = {"missing_refs": 1, "errors": 1, "details": [{"path": "/Game/Missing.Missing"}]}
+    if command == "verify_after_change":
+        report["compile"] = "idle"
+
+    monkeypatch.setattr(server._bridge, "connect", AsyncMock())
+    monkeypatch.setattr(server._bridge, "close", AsyncMock())
+    send = AsyncMock(side_effect=[
+        {"ok": True, "data": json.dumps(report)},
+        {"ok": False, "err": "no editor world"},
+    ])
+    monkeypatch.setattr(server._bridge, "send", send)
+
+    async with Client(server.mcp) as client:
+        result = await client.call_tool(command, {})
+        assert reference_report(result.content[0].text) == report
+        result = await client.call_tool(command, {})
+        assert result.content[0].text == "no editor world"
+
+    assert send.await_count == 2

@@ -375,22 +375,36 @@ async def test_get_editor_pref(bridge):
 # ── Verify (new module) ──────────────────────────────────────────────────────
 
 
-async def test_validate_references(bridge):
-    from unreal_mcp.tools.verify import validate_references
-    await validate_references(bridge)
-    bridge.send.assert_called_once_with("validate_references", {})
+@pytest.mark.parametrize("command", ["validate_references", "verify_after_change"])
+@pytest.mark.parametrize("encoded", [False, True])
+async def test_reference_tools(bridge, command, encoded):
+    import json
+
+    from unreal_mcp.tools import verify
+
+    report = {"missing_refs": 1, "errors": 1, "details": [{"path": "/Game/Missing.Missing"}]}
+    if command == "verify_after_change":
+        report["compile"] = "idle"
+    bridge.send.return_value = {"ok": True, "data": json.dumps(report) if encoded else report}
+    assert await getattr(verify, command)(bridge) == report
+    bridge.send.assert_awaited_once_with(command, {})
+
+
+@pytest.mark.parametrize("command", ["validate_references", "verify_after_change"])
+async def test_reference_tools_reject_error_envelope(bridge, command):
+    from biome_mcp.errors import BiomeError
+
+    from unreal_mcp.tools import verify
+
+    bridge.send.return_value = {"ok": False, "err": "no editor world", "data": {"missing_refs": 0, "errors": 0}}
+    with pytest.raises(BiomeError, match="no editor world"):
+        await getattr(verify, command)(bridge)
 
 
 async def test_scan_scene(bridge):
     from unreal_mcp.tools.verify import scan_scene
     await scan_scene(bridge)
     bridge.send.assert_called_once_with("scan_scene", {})
-
-
-async def test_verify_after_change(bridge):
-    from unreal_mcp.tools.verify import verify_after_change
-    await verify_after_change(bridge)
-    bridge.send.assert_called_once_with("verify_after_change", {})
 
 
 async def test_compile_preflight(bridge):

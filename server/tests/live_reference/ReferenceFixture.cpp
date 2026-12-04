@@ -1,0 +1,49 @@
+#if WITH_EDITOR
+#include "ReferenceFixture.h"
+#include "AssetRegistry/AssetRegistryModule.h"
+#include "Editor.h"
+#include "Engine/World.h"
+#include "HAL/FileManager.h"
+#include "HAL/IConsoleManager.h"
+#include "Misc/PackageName.h"
+#include "ObjectTools.h"
+#include "PackageTools.h"
+#include "UObject/SavePackage.h"
+
+static const TCHAR* FixturePackage = TEXT("/Game/ReferenceFixtureTarget");
+static const TCHAR* FixturePath = TEXT("/Game/ReferenceFixtureTarget.ReferenceFixtureTarget");
+
+static FAutoConsoleCommand CreateFixture(
+    TEXT("ReferenceFixture.Create"), TEXT("Create an unloaded target and its referring actor"),
+    FConsoleCommandDelegate::CreateLambda([]()
+    {
+        UPackage* Package = CreatePackage(FixturePackage);
+        UMaterial* Material = NewObject<UMaterial>(Package, TEXT("ReferenceFixtureTarget"), RF_Public | RF_Standalone);
+        FAssetRegistryModule::AssetCreated(Material);
+        const FString File = FPackageName::LongPackageNameToFilename(FixturePackage, FPackageName::GetAssetPackageExtension());
+        FSavePackageArgs SaveArgs;
+        SaveArgs.TopLevelFlags = RF_Public | RF_Standalone;
+        check(UPackage::SavePackage(Package, Material, *File, SaveArgs));
+        Package->SetDirtyFlag(false);
+        UPackageTools::UnloadPackages({Package});
+
+        UWorld* World = GEditor->GetEditorWorldContext().World();
+        AReferenceFixture* Actor = World->SpawnActor<AReferenceFixture>();
+        Actor->SetActorLabel(TEXT("Reference Fixture"));
+        Actor->Target = TSoftObjectPtr<UMaterial>(FSoftObjectPath(FixturePath));
+        check(!Actor->Target.Get());
+        UE_LOG(LogTemp, Display, TEXT("REFERENCE_FIXTURE_CREATED loaded=%d path=%s"), Actor->Target.Get() != nullptr, *Actor->Target.ToString());
+    }));
+
+static FAutoConsoleCommand DeleteFixture(
+    TEXT("ReferenceFixture.Delete"), TEXT("Delete the asset without editing the referencing actor"),
+    FConsoleCommandDelegate::CreateLambda([]()
+    {
+        UObject* Material = FSoftObjectPath(FixturePath).TryLoad();
+        check(Material);
+        check(ObjectTools::ForceDeleteObjects({Material}, false) == 1);
+        const FString File = FPackageName::LongPackageNameToFilename(FixturePackage, FPackageName::GetAssetPackageExtension());
+        check(!IFileManager::Get().FileExists(*File));
+        UE_LOG(LogTemp, Display, TEXT("REFERENCE_FIXTURE_DELETED"));
+    }));
+#endif

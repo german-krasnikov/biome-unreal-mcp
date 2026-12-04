@@ -16,6 +16,7 @@
 #include "Commands/PlayModeCommands.h"
 #include "Commands/AssetCommands.h"
 #include "Commands/SystemCommands.h"
+#include "Commands/VerifyCommands.h"
 #include "Misc/App.h"
 
 FString CommandRouter::Dispatch(const FString& Json)
@@ -168,6 +169,14 @@ FString CommandRouter::Dispatch(const FString& Json)
             Cmd == TEXT("get_asset_info"))
         {
             return FAssetCommands::Handle(Cmd, Json, Id);
+        }
+
+        if (Cmd == TEXT("validate_references") ||
+            Cmd == TEXT("verify_after_change") ||
+            Cmd == TEXT("scan_scene") ||
+            Cmd == TEXT("compile_preflight"))
+        {
+            return FVerifyCommands::Handle(Cmd, Json, Id);
         }
 
         return JsonHelper::Error(

@@ -41,6 +41,7 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-engine-dsl
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
@@ -50,13 +51,13 @@ jobs:
 
       - name: Install dependencies
         working-directory: server
-        run: uv sync --locked --extra core --python "${{ matrix.python-version }}"
+        run: uv sync --locked --python "${{ matrix.python-version }}"
 
       - name: Run tests
         working-directory: server
         env:
           PYTHONWARNDEFAULTENCODING: "1"
-        run: uv run --locked --extra core pytest tests -q --tb=short
+        run: uv run --locked python -m pytest tests -q --tb=short
 
   dsl-check:
     name: DSL freshness

@@ -16,6 +16,7 @@ struct FClientSession
 {
     FSocket*          Socket = nullptr;
     FEvent*           ResultReady = nullptr;   // FPlatformProcess::GetSynchEventFromPool
+    FEventRef         WorkerDone;
     FString           PendingResult;
     FCriticalSection  ResultLock;
     std::atomic<bool> bRunning{true};
@@ -100,7 +101,7 @@ void FConnectionHandler::Start(int32 Port)
     Listener->OnConnectionAccepted().BindLambda(
         [this](FSocket* ClientSocket, const FIPv4Endpoint& Endpoint) -> bool
         {
-            if (!bRunning) return false;
+            if (!bRunning || !ClientSocket->SetNonBlocking(false)) return false;
 
             UE_LOG(LogBiomeMCP, Log, TEXT("[BiomeMCP] Client connected from %s"),
                    *Endpoint.ToString());
@@ -117,6 +118,7 @@ void FConnectionHandler::Start(int32 Port)
             Async(EAsyncExecution::Thread, [this, Session]()
             {
                 HandleClient(Session);
+                Session->WorkerDone->Trigger();
             });
 
             return true;
@@ -136,23 +138,19 @@ void FConnectionHandler::Stop()
         Listener.Reset();
     }
 
+    TArray<TSharedPtr<FClientSession>> Closing;
     {
         FScopeLock Lock(&SessionsLock);
-        for (auto& Session : ActiveSessions)
+        Closing = ActiveSessions;
+        for (const auto& Session : Closing)
         {
             Session->bRunning = false;
-            if (Session->Socket)
-            {
-                Session->Socket->Close();
-                ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM)
-                    ->DestroySocket(Session->Socket);
-                Session->Socket = nullptr;
-            }
-            if (Session->ResultReady)
-                Session->ResultReady->Trigger();  // unblock waiting worker
+            Session->Socket->Shutdown(ESocketShutdownMode::ReadWrite);
+            Session->ResultReady->Trigger();
         }
-        ActiveSessions.Empty();
     }
+    for (const auto& Session : Closing)
+        Session->WorkerDone->Wait();
 
     if (ListenSocket)
     {
@@ -211,6 +209,8 @@ void FConnectionHandler::HandleClient(TSharedPtr<FClientSession> Session)
             Wire::Send(Session->Socket, JsonHelper::Error(Id, TEXT("Command timed out")));
             break;
         }
+
+        if (!bRunning || !Session->bRunning) break;
 
         // 5. Write response
         FString Result;

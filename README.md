@@ -74,7 +74,7 @@ Full list with arguments: `dsl/unreal-tools.biome`.
 2. **Build and open the editor.**
 3. **Install the server:**
    ```bash
-   cd server && uv sync --locked --extra core
+   cd server && uv sync --locked
    ```
 4. **CLI:**
    ```bash
@@ -105,7 +105,7 @@ Full list with arguments: `dsl/unreal-tools.biome`.
 ## Development
 
 ```bash
-cd server && uv run --locked --extra core python -m pytest tests -q   # Python tests
+cd server && uv run --locked python -m pytest tests -q   # Python tests
 python3 dsl/generate.py --check                  # verify generated files
 python3 dsl/generate.py                          # regenerate from DSL
 bash scripts/sync_plugin.sh                      # sync + build + restart UE

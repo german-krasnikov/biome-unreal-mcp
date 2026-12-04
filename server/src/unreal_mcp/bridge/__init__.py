@@ -5,13 +5,9 @@ import json
 import logging
 import uuid
 
+from biome_editor.interfaces import IEditorBridge
 from biome_mcp.errors import BiomeError, ErrorCode
 from biome_mcp.transport.framing import frame_read, frame_write
-
-try:
-    from biome_editor.interfaces import IEditorBridge
-except ImportError:
-    from abc import ABC as IEditorBridge
 
 from ..constants import (
     CONNECT_TIMEOUT,

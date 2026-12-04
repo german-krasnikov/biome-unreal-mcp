@@ -431,11 +431,13 @@ class TestVerifyAdapter:
         assert isinstance(UnrealVerifyAdapter(bridge), IVerifySystem)
 
     @pytest.mark.asyncio
-    async def test_validate_references(self, bridge):
+    @pytest.mark.parametrize("command", ["validate_references", "verify_after_change"])
+    async def test_reference_report(self, bridge, command):
         from unreal_mcp.adapters import UnrealVerifyAdapter
-        a = UnrealVerifyAdapter(bridge)
-        await a.validate_references()
-        bridge.send.assert_called_once_with("validate_references", {})
+        bridge.send.return_value = {"ok": True, "data": '{"missing_refs":2,"errors":2}'}
+        adapter = UnrealVerifyAdapter(bridge)
+        assert await getattr(adapter, command)() == {"missing_refs": 2, "errors": 2}
+        bridge.send.assert_awaited_once_with(command, {})
 
     @pytest.mark.asyncio
     async def test_scan_scene(self, bridge):

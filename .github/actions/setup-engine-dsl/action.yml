@@ -26,3 +26,5 @@ runs:
         for repo in biome-dsl biome-game-engine-core-mcp; do
           ln -s "$GITHUB_WORKSPACE/.dsl-deps/$repo" "$GITHUB_WORKSPACE/../$repo"
         done
+    - shell: bash
+      run: npm ci --prefix ../biome-dsl/implementations/typescript --no-audit --no-fund

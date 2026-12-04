@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from biome_editor.interfaces import IVerifySystem
 
+from ..tools import verify
+
 
 class UnrealVerifyAdapter(IVerifySystem):
 
@@ -10,10 +12,10 @@ class UnrealVerifyAdapter(IVerifySystem):
         self._bridge = bridge
 
     async def validate_references(self) -> dict:
-        return await self._bridge.send("validate_references", {})
+        return await verify.validate_references(self._bridge)
 
     async def scan_scene(self) -> dict:
         return await self._bridge.send("scan_scene", {})
 
     async def verify_after_change(self) -> dict:
-        return await self._bridge.send("verify_after_change", {})
+        return await verify.verify_after_change(self._bridge)
