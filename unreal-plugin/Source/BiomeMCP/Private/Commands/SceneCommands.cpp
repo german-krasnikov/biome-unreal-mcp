@@ -1,22 +1,11 @@
 // Copyright biome-ue-mcp
 #include "Commands/SceneCommands.h"
+#include "Commands/SceneTreeRead.h"
 #include "JsonHelper.h"
 #include "Editor.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "FileHelpers.h"
-
-static FString EscapeForJsonString(const FString& In)
-{
-    // Escape chars that break compact JSON string values
-    FString Out = In;
-    Out = Out.Replace(TEXT("\\"), TEXT("\\\\"), ESearchCase::CaseSensitive);
-    Out = Out.Replace(TEXT("\""), TEXT("\\\""), ESearchCase::CaseSensitive);
-    Out = Out.Replace(TEXT("\n"), TEXT("\\n"),  ESearchCase::CaseSensitive);
-    Out = Out.Replace(TEXT("\r"), TEXT(""),     ESearchCase::CaseSensitive);
-    Out = Out.Replace(TEXT("\t"), TEXT("\\t"),  ESearchCase::CaseSensitive);
-    return Out;
-}
 
 FString FSceneCommands::Handle(const FString& Cmd, const FString& Json, const FString& Id)
 {
@@ -27,28 +16,7 @@ FString FSceneCommands::Handle(const FString& Cmd, const FString& Json, const FS
         return JsonHelper::Error(Id, TEXT("No editor world available"));
 
     if (Cmd == TEXT("get_scene_tree"))
-    {
-        TSharedPtr<FJsonObject> Root = JsonHelper::Parse(Json);
-        int32 Depth = 10;
-        if (Root.IsValid())
-        {
-            TSharedPtr<FJsonObject> Args = Root->GetObjectField(TEXT("args"));
-            if (Args.IsValid())
-                Depth = static_cast<int32>(Args->GetNumberField(TEXT("depth")));
-        }
-
-        FString Result;
-        int32 Count = 0;
-        for (TActorIterator<AActor> It(World); It; ++It)
-        {
-            if (Depth >= 0 && Count >= Depth * 100) break; // soft cap
-            FString Line = FString::Printf(TEXT("Label:%s Class:%s"),
-                *It->GetActorLabel(), *It->GetClass()->GetName());
-            Result += EscapeForJsonString(Line) + TEXT("\\n");
-            ++Count;
-        }
-        return JsonHelper::Ok(Id, Result);
-    }
+        return ReadActorTree(World, JsonHelper::GetArgs(Json), Id);
 
     if (Cmd == TEXT("load_level"))
     {
@@ -91,7 +59,7 @@ FString FSceneCommands::Handle(const FString& Cmd, const FString& Json, const FS
             *World->GetName(),
             ActorCount,
             World->GetNumLevels());
-        return JsonHelper::Ok(Id, EscapeForJsonString(Info));
+        return JsonHelper::Ok(Id, EscapeSceneText(Info));
     }
 
     if (Cmd == TEXT("find_actors"))

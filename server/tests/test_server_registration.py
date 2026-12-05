@@ -89,12 +89,13 @@ def test_server_module_exists():
 async def test_native_tool_catalog_and_skills():
     import json
 
-    from fastmcp import Client, FastMCP
-
+    from biome_mcp.mcp.agent_surface import AgentMCP
+    from fastmcp import Client
     from unreal_mcp.server import mcp
     from unreal_mcp.tools._generated_catalog import TOOL_CATALOG
 
-    assert type(mcp) is FastMCP
+    assert isinstance(mcp, AgentMCP)
+    assert not mcp.compact
     async with Client(mcp, mode="legacy") as client:
         tools = {tool.name: tool for tool in await client.list_tools()}
         assert tools.keys() == TOOL_CATALOG.keys()
@@ -105,7 +106,7 @@ async def test_native_tool_catalog_and_skills():
         assert json.loads(json.loads(guide.split("```json\n", 1)[1].splitlines()[0])["commands"]) == [
             {"cmd": "ping"}, {"cmd": "get_version"},
         ]
-        assert "SYSTEM: " in (await client.read_resource("biome://catalog"))[0].text
+        assert "SYSTEM\n" in (await client.read_resource("biome://catalog"))[0].text
 
 
 @pytest.mark.parametrize("command", ["validate_references", "verify_after_change"])
@@ -115,7 +116,6 @@ async def test_mcp_reference_reports(monkeypatch, command):
 
     from biome_editor.interfaces.verify import reference_report
     from fastmcp import Client
-
     from unreal_mcp import server
 
     report = {"missing_refs": 1, "errors": 1, "details": [{"path": "/Game/Missing.Missing"}]}
@@ -133,7 +133,72 @@ async def test_mcp_reference_reports(monkeypatch, command):
     async with Client(server.mcp) as client:
         result = await client.call_tool(command, {})
         assert reference_report(result.content[0].text) == report
-        result = await client.call_tool(command, {})
+        result = await client.call_tool(command, {}, raise_on_error=False)
+        assert result.is_error
         assert result.content[0].text == "no editor world"
 
     assert send.await_count == 2
+
+
+async def test_tree_formats_and_errors_over_both_profiles():
+    import json
+    from unittest.mock import AsyncMock
+
+    from fastmcp import Client
+    from unreal_mcp.server import create_server
+
+    tree = {"objects": [{"id": "test-id", "name": "Actor"}], "truncated": False}
+    bridge = AsyncMock()
+
+    async def send(name, args):
+        assert name == "get_scene_tree"
+        if args["cursor"]:
+            return {"ok": False, "err": "stale cursor"}
+        if args["format"] == "legacy":
+            return {"ok": True, "data": "Legacy tree"}
+        if args["format"] == "text":
+            return {"ok": True, "data": json.dumps({"format": "text", "text": "Short tree"})}
+        return {"ok": True, "data": json.dumps(tree)}
+
+    bridge.send.side_effect = send
+
+    async with Client(create_server(bridge)) as client:
+        assert (await client.call_tool("get_scene_tree", {})).content[0].text == "Legacy tree"
+        result = await client.call_tool("get_scene_tree", {"format": "json"})
+        assert result.structured_content == tree
+
+    async with Client(create_server(bridge, compact=True)) as client:
+        assert {tool.name for tool in await client.list_tools()} == {
+            "discover_tools", "tool_help", "read_game_tool", "edit_game_tool",
+        }
+        descriptor = await client.call_tool("tool_help", {"tool": "get_scene_tree", "full": True})
+        assert json.loads(descriptor.content[0].text)["inputSchema"]["properties"]["format"]["default"] == "json"
+        result = await client.call_tool("read_game_tool", {"tool": "get_scene_tree", "output": "json"})
+        assert json.loads(result.content[0].text) == tree
+        result = await client.call_tool("read_game_tool", {"tool": "get_scene_tree"})
+        assert result.content[0].text == "Short tree"
+        assert bridge.send.call_args.args[1]["include_ids"] is True
+        result = await client.call_tool(
+            "read_game_tool",
+            {"tool": "get_scene_tree", "args": {"cursor": "expired", "children_only": True}},
+            raise_on_error=False,
+        )
+        assert result.is_error and result.content[0].text == "stale cursor"
+
+
+def test_cli_selects_server_profile_and_reads_same_skill(monkeypatch, capsys):
+    from unreal_mcp import cli, server
+    from unreal_mcp.skills import BATCH_SKILL
+
+    calls = []
+    monkeypatch.setattr(server, "main", calls.append)
+    for profile in ("compact", "full"):
+        with pytest.raises(SystemExit) as exc:
+            cli.main(["serve", "--profile", profile])
+        assert exc.value.code == 0
+    assert calls == [["--profile", "compact"], ["--profile", "full"]]
+
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["skills", BATCH_SKILL.name])
+    assert exc.value.code == 0
+    assert capsys.readouterr().out == BATCH_SKILL.instructions

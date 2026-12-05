@@ -26,6 +26,11 @@ static FAutoConsoleCommand CreateFixture(
         check(UPackage::SavePackage(Package, Material, *File, SaveArgs));
         Package->SetDirtyFlag(false);
         UPackageTools::UnloadPackages({Package});
+        // Publish the just-written fixture before testing an unloaded registry lookup.
+        IAssetRegistry& Registry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(
+            TEXT("AssetRegistry")).Get();
+        Registry.ScanFilesSynchronous({File}, true);
+        check(Registry.GetAssetByObjectPath(FSoftObjectPath(FixturePath)).IsValid());
 
         UWorld* World = GEditor->GetEditorWorldContext().World();
         AReferenceFixture* Actor = World->SpawnActor<AReferenceFixture>();

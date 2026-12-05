@@ -16,8 +16,9 @@ class UnrealVFXAdapter(IVFXSystem):
         return await self._bridge.send("get_niagara", {"label": object_path})
 
     async def set_particle_property(self, object_path: str, prop: str, value: Any) -> dict:
+        encoded = ",".join(map(str, value)) if isinstance(value, (tuple, list)) else str(value)
         return await self._bridge.send("set_niagara_param", {
-            "label": object_path, "param": prop, "value": str(value),
+            "label": object_path, "param": prop, "value": encoded,
         })
 
     async def play_particles(self, object_path: str) -> dict:

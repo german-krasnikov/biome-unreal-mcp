@@ -52,11 +52,13 @@ def _py_type(t: str) -> str:
     return t
 
 
-def _py_sig(args: list) -> str:
+def _py_sig(args: list, *, tree_format: bool = False) -> str:
     parts = []
     for a in args:
         ann = _py_type(a["type"])
-        if a["required"]:
+        if tree_format and a["name"] == "format":
+            parts.append(f"{a['name']}: {ann} = tree_format")
+        elif a["required"]:
             parts.append(f"{a['name']}: {ann}")
         else:
             d = a["default"]
@@ -82,29 +84,28 @@ def _build_args_dict(args: list) -> str:
 
 def generate_server(tools: list) -> str:
     """Generate _generated_server.py: register_all with @mcp.tool(output_schema=None) for every DSL tool."""
-    modules_seen: list[str] = []
-    for t in tools:
-        m = t.get("module")
-        if m and m not in modules_seen:
-            modules_seen.append(m)
-
     lines = [_HEADER]
-    lines.append("from biome_mcp.models.result import CommandResult\n\n\n")
+    lines.append("from biome_editor.engine_response import mcp_tool_result\n")
+    lines.append("from fastmcp.tools import ToolResult\n\n\n")
 
-    lines.append("def register_all(mcp, bridge):\n")
+    lines.append("def register_all(mcp, bridge, *, tree_format: str = 'legacy'):\n")
     lines.append(f'    """Register all {len(tools)} MCP tools from DSL catalog."""\n\n')
 
     for t in tools:
-        sig = _py_sig(t["args"])
+        tree = t["name"] == "get_scene_tree"
+        sig = _py_sig(t["args"], tree_format=tree)
+        structured = tree or t["name"] == "get_niagara"
         summary = t["summary"]
         args_dict = _build_args_dict(t["args"])
         cmd = t.get("cmd") or t["name"]
 
         lines.append("    @mcp.tool(output_schema=None)\n")
-        lines.append(f"    async def {t['name']}({sig}) -> str:\n")
+        result_type = "str | ToolResult" if structured else "str"
+        lines.append(f"    async def {t['name']}({sig}) -> {result_type}:\n")
         lines.append(f'        """{summary}"""\n')
         lines.append(f'        raw = await bridge.send("{cmd}", {args_dict})\n')
-        lines.append("        return CommandResult.from_raw(raw).text\n\n")
+        option = ", structured=True" if structured else ""
+        lines.append(f"        return mcp_tool_result(raw{option})\n\n")
 
     return "".join(lines)
 

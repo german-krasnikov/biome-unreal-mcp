@@ -4,13 +4,19 @@ SURFACE unreal-tools
 
 # ── Scene ─────────────────────────────────────────────────────────────────────
 
-TOOL get_scene_tree SCENE RO "Get the actor hierarchy of the current world with optional depth limit."
+TOOL get_scene_tree SCENE RO "Read the actor hierarchy with optional root, depth, and bounded continuation."
   FORWARD
   HANDLER FSceneCommands
   MODULE scene
   LEVEL 1
   TAG experimental
-  ARG depth int DEFAULT 3 "Max depth (0 = unlimited)"
+  ARG depth int DEFAULT 3 "Hierarchy depth: -1 unlimited, 0 roots only; legacy uses a 100-row cap per depth unit"
+  ARG root_id str DEFAULT '' "Stable actor GUID; empty starts at world roots"
+  ARG format str DEFAULT 'legacy' "legacy for original text; use text, json, or summary for bounded reads"
+  ARG max_nodes int DEFAULT 50 "Maximum rows for bounded reads (1 to 1000)"
+  ARG include_ids bool DEFAULT False "Include actor GUIDs in text rows"
+  ARG children_only bool DEFAULT False "Page direct children of the selected root"
+  ARG cursor str DEFAULT '' "Cursor from the preceding direct-child page; restart when it is stale"
 END
 
 TOOL load_level SCENE RW "Load a level by content path (saves current level first if dirty)."
@@ -467,7 +473,7 @@ TOOL get_niagara VFX RO "Get UNiagaraSystem info and exposed parameters on the n
   MODULE vfx
   LEVEL 3
   TAG experimental
-  ARG label str "Actor display label (must have UNiagaraComponent)"
+  ARG label str "Actor GUID or display label for a component with an assigned Niagara system"
 END
 
 TOOL set_niagara_param VFX RW "Set an exposed parameter on a UNiagaraComponent by name and type."
@@ -478,9 +484,9 @@ TOOL set_niagara_param VFX RW "Set an exposed parameter on a UNiagaraComponent b
   BLAST 2
   EXPECT "ok"
   TAG experimental
-  ARG label str "Actor display label"
-  ARG param str "Parameter name (from exposed FNiagaraVariable)"
-  ARG value str "Value as string (float, vec3: X,Y,Z, bool, int, color: R,G,B,A)"
+  ARG label str "Actor GUID or exact display label"
+  ARG param str "Exposed User parameter, with or without the User. prefix"
+  ARG value str "Finite float, int32, true/false, Vec3 X,Y,Z, or linear RGBA R,G,B,A as text"
 END
 
 TOOL play_niagara VFX RW "Activate the Niagara system on the named actor (resets first)."
@@ -491,7 +497,7 @@ TOOL play_niagara VFX RW "Activate the Niagara system on the named actor (resets
   BLAST 1
   EXPECT "ok"
   TAG experimental
-  ARG label str "Actor display label"
+  ARG label str "Actor GUID or exact display label"
 END
 
 TOOL stop_niagara VFX RW "Deactivate the Niagara system on the named actor."
@@ -502,7 +508,7 @@ TOOL stop_niagara VFX RW "Deactivate the Niagara system on the named actor."
   BLAST 1
   EXPECT "ok"
   TAG experimental
-  ARG label str "Actor display label"
+  ARG label str "Actor GUID or exact display label"
 END
 
 # ── Timeline ──────────────────────────────────────────────────────────────────

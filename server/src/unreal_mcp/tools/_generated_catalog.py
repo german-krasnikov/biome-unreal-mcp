@@ -6,10 +6,16 @@ TOOL_CATALOG: dict = {
         'name': 'get_scene_tree',
         'category': 'SCENE',
         'effect': 'RO',
-        'summary': 'Get the actor hierarchy of the current world with optional depth limit.',
+        'summary': 'Read the actor hierarchy with optional root, depth, and bounded continuation.',
         'level': 1,
         'args': [
-            {'name': 'depth', 'type': 'int', 'default': 3, 'description': 'Max depth (0 = unlimited)', 'required': False}
+            {'name': 'depth', 'type': 'int', 'default': 3, 'description': 'Hierarchy depth: -1 unlimited, 0 roots only; legacy uses a 100-row cap per depth unit', 'required': False},
+            {'name': 'root_id', 'type': 'str', 'default': '', 'description': 'Stable actor GUID; empty starts at world roots', 'required': False},
+            {'name': 'format', 'type': 'str', 'default': 'legacy', 'description': 'legacy for original text; use text, json, or summary for bounded reads', 'required': False},
+            {'name': 'max_nodes', 'type': 'int', 'default': 50, 'description': 'Maximum rows for bounded reads (1 to 1000)', 'required': False},
+            {'name': 'include_ids', 'type': 'bool', 'default': False, 'description': 'Include actor GUIDs in text rows', 'required': False},
+            {'name': 'children_only', 'type': 'bool', 'default': False, 'description': 'Page direct children of the selected root', 'required': False},
+            {'name': 'cursor', 'type': 'str', 'default': '', 'description': 'Cursor from the preceding direct-child page; restart when it is stale', 'required': False}
         ],
     },
     'load_level': {
@@ -430,7 +436,7 @@ TOOL_CATALOG: dict = {
         'summary': 'Get UNiagaraSystem info and exposed parameters on the named actor.',
         'level': 3,
         'args': [
-            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label (must have UNiagaraComponent)', 'required': True}
+            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor GUID or display label for a component with an assigned Niagara system', 'required': True}
         ],
     },
     'set_niagara_param': {
@@ -440,9 +446,9 @@ TOOL_CATALOG: dict = {
         'summary': 'Set an exposed parameter on a UNiagaraComponent by name and type.',
         'level': 3,
         'args': [
-            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label', 'required': True},
-            {'name': 'param', 'type': 'str', 'default': None, 'description': 'Parameter name (from exposed FNiagaraVariable)', 'required': True},
-            {'name': 'value', 'type': 'str', 'default': None, 'description': 'Value as string (float, vec3: X,Y,Z, bool, int, color: R,G,B,A)', 'required': True}
+            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor GUID or exact display label', 'required': True},
+            {'name': 'param', 'type': 'str', 'default': None, 'description': 'Exposed User parameter, with or without the User. prefix', 'required': True},
+            {'name': 'value', 'type': 'str', 'default': None, 'description': 'Finite float, int32, true/false, Vec3 X,Y,Z, or linear RGBA R,G,B,A as text', 'required': True}
         ],
     },
     'play_niagara': {
@@ -452,7 +458,7 @@ TOOL_CATALOG: dict = {
         'summary': 'Activate the Niagara system on the named actor (resets first).',
         'level': 3,
         'args': [
-            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label', 'required': True}
+            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor GUID or exact display label', 'required': True}
         ],
     },
     'stop_niagara': {
@@ -462,7 +468,7 @@ TOOL_CATALOG: dict = {
         'summary': 'Deactivate the Niagara system on the named actor.',
         'level': 3,
         'args': [
-            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor display label', 'required': True}
+            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor GUID or exact display label', 'required': True}
         ],
     },
     'get_sequence': {

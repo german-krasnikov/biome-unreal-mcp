@@ -3,8 +3,8 @@
 
 TOOL_DOCS: dict = {
     'get_scene_tree': {
-        'summary': 'Get the actor hierarchy of the current world with optional depth limit.',
-        'args': {'depth': 'Max depth (0 = unlimited) (default 3)'},
+        'summary': 'Read the actor hierarchy with optional root, depth, and bounded continuation.',
+        'args': {'depth': 'Hierarchy depth: -1 unlimited, 0 roots only; legacy uses a 100-row cap per depth unit (default 3)', 'root_id': "Stable actor GUID; empty starts at world roots (default '')", 'format': "legacy for original text; use text, json, or summary for bounded reads (default 'legacy')", 'max_nodes': 'Maximum rows for bounded reads (1 to 1000) (default 50)', 'include_ids': 'Include actor GUIDs in text rows (default False)', 'children_only': 'Page direct children of the selected root (default False)', 'cursor': "Cursor from the preceding direct-child page; restart when it is stale (default '')"},
         'example': 'get_scene_tree(depth=1)',
     },
     'load_level': {
@@ -199,22 +199,22 @@ TOOL_DOCS: dict = {
     },
     'get_niagara': {
         'summary': 'Get UNiagaraSystem info and exposed parameters on the named actor.',
-        'args': {'label': 'Actor display label (must have UNiagaraComponent)'},
+        'args': {'label': 'Actor GUID or display label for a component with an assigned Niagara system'},
         'example': "get_niagara(label='example')",
     },
     'set_niagara_param': {
         'summary': 'Set an exposed parameter on a UNiagaraComponent by name and type.',
-        'args': {'label': 'Actor display label', 'param': 'Parameter name (from exposed FNiagaraVariable)', 'value': 'Value as string (float, vec3: X,Y,Z, bool, int, color: R,G,B,A)'},
+        'args': {'label': 'Actor GUID or exact display label', 'param': 'Exposed User parameter, with or without the User. prefix', 'value': 'Finite float, int32, true/false, Vec3 X,Y,Z, or linear RGBA R,G,B,A as text'},
         'example': "set_niagara_param(label='example')",
     },
     'play_niagara': {
         'summary': 'Activate the Niagara system on the named actor (resets first).',
-        'args': {'label': 'Actor display label'},
+        'args': {'label': 'Actor GUID or exact display label'},
         'example': "play_niagara(label='example')",
     },
     'stop_niagara': {
         'summary': 'Deactivate the Niagara system on the named actor.',
-        'args': {'label': 'Actor display label'},
+        'args': {'label': 'Actor GUID or exact display label'},
         'example': "stop_niagara(label='example')",
     },
     'get_sequence': {

@@ -1,6 +1,7 @@
 """CLI entry point for biome-unreal-mcp — backed by BiomeCLI."""
 from __future__ import annotations
 
+import argparse
 import asyncio
 import sys
 from typing import Any
@@ -10,6 +11,7 @@ from biome_mcp.models.result import CommandResult
 
 from . import __version__
 from .constants import DEFAULT_PORT
+from .skills import BATCH_SKILL
 
 
 def _make_provider() -> ToolProvider:
@@ -70,7 +72,6 @@ def _port_handler(argv: list[str]) -> int:
 
 
 def _configure_handler(argv: list[str]) -> int:
-    import argparse
     import json
     p = argparse.ArgumentParser(prog="unreal-biome-mcp configure")
     p.add_argument("--tool", default="claude-code")
@@ -89,19 +90,41 @@ def _configure_handler(argv: list[str]) -> int:
     return 0
 
 
+def _serve_handler(argv: list[str]) -> int:
+    from .server import main as serve
+
+    serve(argv)
+    return 0
+
+
+def _skills_handler(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="unreal-biome-mcp skills")
+    parser.add_argument("name", nargs="?", choices=[BATCH_SKILL.name])
+    options = parser.parse_args(argv)
+    if options.name:
+        sys.stdout.write(BATCH_SKILL.instructions)
+    else:
+        print(f"{BATCH_SKILL.name}\t{BATCH_SKILL.description}")
+    return 0
+
+
 def _build_cli() -> BiomeCLI:
     cli = BiomeCLI(
         _make_provider(),
         name="unreal-biome-mcp",
         version=__version__,
-        serve=lambda: __import__("unreal_mcp.server", fromlist=["main"]).main(),
+        serve=lambda: _serve_handler([]),
     )
     cli.add("version", _version_handler)
     cli.add("doctor", _doctor_handler)
     cli.add("port", _port_handler)
     cli.add("configure", _configure_handler)
+    cli.add("skills", _skills_handler)
     return cli
 
 
 def main(argv: list[str] | None = None) -> None:
-    _build_cli().dispatch(argv)
+    args = sys.argv[1:] if argv is None else argv
+    if args[:1] == ["serve"]:
+        raise SystemExit(_serve_handler(args[1:]))
+    _build_cli().dispatch(args)

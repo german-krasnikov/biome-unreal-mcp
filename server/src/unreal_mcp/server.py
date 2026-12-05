@@ -1,26 +1,22 @@
 """MCP server entry point for biome-unreal-mcp."""
 from __future__ import annotations
 
-import json
+import argparse
 import logging
 from contextlib import asynccontextmanager
 
+from biome_editor.engine_profile import create_engine_server, register_engine_surface
 from biome_mcp.errors import BiomeError
-from biome_mcp.mcp.compose import apply_schema_hooks, strip_titles
-from biome_mcp.mcp.skills import BatchSkill, register_skills
-from fastmcp import FastMCP
+from biome_mcp.mcp.agent_surface import AgentMCP
 from fastmcp.exceptions import ToolError
 from fastmcp.server.dependencies import get_context
 from fastmcp.server.middleware import Middleware
 
 from . import __version__
 from .bridge import UnrealBridge
+from .skills import BATCH_SKILL
 from .tools._generated_catalog import TOOL_CATALOG
 from .tools._generated_server import register_all
-
-
-def _strict_schema(_name, schema):
-    schema["additionalProperties"] = False
 
 
 class _ValidateToolArguments(Middleware):
@@ -43,52 +39,41 @@ class _ValidateToolArguments(Middleware):
             raise ToolError(f"Unreal Editor connection failed: {exc}") from exc
 
 
-_bridge = UnrealBridge(auto_connect=True)
+def create_server(bridge: UnrealBridge | None = None, *, compact: bool = False) -> AgentMCP:
+    bridge = UnrealBridge(auto_connect=True) if bridge is None else bridge
 
-
-@asynccontextmanager
-async def lifespan(_server):
-    try:
+    @asynccontextmanager
+    async def lifespan(_server):
         try:
-            await _bridge.connect()
-        except BiomeError as exc:
-            logging.getLogger(__name__).info("Waiting for Unreal Editor: %s", exc)
-        yield
-    finally:
-        await _bridge.close()
+            try:
+                await bridge.connect()
+            except BiomeError as exc:
+                logging.getLogger(__name__).info("Waiting for Unreal Editor: %s", exc)
+            yield
+        finally:
+            await bridge.close()
+
+    server = create_engine_server(
+        "biome-unreal-mcp", version=__version__, catalog=TOOL_CATALOG, compact=compact,
+        lifespan=lifespan, middleware=[_ValidateToolArguments()],
+    )
+    tree_format = "json" if compact else "legacy"
+    server.catalog["get_scene_tree"]["args"]["format"]["default"] = tree_format
+    register_all(server, bridge, tree_format=tree_format)
+    register_engine_surface(server, batch=BATCH_SKILL)
+    return server
 
 
-mcp = FastMCP(
-    "biome-unreal-mcp", version=__version__, lifespan=lifespan, middleware=[_ValidateToolArguments()],
-)
-apply_schema_hooks(mcp, [strip_titles, _strict_schema])
-register_all(mcp, _bridge)
-
-_by_category: dict[str, list[str]] = {}
-for _name, _info in TOOL_CATALOG.items():
-    _category = _info.get("category", "OTHER")
-    _by_category.setdefault(_category, []).append(_name)
-
-_example = json.dumps({"commands": json.dumps([{"cmd": "ping"}, {"cmd": "get_version"}])})
-_catalog = "\n".join(f"{category}: {', '.join(names)}" for category, names in sorted(_by_category.items()))
-register_skills(
-    mcp,
-    batch=BatchSkill(
-        "unreal-batch",
-        "Run multiple Unreal Editor commands in a single transaction.",
-        "# Unreal Editor batch commands\n"
-        "Pass the JSON array as a string in the `commands` argument to the `batch` tool.\n"
-        "Each item has a `cmd` name and an optional `args` object.\n\n"
-        f"```json\n{_example}\n```\n\n"
-        "The editor processes the commands in order within one FScopedTransaction.\n",
-    ),
-    catalog_text=_catalog,
-    namespace_help={category: ", ".join(names) for category, names in _by_category.items()},
-)
+_bridge = UnrealBridge(auto_connect=True)
+mcp = create_server(_bridge)
 
 
-def main() -> None:
-    mcp.run(transport="stdio", show_banner=False)
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="unreal-biome-mcp serve")
+    parser.add_argument("--profile", choices=("full", "compact"), default="full")
+    options = parser.parse_args(argv)
+    server = create_server(compact=True) if options.profile == "compact" else mcp
+    server.run(transport="stdio", show_banner=False)
 
 
 if __name__ == "__main__":

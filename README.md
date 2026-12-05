@@ -82,9 +82,24 @@ Full list with arguments: `dsl/unreal-tools.biome`.
    uv run unreal-biome-mcp list           # 107 tools
    uv run unreal-biome-mcp call ping      # pong
    uv run unreal-biome-mcp doctor         # health check
-   uv run unreal-biome-mcp serve          # start MCP server (stdio)
+   uv run unreal-biome-mcp serve                        # start the full MCP profile
+   uv run unreal-biome-mcp serve --profile compact      # advertise discovery, help, read, and edit
+   uv run unreal-biome-mcp skills unreal-batch          # the same batch guide published through MCP
    uv run unreal-biome-mcp configure      # print MCP client config JSON
    ```
+
+### Bounded tree reads and Niagara parameters
+
+The full profile keeps the original text response for `get_scene_tree` without formatting
+options. Use `format="json"` with `max_nodes` for a bounded result with stable actor GUIDs.
+Use an actor GUID as `root_id` to read a branch. To page direct children, pass
+`children_only=true` and reuse the returned `next_cursor` for that same root. If the editor
+rejects a stale cursor, reread the first page.
+
+`get_niagara` returns the assigned asset and the component's exposed parameter types and
+values. Use the actor GUID or its display label in `label`. The setter accepts a declared
+parameter name with an optional `User.` prefix. It takes float, int32, and true/false values
+as text, or comma-separated components for Vec3 and linear RGBA.
 
 ## Editor Settings
 

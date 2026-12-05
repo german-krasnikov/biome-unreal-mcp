@@ -41,7 +41,7 @@ def prepare_project(project: Path, port: int) -> Path:
     shutil.copytree(canonical / "Source", plugin / "Source")
     shutil.copyfile(canonical / "BiomeMCP.uplugin", plugin / "BiomeMCP.uplugin")
     module = project / "Source" / "uetestproject"
-    for fixture in ("ReferenceFixture.cpp", "ReferenceFixture.h"):
+    for fixture in ("ReferenceFixture.cpp", "ReferenceFixture.h", "TreeFixture.cpp"):
         shutil.copyfile(FIXTURES / fixture, module / fixture)
     build_rules = module / "uetestproject.Build.cs"
     rules = build_rules.read_text()
@@ -76,6 +76,7 @@ async def check_editor(project: Path, port: int) -> None:
             assert target_asset.is_file() == (case == "live_target"), (case, target_asset)
             for name in COMMANDS:
                 report = await getattr(adapter, name)()
+                print(case, name, json.dumps(report), flush=True)
                 check_reference_example(case, report)
 
                 wire = await bridge.send(name, {})
@@ -93,12 +94,16 @@ async def check_editor(project: Path, port: int) -> None:
                     }], report
                 if name == "verify_after_change":
                     assert report["compile"] == "idle", report
-                print(case, name, json.dumps(report), flush=True)
 
         for name in ("scan_scene", "compile_preflight"):
             response = await bridge.send(name, {})
             assert response["ok"], response
             print(name, response["data"], flush=True)
+
+
+    from tree_cases import check_tree
+
+    await check_tree(bridge, project)
 
 
 def main() -> None:

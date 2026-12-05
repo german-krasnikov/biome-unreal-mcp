@@ -14,8 +14,9 @@ DSL_DIR = PROJECT_ROOT / "dsl"
 BIOME_FILE = DSL_DIR / "unreal-tools.biome"
 GENERATED_CATALOG = PROJECT_ROOT / "server" / "src" / "unreal_mcp" / "tools" / "_generated_catalog.py"
 GENERATED_SERVER = PROJECT_ROOT / "server" / "src" / "unreal_mcp" / "tools" / "_generated_server.py"
-GENERATED_CPP_ROUTER = PROJECT_ROOT / "unreal-plugin" / "Source" / "BiomeMCP" / "Private" / "Generated" / "CommandRouter.g.cpp"
-GENERATED_CPP_ROSTER = PROJECT_ROOT / "unreal-plugin" / "Source" / "BiomeMCP" / "Private" / "Generated" / "ToolRoster.g.cpp"
+CPP_OUTPUT = PROJECT_ROOT / "unreal-plugin" / "Source" / "BiomeMCP" / "Private" / "Generated"
+GENERATED_CPP_ROUTER = CPP_OUTPUT / "CommandRouter.g.cpp"
+GENERATED_CPP_ROSTER = CPP_OUTPUT / "ToolRoster.g.cpp"
 
 
 def test_biome_file_has_107_tools(parsed_unreal_tools):
@@ -81,15 +82,14 @@ def test_generated_catalog_has_107_tools():
 def test_generated_server_has_107_tools():
     """Generated server must register all 107 tools via @mcp.tool(output_schema=None)."""
     content = GENERATED_SERVER.read_text()
-    assert content.count("@mcp.tool(output_schema=None)") == 107, (
-        f"Expected 107 @mcp.tool(output_schema=None) in _generated_server.py, got {content.count('@mcp.tool(output_schema=None)')}"
-    )
+    decorated_tools = content.count("@mcp.tool(output_schema=None)")
+    assert decorated_tools == 107, f"Expected 107 generated tool decorators, got {decorated_tools}"
 
 
 def test_generated_server_has_register_all():
-    """Generated server must define register_all(mcp, bridge)."""
+    """Generated registration accepts a default format for the active profile."""
     content = GENERATED_SERVER.read_text()
-    assert "def register_all(mcp, bridge):" in content
+    assert "def register_all(mcp, bridge, *, tree_format:" in content
 
 
 def test_generated_cpp_router_exists():
@@ -110,11 +110,12 @@ def test_generated_tool_roster_exists():
     assert GENERATED_CPP_ROSTER.exists(), "Missing ToolRoster.g.cpp"
 
 
-def test_generated_server_uses_command_result():
-    """_generated_server.py must use CommandResult, not json.dumps."""
+def test_generated_server_uses_shared_mcp_response():
+    """Responses are normalized by the shared editor core boundary."""
     src = GENERATED_SERVER.read_text()
-    assert "CommandResult" in src, "CommandResult not found in generated server"
-    assert "json.dumps" not in src, "json.dumps still present — not migrated to CommandResult"
+    assert "from biome_editor.engine_response import mcp_tool_result" in src
+    assert "return mcp_tool_result(raw)" in src
+    assert "return mcp_tool_result(raw, structured=True)" in src
 
 
 def test_content_lock_exists():
