@@ -17,13 +17,19 @@ is for macOS. You need Python 3.11+ to run the standalone health check.
 
    ```bash
    "$UNREAL_ENGINE_ROOT/Engine/Build/BatchFiles/RunUBT.sh" uetestprojectEditor Mac Development \
-     -Project="$PWD/uetestproject/uetestproject.uproject" -NoUBA
+     -Project="$(pwd -P)/uetestproject/uetestproject.uproject" -NoUBA
    ```
 
 3. Open the project in Unreal Editor, enable **BiomeMCP** if needed, and restart
    the editor if prompted. Look for `[BiomeMCP]` in the Output Log. The default
    TCP port is `9800`. Use the actual port from the log if the plugin picked
    another one.
+
+   On Apple Silicon, use a native Editor when loading an arm64 build. If you
+   launch a universal Editor from a Rosetta shell, prefix its executable with
+   `/usr/bin/arch -arm64`. The build command above resolves the physical
+   project path so macOS can find the built libraries even from a checkout
+   reached through a symlink.
 4. Send a framed `ping` directly to the running plugin. Change the port below
    if needed. This example uses only Python's standard library.
 
