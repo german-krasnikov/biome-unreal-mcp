@@ -62,6 +62,8 @@ These browser builds do not run the editor plugin or verify MCP connectivity.
 [Tool catalog](docs/tools.md) · [Changelog](CHANGELOG.md) ·
 [Python CI](https://github.com/german-krasnikov/biome-unreal-mcp/actions/workflows/ci-python.yml)
 
+[Maintainer guide](AI/README.md)
+
 ## License
 
 The first-party code and documentation are licensed under the [MIT License](LICENSE).
