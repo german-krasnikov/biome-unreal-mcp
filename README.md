@@ -61,3 +61,10 @@ These browser builds do not run the editor plugin or verify MCP connectivity.
 [Editor setup, architecture and development checks](docs/setup.md) ·
 [Tool catalog](docs/tools.md) · [Changelog](CHANGELOG.md) ·
 [Python CI](https://github.com/german-krasnikov/biome-unreal-mcp/actions/workflows/ci-python.yml)
+
+## License
+
+The first-party code and documentation are licensed under the [MIT License](LICENSE).
+
+The Unreal test project includes template files with separate Epic Games
+copyright notices. Those files are not covered by the MIT License.

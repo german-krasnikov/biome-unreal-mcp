@@ -17,7 +17,7 @@ echo "[sync] Target: $PROJECT/Plugins/BiomeMCP"
 # 1. Sync source files
 rsync -a --delete \
   "$PLUGIN_SRC/Source/" "$PROJECT/Plugins/BiomeMCP/Source/"
-cp "$PLUGIN_SRC/BiomeMCP.uplugin" "$PROJECT/Plugins/BiomeMCP/"
+cp "$PLUGIN_SRC/BiomeMCP.uplugin" "$PLUGIN_SRC/LICENSE" "$PROJECT/Plugins/BiomeMCP/"
 echo "[sync] Files synced"
 
 # 2. Build via UBT (no UBA — symlink-safe)
