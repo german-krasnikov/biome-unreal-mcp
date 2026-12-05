@@ -25,6 +25,8 @@ Two lines from the CLI output:
   ping                           [SYSTEM] RO
 ```
 
+![Two selected lines of the Unreal Biome MCP offline list show get_scene_tree and ping as read-only. The excerpt skips other tools. The README provides a copyable transcript.](docs/assets/readme-cli.svg)
+
 `RO` means read-only. The command reads the local catalog without starting the
 MCP server or connecting to the editor. `--no-deps` and `--no-sync` intentionally
 bypass dependency resolution for this catalog-only example.

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="186" viewBox="0 0 760 186" role="img" aria-labelledby="cli-title cli-desc">
+  <title id="cli-title">Unreal Biome MCP CLI · offline tool list excerpt</title>
+  <desc id="cli-desc">Two selected lines of the Unreal Biome MCP offline list show get_scene_tree and ping as read-only. The excerpt skips other tools. The README provides a copyable transcript.</desc>
+  <style>
+    .cmd { animation: type 1.558s steps(38, end) .35s both }
+    .result { animation: reveal .08s linear var(--reveal) both }
+    @keyframes type { from { clip-path: inset(0px 380px 0px 0px) } to { clip-path: inset(0px 0px 0px 0px) } }
+    @keyframes reveal { from { opacity: 0 } to { opacity: 1 } }
+    @media (prefers-reduced-motion: reduce) { .cmd, .result { animation: none } }
+  </style>
+  <rect x="1" y="1" width="758" height="184" rx="14" fill="#141B28" stroke="#52617A" stroke-width="2"/>
+  <path d="M1 43H759" stroke="#52617A"/>
+  <circle cx="29" cy="23" r="5" fill="#7DE4B3"/>
+  <text x="44" y="29" fill="#E8EFFA" font-family="system-ui, sans-serif" font-size="16" font-weight="600">Unreal Biome MCP CLI · offline tool list excerpt</text>
+  <g font-family="Menlo, Consolas, monospace" font-size="16">
+    <text x="30" y="74" fill="#7DE4B3">$</text>
+    <text class="cmd" x="50" y="74" fill="#E8EFFA" textLength="380" lengthAdjust="spacingAndGlyphs" xml:space="preserve">uv run --no-sync unreal-biome-mcp list</text>
+    <text class="result" style="--reveal:2.21s" x="30" y="106" fill="#C5D4EA" xml:space="preserve">  get_scene_tree                 [SCENE] RO</text>
+    <text class="result" style="--reveal:2.37s" x="30" y="131" fill="#C5D4EA" xml:space="preserve">  …</text>
+    <text class="result" style="--reveal:2.53s" x="30" y="156" fill="#C5D4EA" xml:space="preserve">  ping                           [SYSTEM] RO</text>
+  </g>
+</svg>
