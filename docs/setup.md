@@ -85,13 +85,17 @@ fallback port automatically.
 ## Generated sources
 
 The catalog originates in [`dsl/unreal-tools.biome`](../dsl/unreal-tools.biome).
-The [generator](../dsl/generate.py) needs Python, Node.js, and sibling
+The [generator](../dsl/generate.py) needs Python, Node.js 22+ with npm, and sibling
 checkouts of [biome-game-engine-core-mcp](https://github.com/german-krasnikov/biome-game-engine-core-mcp)
 (shared generator and constructs) and
 [biome-dsl](https://github.com/german-krasnikov/biome-dsl) (compiler).
-Use the revisions declared in [`dsl/biome.project`](../dsl/biome.project)
-for the full generation check. With those dependencies in place, run from
-the repository root:
+The full check requires the `TOOLCHAIN` revision declared in
+[`dsl/biome.project`](../dsl/biome.project). Build the compiler with
+`npm ci && npm run build` from its `implementations/typescript` directory.
+The shared core checkout must contain `dsl/product_codegen.py`. The
+`CONSTRUCTS … AT` revision pins the constructs, not the checkout for the
+Python generator. With those dependencies in place, run from the
+Unreal repository root:
 
 ```bash
 python3 dsl/generate.py --check

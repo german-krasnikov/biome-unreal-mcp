@@ -6,7 +6,7 @@ handles commands for levels, actors, Blueprints, assets, and Play In Editor.
 
 ## First result: list the tools without Unreal Editor
 
-From a clean checkout, use Python 3.11+ and
+From a clean checkout, use Git, Python 3.11+, and
 [uv](https://docs.astral.sh/uv/getting-started/installation/) to run the catalog
 CLI. This example does not need Unreal Engine or the sibling repositories.
 
