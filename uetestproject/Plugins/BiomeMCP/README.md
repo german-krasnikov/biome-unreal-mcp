@@ -1,12 +1,16 @@
-# BiomeMCP Plugin — Test Project Copy
+# BiomeMCP test project plugin
 
-This `Source/` directory is a **build copy** of `unreal-plugin/Source/`.
+This directory contains a build copy of the canonical
+[Unreal plugin](../../../unreal-plugin/). Unreal Build Tool does not follow
+source symlinks reliably across platforms, so the bundled test project
+uses its own copy of `Source/` and `BiomeMCP.uplugin`.
 
-It is intentionally duplicated here because Unreal Build Tool (UBT) cannot
-follow symlinks reliably across platforms. The canonical source lives in
-`unreal-plugin/`; this copy is kept in sync via `scripts/sync_plugin.sh`.
+Edit the canonical plugin, not this copy. From the repository root on macOS,
+run `./scripts/sync_plugin.sh --no-restart` to copy the files and rebuild the
+test project with Unreal Build Tool. Set `UNREAL_ENGINE_ROOT` if Unreal Engine
+5.8 is installed outside the script's default location. Without
+`--no-restart`, the script also restarts the test Editor and checks its
+loopback connection. See the [editor setup guide](../../../docs/setup.md)
+for the standalone health check.
 
-**Do not edit files here directly.** Make changes in `unreal-plugin/` and
-run `sync_plugin.sh` to propagate them.
-
-`Binaries/` and `Intermediate/` are build artifacts and are gitignored.
+`Binaries/` and `Intermediate/` are ignored build artifacts.
