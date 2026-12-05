@@ -18,9 +18,15 @@ uv pip install --no-deps -e .
 uv run --no-sync unreal-biome-mcp list
 ```
 
-Look for `get_scene_tree` in the `[SCENE]` category and `ping` in
-`[SYSTEM]`. Both are marked `RO` for read-only. This only reads the local
-catalog. It does not start the MCP server or connect to the editor. `--no-deps` and `--no-sync` intentionally
+Two lines from the CLI output:
+
+```text
+  get_scene_tree                 [SCENE] RO
+  ping                           [SYSTEM] RO
+```
+
+`RO` means read-only. The command reads the local catalog without starting the
+MCP server or connecting to the editor. `--no-deps` and `--no-sync` intentionally
 bypass dependency resolution for this catalog-only example.
 
 > [!IMPORTANT]
