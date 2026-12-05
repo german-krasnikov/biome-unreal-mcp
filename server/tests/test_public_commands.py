@@ -3,6 +3,7 @@
 import json
 from unittest.mock import AsyncMock
 
+import pytest
 from biome_editor.public_names import public_vocabulary, validate_public_catalog
 from fastmcp import Client
 
@@ -111,3 +112,44 @@ async def test_batch_checks_all_entries_then_sends_one_native_transaction():
             {"cmd": "rename_actor", "args": valid["args"]},
             {"cmd": "describe_actor", "args": {"label": "After"}},
         ]
+
+
+@pytest.mark.parametrize(("name", "wire", "params"), [
+    ("get_particle_system", "get_niagara", {}),
+    ("set_particle_property", "set_niagara_param", {"param": "Visible", "value": "false"}),
+    ("play_particles", "play_niagara", {}),
+    ("stop_particles", "stop_niagara", {}),
+])
+@pytest.mark.parametrize("selector", ["label", "actor_id"])
+async def test_vfx_component_selector_reaches_the_private_editor_route(name, wire, params, selector):
+    bridge = AsyncMock()
+    bridge.send.return_value = {"ok": True, "data": "editor result"}
+    target = {
+        selector: "Fixture" if selector == "label" else "8ed435e7-a640-4a76-842c-0a53c20cf323",
+        "component": "NiagaraSelected",
+        **params,
+    }
+    async with Client(create_server(bridge)) as client:
+        result = await client.call_tool(name, target)
+        assert not result.is_error
+        bridge.send.assert_awaited_once_with(wire, {"actor_id": "", "label": "", **target})
+
+
+def test_cli_native_and_malformed_verification_failures_get_nonzero_exit(monkeypatch, capsys):
+    bridge = AsyncMock()
+    bridge.send.side_effect = [
+        {"ok": False, "err": "batch: failed command indices 1 (zero-based)"},
+        {"ok": True, "data": '{"missing_refs":0,"errors":0}'},
+        {"ok": True, "data": '{"missing_refs":1,"errors":1,"compile":"idle"}'},
+        {"ok": True, "data": "ordinary editor reply"},
+    ]
+    monkeypatch.setattr("unreal_mcp.bridge.UnrealBridge", lambda: bridge)
+    cli = _build_cli()
+    assert cli.dispatch_one(["execute_batch", 'commands=[{"cmd":"get_version"}]']) != 0
+    assert "indices 1" in capsys.readouterr().err
+    assert cli.dispatch_one(["verify_after_change"]) != 0
+    assert "compilation evidence" in capsys.readouterr().err
+    assert cli.dispatch_one(["verify_after_change"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"missing_refs": 1, "errors": 1, "compile": "idle"}
+    assert cli.dispatch_one(["get_version"]) == 0
+    assert capsys.readouterr().out.strip() == "ordinary editor reply"

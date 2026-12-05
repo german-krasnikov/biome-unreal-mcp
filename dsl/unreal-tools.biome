@@ -13,7 +13,7 @@ TOOL get_scene_tree SCENE RO "Read the actor hierarchy with optional root, depth
   ARG depth int DEFAULT 3 "Hierarchy depth: -1 unlimited, 0 roots only; legacy uses a 100-row cap per depth unit"
   ARG root_id str DEFAULT '' "Stable actor GUID; empty starts at world roots"
   ARG format str DEFAULT 'legacy' "legacy for original text; use text, json, or summary for bounded reads"
-  ARG max_nodes int DEFAULT 50 "Maximum rows for bounded reads (1 to 1000)"
+  ARG max_nodes int DEFAULT -1 "Maximum rows (1 to 1000) even with legacy format; -1 keeps legacy defaults or uses 50 for bounded formats"
   ARG include_ids bool DEFAULT False "Include actor GUIDs in text rows"
   ARG children_only bool DEFAULT False "Page direct children of the selected root"
   ARG cursor str DEFAULT '' "Cursor from the preceding direct-child page; restart when it is stale"
@@ -141,8 +141,9 @@ TOOL rename_node ACTORS RW "Change the display label of an actor."
   EXPECT "renamed:"
   TAG experimental
   TAG undo
-  ARG label str "Current actor display label"
   ARG new_label str "New display label"
+  ARG label str DEFAULT '' "Unique current actor display label; specify either label or actor_id"
+  ARG actor_id str DEFAULT '' "Stable actor GUID from the tree; specify either actor_id or label"
 END
 
 TOOL duplicate_node ACTORS RW "Duplicate an actor with an optional new label."
@@ -492,7 +493,9 @@ TOOL get_particle_system VFX RO "Get UNiagaraSystem info and exposed parameters 
   MODULE vfx
   LEVEL 3
   TAG experimental
-  ARG label str "Actor GUID or display label for a component with an assigned Niagara system"
+  ARG label str DEFAULT '' "Unique actor display label or legacy GUID; specify either label or actor_id"
+  ARG actor_id str DEFAULT '' "Exact actor GUID from the tree; specify either actor_id or label"
+  ARG component str DEFAULT '' "Exact Niagara component name; required if the actor has multiple components"
 END
 
 TOOL set_particle_property VFX RW "Set an exposed parameter on a UNiagaraComponent by name and type."
@@ -504,9 +507,11 @@ TOOL set_particle_property VFX RW "Set an exposed parameter on a UNiagaraCompone
   BLAST 2
   EXPECT "ok"
   TAG experimental
-  ARG label str "Actor GUID or exact display label"
   ARG param str "Exposed User parameter, with or without the User. prefix"
   ARG value str "Finite float, int32, true/false, Vec3 X,Y,Z, or linear RGBA R,G,B,A as text"
+  ARG label str DEFAULT '' "Unique actor display label or legacy GUID; specify either label or actor_id"
+  ARG actor_id str DEFAULT '' "Exact actor GUID from the tree; specify either actor_id or label"
+  ARG component str DEFAULT '' "Exact Niagara component name; required if the actor has multiple components"
 END
 
 TOOL play_particles VFX RW "Activate the Niagara system on the named actor (resets first)."
@@ -518,10 +523,12 @@ TOOL play_particles VFX RW "Activate the Niagara system on the named actor (rese
   BLAST 1
   EXPECT "ok"
   TAG experimental
-  ARG label str "Actor GUID or exact display label"
+  ARG label str DEFAULT '' "Unique actor display label or legacy GUID; specify either label or actor_id"
+  ARG actor_id str DEFAULT '' "Exact actor GUID from the tree; specify either actor_id or label"
+  ARG component str DEFAULT '' "Exact Niagara component name; required if the actor has multiple components"
 END
 
-TOOL stop_particles VFX RW "Deactivate the Niagara system on the named actor."
+TOOL stop_particles VFX RW "Stop the selected Niagara component immediately."
   CMD stop_niagara
   FORWARD
   HANDLER FVFXCommands
@@ -530,7 +537,9 @@ TOOL stop_particles VFX RW "Deactivate the Niagara system on the named actor."
   BLAST 1
   EXPECT "ok"
   TAG experimental
-  ARG label str "Actor GUID or exact display label"
+  ARG label str DEFAULT '' "Unique actor display label or legacy GUID; specify either label or actor_id"
+  ARG actor_id str DEFAULT '' "Exact actor GUID from the tree; specify either actor_id or label"
+  ARG component str DEFAULT '' "Exact Niagara component name; required if the actor has multiple components"
 END
 
 # ── Timeline ──────────────────────────────────────────────────────────────────
@@ -1122,7 +1131,7 @@ END
 
 # ── Verify ────────────────────────────────────────────────────────────────────
 
-TOOL validate_references VERIFY RO "Validate all asset references in the current level — report broken refs."
+TOOL validate_references VERIFY RO "Validate direct editable actor soft asset references in the current level. Reports unresolved subobjects separately; components and nested fields are not scanned."
   FORWARD
   HANDLER FVerifyCommands
   MODULE verify
@@ -1138,7 +1147,7 @@ TOOL scan_scene VERIFY RO "Scan the current scene for common issues: overlaps, m
   TAG experimental
 END
 
-TOOL verify_after_change VERIFY RO "Post-mutation verification: compile status + reference check."
+TOOL verify_after_change VERIFY RO "Check Live Coding activity and direct editable actor soft asset references after a change. Not a full project or compilation diagnostic."
   FORWARD
   HANDLER FVerifyCommands
   MODULE verify
@@ -1192,7 +1201,7 @@ END
 
 # ── Batch ─────────────────────────────────────────────────────────────────────
 
-TOOL execute_batch BATCH RW "Run commands in order within one editor undo transaction."
+TOOL execute_batch BATCH RW "Run commands in one undo transaction. Native row errors are reported with indices; successful edits are not rolled back."
   CMD batch
   FORWARD
   HANDLER FBatchCommands

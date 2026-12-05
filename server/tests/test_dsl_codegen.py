@@ -116,7 +116,11 @@ def test_generated_server_uses_shared_mcp_response():
     """Responses are normalized by the shared editor core boundary."""
     src = GENERATED_SERVER.read_text()
     assert 'call_public_tool(bridge, "get_actor"' in src
-    assert 'call_public_tool(bridge, "get_particle_system", {"label": label}, structured=True)' in src
+    assert (
+        'call_public_tool(bridge, "get_particle_system", '
+        '{"label": label, "actor_id": actor_id, "component": component}, structured=True)'
+        in src
+    )
 
 
 

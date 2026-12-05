@@ -16,7 +16,7 @@ from .skills import BATCH_SKILL
 
 
 def _make_provider() -> ToolProvider:
-    from .public_commands import prepare_public_call
+    from .public_commands import prepare_public_call, validate_public_response
     from .tools._generated_catalog import TOOL_CATALOG
 
     class _UnrealToolProvider:
@@ -54,7 +54,12 @@ def _make_provider() -> ToolProvider:
                 bridge = UnrealBridge()
                 try:
                     await bridge.connect()
-                    return CommandResult.from_raw(await bridge.send(wire, prepared))
+                    response = await bridge.send(wire, prepared)
+                    try:
+                        validate_public_response(name, response)
+                    except ValueError as error:
+                        raise BiomeError(ErrorCode.UNKNOWN, str(error)) from error
+                    return CommandResult.from_raw(response)
                 finally:
                     await bridge.close()
 

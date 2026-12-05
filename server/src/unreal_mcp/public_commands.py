@@ -4,6 +4,7 @@ import json
 from typing import Any
 
 from biome_editor.engine_response import mcp_tool_result
+from biome_editor.interfaces.verify import verification_report
 from biome_editor.public_names import validate_public_catalog
 from fastmcp.exceptions import ToolError
 
@@ -58,9 +59,24 @@ def prepare_public_call(name: str, args: dict[str, Any]) -> tuple[str, dict[str,
     return wire, args
 
 
+def validate_public_response(name: str, response: dict) -> None:
+    if response.get("ok") is False:
+        raise ValueError(str(response.get("err") or "unknown"))
+    if name == "verify_after_change":
+        try:
+            verification_report(response.get("data"))
+        except ValueError as error:
+            raise ValueError(f"Invalid editor verification report: {error}") from error
+
+
 async def call_public_tool(bridge, name: str, args: dict[str, Any], *, structured: bool = False):
     try:
         wire, prepared = prepare_public_call(name, args)
     except ValueError as error:
         raise ToolError(str(error)) from error
-    return mcp_tool_result(await bridge.send(wire, prepared), structured=structured)
+    response = await bridge.send(wire, prepared)
+    try:
+        validate_public_response(name, response)
+    except ValueError as error:
+        raise ToolError(str(error)) from error
+    return mcp_tool_result(response, structured=structured)

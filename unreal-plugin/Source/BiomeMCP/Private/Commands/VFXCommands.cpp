@@ -7,25 +7,13 @@
 #include "Containers/StringConv.h"
 #include "Editor.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "Misc/App.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
 #include <cstdlib>
 
 namespace
 {
-AActor* FindNiagaraActor(UWorld& World, const FString& LabelOrId)
-{
-    FGuid ActorId;
-    if (!FGuid::Parse(LabelOrId, ActorId))
-        return FindActorByLabel(&World, LabelOrId);
-
-    for (TActorIterator<AActor> Actor(&World); Actor; ++Actor)
-        if (Actor->GetActorInstanceGuid() == ActorId)
-            return *Actor;
-    return nullptr;
-}
-
 bool ParseFloat(const FString& Input, float& Value)
 {
     const FString Text = Input.TrimStartAndEnd();
@@ -153,31 +141,78 @@ FString FVFXCommands::Handle(const FString& Cmd, const FString& Json, const FStr
 {
     check(IsInGameThread());
     const TSharedPtr<FJsonObject> Args = JsonHelper::GetArgs(Json);
-    FString Label;
-    if (!Args.IsValid() || !Args->TryGetStringField(TEXT("label"), Label) || Label.IsEmpty())
-        return JsonHelper::Error(Id, Cmd + TEXT(": label is required"));
+    FString Label, ActorId;
+    if (!Args.IsValid()
+        || (Args->HasField(TEXT("label")) && !Args->TryGetStringField(TEXT("label"), Label))
+        || (Args->HasField(TEXT("actor_id")) && !Args->TryGetStringField(TEXT("actor_id"), ActorId))
+        || Label.IsEmpty() == ActorId.IsEmpty())
+        return JsonHelper::Error(Id, Cmd + TEXT(": specify exactly one of label or actor_id"));
 
     UWorld* World = GEditor ? GEditor->GetEditorWorldContext().World() : nullptr;
     if (!World)
         return JsonHelper::Error(Id, Cmd + TEXT(": no editor world"));
-    AActor* Actor = FindNiagaraActor(*World, Label);
+    AActor* Actor = nullptr;
+    if (!ActorId.IsEmpty())
+    {
+        FGuid Guid;
+        if (!FGuid::Parse(ActorId, Guid))
+            return JsonHelper::Error(Id, Cmd + TEXT(": actor_id must be an actor GUID"));
+        Actor = FindActorByInstanceGuid(*World, Guid);
+    }
+    else
+    {
+        bool Ambiguous = false;
+        Actor = FindUniqueActorByLabelOrInstanceGuid(*World, Label, Ambiguous);
+        if (Ambiguous)
+            return JsonHelper::Error(Id, Cmd + TEXT(": actor selector is ambiguous; use actor_id with the tree GUID"));
+    }
+    const FString& Target = ActorId.IsEmpty() ? Label : ActorId;
     if (!Actor)
-        return JsonHelper::Error(Id, FString::Printf(TEXT("%s: actor '%s' not found"), *Cmd, *Label));
-    UNiagaraComponent* Component = Actor->FindComponentByClass<UNiagaraComponent>();
+        return JsonHelper::Error(Id, FString::Printf(TEXT("%s: actor '%s' not found"), *Cmd, *Target));
+    FString Selector;
+    if (Args->HasField(TEXT("component")) && !Args->TryGetStringField(TEXT("component"), Selector))
+        return JsonHelper::Error(Id, Cmd + TEXT(": component must be a string"));
+    TArray<UNiagaraComponent*> Components;
+    Actor->GetComponents(Components);
+    if (Components.IsEmpty())
+        return JsonHelper::Error(Id, FString::Printf(TEXT("%s: actor '%s' has no NiagaraComponent"), *Cmd, *Target));
+    UNiagaraComponent* Component = nullptr;
+    if (Selector.IsEmpty() && Components.Num() == 1)
+        Component = Components[0];
+    else if (!Selector.IsEmpty())
+    {
+        UNiagaraComponent** Match = Components.FindByPredicate([&Selector](const UNiagaraComponent* Candidate)
+        {
+            return Candidate->GetName() == Selector;
+        });
+        if (Match) Component = *Match;
+    }
     if (!Component)
-        return JsonHelper::Error(Id, FString::Printf(TEXT("%s: actor '%s' has no NiagaraComponent"), *Cmd, *Label));
+    {
+        TArray<FString> Names;
+        for (const UNiagaraComponent* Candidate : Components) Names.Add(Candidate->GetName());
+        Names.Sort();
+        return JsonHelper::Error(Id, FString::Printf(TEXT("%s: select a Niagara component by name (%s)"),
+            *Cmd, *FString::Join(Names, TEXT(", "))));
+    }
     const UNiagaraSystem* System = Component->GetAsset();
     if (!System)
-        return JsonHelper::Error(Id, FString::Printf(TEXT("%s: actor '%s' has no Niagara system asset"), *Cmd, *Label));
+        return JsonHelper::Error(Id, FString::Printf(TEXT("%s: actor '%s' has no Niagara system asset"), *Cmd, *Target));
 
     if (Cmd == TEXT("play_niagara"))
     {
+        if (!FApp::CanEverRender())
+            return JsonHelper::Error(Id, TEXT("play_niagara: rendering is unavailable in this editor session"));
         Component->Activate(true);
         return JsonHelper::Ok(Id, TEXT("ok"));
     }
     if (Cmd == TEXT("stop_niagara"))
     {
+        // Deactivate cancels activation queued while Niagara is compiling.
+        // An active component can keep simulating until the last particle dies.
         Component->Deactivate();
+        if (IsValid(Component) && Component->IsActive())
+            Component->DeactivateImmediate();
         return JsonHelper::Ok(Id, TEXT("ok"));
     }
 
@@ -190,6 +225,7 @@ FString FVFXCommands::Handle(const FString& Cmd, const FString& Json, const FStr
     {
         const TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
         Result->SetStringField(TEXT("asset"), System->GetPathName());
+        Result->SetStringField(TEXT("component"), Component->GetName());
         Result->SetStringField(TEXT("actor_id"), Actor->GetActorInstanceGuid().ToString(
             EGuidFormats::DigitsWithHyphensLower));
         Result->SetBoolField(TEXT("active"), Component->IsActive());

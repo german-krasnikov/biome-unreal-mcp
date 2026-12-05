@@ -10,7 +10,7 @@ def register_all(mcp, bridge, *, tree_format: str = 'legacy'):
     """Register all 107 MCP tools from DSL catalog."""
 
     @mcp.tool(output_schema=None)
-    async def get_scene_tree(depth: int = 3, root_id: str = '', format: str = tree_format, max_nodes: int = 50, include_ids: bool = False, children_only: bool = False, cursor: str = '') -> str | ToolResult:
+    async def get_scene_tree(depth: int = 3, root_id: str = '', format: str = tree_format, max_nodes: int = -1, include_ids: bool = False, children_only: bool = False, cursor: str = '') -> str | ToolResult:
         """Read the actor hierarchy with optional root, depth, and bounded continuation."""
         return await call_public_tool(bridge, "get_scene_tree", {"depth": depth, "root_id": root_id, "format": format, "max_nodes": max_nodes, "include_ids": include_ids, "children_only": children_only, "cursor": cursor}, structured=True)
 
@@ -65,9 +65,9 @@ def register_all(mcp, bridge, *, tree_format: str = 'legacy'):
         return await call_public_tool(bridge, "set_node_property", {"label": label, "prop": prop, "value": value})
 
     @mcp.tool(output_schema=None)
-    async def rename_node(label: str, new_label: str) -> str:
+    async def rename_node(new_label: str, label: str = '', actor_id: str = '') -> str:
         """Change the display label of an actor."""
-        return await call_public_tool(bridge, "rename_node", {"label": label, "new_label": new_label})
+        return await call_public_tool(bridge, "rename_node", {"new_label": new_label, "label": label, "actor_id": actor_id})
 
     @mcp.tool(output_schema=None)
     async def duplicate_node(label: str, new_label: str = '', offset: str = '0,0,100') -> str:
@@ -205,24 +205,24 @@ def register_all(mcp, bridge, *, tree_format: str = 'legacy'):
         return await call_public_tool(bridge, "set_animation_property", {"label": label, "prop": prop, "value": value})
 
     @mcp.tool(output_schema=None)
-    async def get_particle_system(label: str) -> str | ToolResult:
+    async def get_particle_system(label: str = '', actor_id: str = '', component: str = '') -> str | ToolResult:
         """Get UNiagaraSystem info and exposed parameters on the named actor."""
-        return await call_public_tool(bridge, "get_particle_system", {"label": label}, structured=True)
+        return await call_public_tool(bridge, "get_particle_system", {"label": label, "actor_id": actor_id, "component": component}, structured=True)
 
     @mcp.tool(output_schema=None)
-    async def set_particle_property(label: str, param: str, value: str) -> str:
+    async def set_particle_property(param: str, value: str, label: str = '', actor_id: str = '', component: str = '') -> str:
         """Set an exposed parameter on a UNiagaraComponent by name and type."""
-        return await call_public_tool(bridge, "set_particle_property", {"label": label, "param": param, "value": value})
+        return await call_public_tool(bridge, "set_particle_property", {"param": param, "value": value, "label": label, "actor_id": actor_id, "component": component})
 
     @mcp.tool(output_schema=None)
-    async def play_particles(label: str) -> str:
+    async def play_particles(label: str = '', actor_id: str = '', component: str = '') -> str:
         """Activate the Niagara system on the named actor (resets first)."""
-        return await call_public_tool(bridge, "play_particles", {"label": label})
+        return await call_public_tool(bridge, "play_particles", {"label": label, "actor_id": actor_id, "component": component})
 
     @mcp.tool(output_schema=None)
-    async def stop_particles(label: str) -> str:
-        """Deactivate the Niagara system on the named actor."""
-        return await call_public_tool(bridge, "stop_particles", {"label": label})
+    async def stop_particles(label: str = '', actor_id: str = '', component: str = '') -> str:
+        """Stop the selected Niagara component immediately."""
+        return await call_public_tool(bridge, "stop_particles", {"label": label, "actor_id": actor_id, "component": component})
 
     @mcp.tool(output_schema=None)
     async def get_sequence(path: str) -> str:
@@ -496,7 +496,7 @@ def register_all(mcp, bridge, *, tree_format: str = 'legacy'):
 
     @mcp.tool(output_schema=None)
     async def validate_references() -> str:
-        """Validate all asset references in the current level — report broken refs."""
+        """Validate direct editable actor soft asset references in the current level. Reports unresolved subobjects separately; components and nested fields are not scanned."""
         return await call_public_tool(bridge, "validate_references", {})
 
     @mcp.tool(output_schema=None)
@@ -506,7 +506,7 @@ def register_all(mcp, bridge, *, tree_format: str = 'legacy'):
 
     @mcp.tool(output_schema=None)
     async def verify_after_change() -> str:
-        """Post-mutation verification: compile status + reference check."""
+        """Check Live Coding activity and direct editable actor soft asset references after a change. Not a full project or compilation diagnostic."""
         return await call_public_tool(bridge, "verify_after_change", {})
 
     @mcp.tool(output_schema=None)
@@ -531,7 +531,7 @@ def register_all(mcp, bridge, *, tree_format: str = 'legacy'):
 
     @mcp.tool(output_schema=None)
     async def execute_batch(commands: str) -> str:
-        """Run commands in order within one editor undo transaction."""
+        """Run commands in one undo transaction. Native row errors are reported with indices; successful edits are not rolled back."""
         return await call_public_tool(bridge, "execute_batch", {"commands": commands})
 
     @mcp.tool(output_schema=None)

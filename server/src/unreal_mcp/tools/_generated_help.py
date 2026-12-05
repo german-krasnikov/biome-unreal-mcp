@@ -4,7 +4,7 @@
 TOOL_DOCS: dict = {
     'get_scene_tree': {
         'summary': 'Read the actor hierarchy with optional root, depth, and bounded continuation.',
-        'args': {'depth': 'Hierarchy depth: -1 unlimited, 0 roots only; legacy uses a 100-row cap per depth unit (default 3)', 'root_id': "Stable actor GUID; empty starts at world roots (default '')", 'format': "legacy for original text; use text, json, or summary for bounded reads (default 'legacy')", 'max_nodes': 'Maximum rows for bounded reads (1 to 1000) (default 50)', 'include_ids': 'Include actor GUIDs in text rows (default False)', 'children_only': 'Page direct children of the selected root (default False)', 'cursor': "Cursor from the preceding direct-child page; restart when it is stale (default '')"},
+        'args': {'depth': 'Hierarchy depth: -1 unlimited, 0 roots only; legacy uses a 100-row cap per depth unit (default 3)', 'root_id': "Stable actor GUID; empty starts at world roots (default '')", 'format': "legacy for original text; use text, json, or summary for bounded reads (default 'legacy')", 'max_nodes': 'Maximum rows (1 to 1000) even with legacy format; -1 keeps legacy defaults or uses 50 for bounded formats (default -1)', 'include_ids': 'Include actor GUIDs in text rows (default False)', 'children_only': 'Page direct children of the selected root (default False)', 'cursor': "Cursor from the preceding direct-child page; restart when it is stale (default '')"},
         'example': 'get_scene_tree(depth=1)',
     },
     'load_level': {
@@ -59,8 +59,8 @@ TOOL_DOCS: dict = {
     },
     'rename_node': {
         'summary': 'Change the display label of an actor.',
-        'args': {'label': 'Current actor display label', 'new_label': 'New display label'},
-        'example': "rename_node(label='example')",
+        'args': {'new_label': 'New display label', 'label': "Unique current actor display label; specify either label or actor_id (default '')", 'actor_id': "Stable actor GUID from the tree; specify either actor_id or label (default '')"},
+        'example': "rename_node(new_label='example')",
     },
     'duplicate_node': {
         'summary': 'Duplicate an actor with an optional new label.',
@@ -199,22 +199,22 @@ TOOL_DOCS: dict = {
     },
     'get_particle_system': {
         'summary': 'Get UNiagaraSystem info and exposed parameters on the named actor.',
-        'args': {'label': 'Actor GUID or display label for a component with an assigned Niagara system'},
+        'args': {'label': "Unique actor display label or legacy GUID; specify either label or actor_id (default '')", 'actor_id': "Exact actor GUID from the tree; specify either actor_id or label (default '')", 'component': "Exact Niagara component name; required if the actor has multiple components (default '')"},
         'example': "get_particle_system(label='example')",
     },
     'set_particle_property': {
         'summary': 'Set an exposed parameter on a UNiagaraComponent by name and type.',
-        'args': {'label': 'Actor GUID or exact display label', 'param': 'Exposed User parameter, with or without the User. prefix', 'value': 'Finite float, int32, true/false, Vec3 X,Y,Z, or linear RGBA R,G,B,A as text'},
-        'example': "set_particle_property(label='example')",
+        'args': {'param': 'Exposed User parameter, with or without the User. prefix', 'value': 'Finite float, int32, true/false, Vec3 X,Y,Z, or linear RGBA R,G,B,A as text', 'label': "Unique actor display label or legacy GUID; specify either label or actor_id (default '')", 'actor_id': "Exact actor GUID from the tree; specify either actor_id or label (default '')", 'component': "Exact Niagara component name; required if the actor has multiple components (default '')"},
+        'example': "set_particle_property(param='example')",
     },
     'play_particles': {
         'summary': 'Activate the Niagara system on the named actor (resets first).',
-        'args': {'label': 'Actor GUID or exact display label'},
+        'args': {'label': "Unique actor display label or legacy GUID; specify either label or actor_id (default '')", 'actor_id': "Exact actor GUID from the tree; specify either actor_id or label (default '')", 'component': "Exact Niagara component name; required if the actor has multiple components (default '')"},
         'example': "play_particles(label='example')",
     },
     'stop_particles': {
-        'summary': 'Deactivate the Niagara system on the named actor.',
-        'args': {'label': 'Actor GUID or exact display label'},
+        'summary': 'Stop the selected Niagara component immediately.',
+        'args': {'label': "Unique actor display label or legacy GUID; specify either label or actor_id (default '')", 'actor_id': "Exact actor GUID from the tree; specify either actor_id or label (default '')", 'component': "Exact Niagara component name; required if the actor has multiple components (default '')"},
         'example': "stop_particles(label='example')",
     },
     'get_sequence': {
@@ -488,7 +488,7 @@ TOOL_DOCS: dict = {
         'example': "get_editor_pref(section='example')",
     },
     'validate_references': {
-        'summary': 'Validate all asset references in the current level — report broken refs.',
+        'summary': 'Validate direct editable actor soft asset references in the current level. Reports unresolved subobjects separately; components and nested fields are not scanned.',
         'args': {},
         'example': 'validate_references()',
     },
@@ -498,7 +498,7 @@ TOOL_DOCS: dict = {
         'example': 'scan_scene()',
     },
     'verify_after_change': {
-        'summary': 'Post-mutation verification: compile status + reference check.',
+        'summary': 'Check Live Coding activity and direct editable actor soft asset references after a change. Not a full project or compilation diagnostic.',
         'args': {},
         'example': 'verify_after_change()',
     },
@@ -523,7 +523,7 @@ TOOL_DOCS: dict = {
         'example': "run_tests_wait(filter='example')",
     },
     'execute_batch': {
-        'summary': 'Run commands in order within one editor undo transaction.',
+        'summary': 'Run commands in one undo transaction. Native row errors are reported with indices; successful edits are not rolled back.',
         'args': {'commands': 'JSON array of {cmd, args} objects using public tool names'},
         'example': "execute_batch(commands='example')",
     },

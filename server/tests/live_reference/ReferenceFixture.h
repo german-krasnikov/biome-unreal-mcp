@@ -10,4 +10,6 @@ class AReferenceFixture : public AActor
 public:
     UPROPERTY(EditAnywhere)
     TSoftObjectPtr<UMaterial> Target;
+    UPROPERTY(EditAnywhere)
+    FSoftObjectPath UnresolvedSubobject;
 };

@@ -14,5 +14,7 @@ BATCH_SKILL = BatchSkill(
     "Each item uses a public tool name as `cmd` and an optional `args` object.\n\n"
     "```json\n"
     f"{_EXAMPLE}\n```\n\n"
-    "The editor processes the commands in order within one FScopedTransaction.\n",
+    "The editor attempts each row in order within one undo transaction. "
+    "An editor row failure returns an MCP error (and a nonzero CLI exit) with zero-based row indices. "
+    "Successful edits are not rolled back. Use undo to revert them together.\n",
 )

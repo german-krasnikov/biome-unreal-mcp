@@ -2,6 +2,10 @@
 import json
 from pathlib import Path
 
+from fastmcp import Client
+
+from unreal_mcp import server
+
 
 async def check_tree(bridge, project: Path) -> None:
     async def send(name, **args):
@@ -37,13 +41,58 @@ async def check_tree(bridge, project: Path) -> None:
     for row in rows[:2]:
         addressed = json.loads(await send('get_scene_tree', root_id=row['id'], format='json', depth=0))
         assert addressed['objects'][0]['id'] == row['id']
-    await send('rename_actor', label='TreeFixtureRename', new_label='TreeFixtureEdited')
-    try:
-        stale = await bridge.send('get_scene_tree', dict(root_id=root_id, format='json',
-                                  children_only=True, max_nodes=3, cursor=first_cursor))
-        assert not stale['ok'] and 'stale_cursor' in stale['err'], stale
-        assert 'TreeFixtureEdited' in await send('get_actor', label='TreeFixtureEdited')
-    finally:
-        await send('rename_actor', label='TreeFixtureEdited', new_label='TreeFixtureRename')
-    assert 'TreeFixtureRename' in await send('get_actor', label='TreeFixtureRename')
-    print('tree: 11 fixture GUIDs, 4 pages, repeated labels, depth, width, stale cursor and restore verified', flush=True)
+    target, peer = [row['id'] for row in rows if row['name'] == 'Twin'][:2]
+    assert target != peer
+
+    async def name(actor_id: str) -> str:
+        report = await send('get_scene_tree', root_id=actor_id, format='json', depth=0)
+        return json.loads(report)['objects'][0]['name']
+
+    async with Client(server.mcp) as client:
+        ambiguous = await client.call_tool(
+            'rename_node', {'label': 'Twin', 'new_label': 'Bad'}, raise_on_error=False,
+        )
+        observed = {actor_id: await name(actor_id) for actor_id in expected if actor_id != expected[-1]}
+        try:
+            assert ambiguous.is_error and "GUID" in ambiguous.content[0].text, (ambiguous, observed)
+            assert set(observed.values()) == {'Twin'}, observed
+        finally:
+            for actor_id, label in observed.items():
+                if label != 'Twin':
+                    await client.call_tool('rename_node', {'actor_id': actor_id, 'new_label': 'Twin'})
+        # A legacy UUID-shaped label must never become an ID lookup for writes.
+        decoy = await client.call_tool('rename_node', {'actor_id': peer, 'new_label': target})
+        assert not decoy.is_error
+        conflict = await client.call_tool(
+            'rename_node', {'actor_id': target, 'label': target, 'new_label': 'Bad'}, raise_on_error=False,
+        )
+        assert conflict.is_error and "exactly one" in conflict.content[0].text
+        assert await name(target) == 'Twin' and await name(peer) == target
+        by_label = await client.call_tool('rename_node', {'label': target, 'new_label': 'Twin'})
+        assert not by_label.is_error
+        assert await name(target) == await name(peer) == 'Twin'
+        # The temporary label changes above were restored, so the first cursor is valid again.
+        await tree(children_only=True, cursor=first_cursor)
+        changed = await client.call_tool('rename_node', {'actor_id': target, 'new_label': 'TreeFixtureEdited'})
+        assert not changed.is_error
+        try:
+            stale = await bridge.send('get_scene_tree', dict(root_id=root_id, format='json',
+                                      children_only=True, max_nodes=3, cursor=first_cursor))
+            assert not stale['ok'] and 'stale_cursor' in stale['err'], stale
+            assert await name(target) == 'TreeFixtureEdited'
+            assert await name(peer) == 'Twin'
+        finally:
+            restored = await client.call_tool('rename_node', {'actor_id': target, 'new_label': 'Twin'})
+            assert not restored.is_error
+        assert await name(target) == await name(peer) == 'Twin'
+
+        await send('execute_console_cmd', cmd='TreeFixture.CreateLegacyRows')
+        unbounded = await client.call_tool('get_scene_tree', {'format': 'legacy'})
+        assert unbounded.content[0].text.count('Label:') > 50
+        bounded = await client.call_tool('get_scene_tree', {'format': 'legacy', 'max_nodes': 50})
+        assert bounded.structured_content['count'] == 50 and bounded.structured_content['truncated']
+        assert len(bounded.structured_content['text'].splitlines()) == 50
+    print(
+        'tree: 11 fixture GUIDs, 4 pages, duplicate-label rename by GUID, '
+        'stale cursor and explicit max_nodes=50 verified', flush=True,
+    )

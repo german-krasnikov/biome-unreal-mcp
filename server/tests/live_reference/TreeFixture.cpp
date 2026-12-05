@@ -31,4 +31,17 @@ static FAutoConsoleCommand CreateTree(
         }
         check(FFileHelper::SaveStringArrayToFile(Rows, *(FPaths::ProjectSavedDir() / TEXT("tree-fixture-ids.txt"))));
     }));
+
+static FAutoConsoleCommand CreateLegacyRows(
+    TEXT("TreeFixture.CreateLegacyRows"), TEXT("Create more than fifty world root actors"),
+    FConsoleCommandDelegate::CreateLambda([]()
+    {
+        UWorld* World = GEditor->GetEditorWorldContext().World();
+        for (int32 I = 0; I < 55; ++I)
+        {
+            AActor* Actor = World->SpawnActor<AActor>();
+            check(Actor);
+            Actor->SetActorLabel(FString::Printf(TEXT("LegacyFixture%d"), I));
+        }
+    }));
 #endif

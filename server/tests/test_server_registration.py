@@ -91,6 +91,7 @@ async def test_native_tool_catalog_and_skills():
 
     from biome_mcp.mcp.agent_surface import AgentMCP
     from fastmcp import Client
+
     from unreal_mcp.server import mcp
     from unreal_mcp.tools._generated_catalog import TOOL_CATALOG
 
@@ -116,6 +117,7 @@ async def test_mcp_reference_reports(monkeypatch, command):
 
     from biome_editor.interfaces.verify import reference_report
     from fastmcp import Client
+
     from unreal_mcp import server
 
     report = {"missing_refs": 1, "errors": 1, "details": [{"path": "/Game/Missing.Missing"}]}
@@ -140,11 +142,29 @@ async def test_mcp_reference_reports(monkeypatch, command):
     assert send.await_count == 2
 
 
+async def test_mcp_verify_after_change_rejects_reference_only_reply():
+    from unittest.mock import AsyncMock
+
+    from fastmcp import Client
+
+    from unreal_mcp.server import create_server
+
+    bridge = AsyncMock()
+    bridge.send.return_value = {"ok": True, "data": '{"missing_refs":0,"errors":0}'}
+    for compact in (False, True):
+        async with Client(create_server(bridge, compact=compact)) as client:
+            tool, args = ("read_game_tool", {"tool": "verify_after_change"}) if compact else ("verify_after_change", {})
+            result = await client.call_tool(tool, args, raise_on_error=False)
+            assert result.is_error
+            assert "Expected compilation evidence" in result.content[0].text
+
+
 async def test_tree_formats_and_errors_over_both_profiles():
     import json
     from unittest.mock import AsyncMock
 
     from fastmcp import Client
+
     from unreal_mcp.server import create_server
 
     tree = {"objects": [{"id": "test-id", "name": "Actor"}], "truncated": False}

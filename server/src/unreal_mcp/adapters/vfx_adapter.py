@@ -12,17 +12,21 @@ class UnrealVFXAdapter(IVFXSystem):
     def __init__(self, bridge) -> None:
         self._bridge = bridge
 
-    async def get_particle_system(self, object_path: str) -> dict:
-        return await self._bridge.send("get_niagara", {"label": object_path})
+    @staticmethod
+    def _target(object_path: str, component: str) -> dict:
+        return {"label": object_path, **({"component": component} if component else {})}
 
-    async def set_particle_property(self, object_path: str, prop: str, value: Any) -> dict:
+    async def get_particle_system(self, object_path: str, *, component: str = "") -> dict:
+        return await self._bridge.send("get_niagara", self._target(object_path, component))
+
+    async def set_particle_property(self, object_path: str, prop: str, value: Any, *, component: str = "") -> dict:
         encoded = ",".join(map(str, value)) if isinstance(value, (tuple, list)) else str(value)
         return await self._bridge.send("set_niagara_param", {
-            "label": object_path, "param": prop, "value": encoded,
+            **self._target(object_path, component), "param": prop, "value": encoded,
         })
 
-    async def play_particles(self, object_path: str) -> dict:
-        return await self._bridge.send("play_niagara", {"label": object_path})
+    async def play_particles(self, object_path: str, *, component: str = "") -> dict:
+        return await self._bridge.send("play_niagara", self._target(object_path, component))
 
-    async def stop_particles(self, object_path: str) -> dict:
-        return await self._bridge.send("stop_niagara", {"label": object_path})
+    async def stop_particles(self, object_path: str, *, component: str = "") -> dict:
+        return await self._bridge.send("stop_niagara", self._target(object_path, component))

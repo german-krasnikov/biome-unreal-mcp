@@ -96,14 +96,34 @@ with public tool names in the command array.
 
 The full profile keeps the original text response for `get_scene_tree` without formatting
 options. Use `format="json"` with `max_nodes` for a bounded result with stable actor GUIDs.
-Use an actor GUID as `root_id` to read a branch. To page direct children, pass
+`max_nodes` also bounds reads with legacy format and selects the bounded text response.
+Use an actor GUID as `root_id` to read a branch or as `actor_id` to rename that exact actor,
+including actors that share a display label. To rename by display label, specify only `label`.
+Duplicate labels are rejected rather than choosing an actor arbitrarily.
+To page direct children, pass
 `children_only=true` and reuse the returned `next_cursor` for that same root. If the editor
-rejects a stale cursor, reread the first page.
+rejects a stale cursor, reread the first page. The response is bounded, but each page still
+checks the full direct-child list for changes.
 
-`get_particle_system` returns the assigned asset and the component's exposed parameter types and
-values. Use the actor GUID or its display label in `label`. The setter accepts a declared
+`get_particle_system` returns the component name, assigned asset, and exposed parameter types
+and values. Use the tree GUID as `actor_id`, or a unique display label as `label`.
+Legacy GUIDs in `label` still work if there is no conflicting literal label. When the actor has multiple
+Niagara components, pass the desired name as `component` for reads, writes, play, or stop.
+An ambiguous call returns the available names. `stop_particles` stops the selected
+component immediately. The setter accepts a declared
 parameter name with an optional `User.` prefix. It takes float, int32, and true/false values
 as text, or comma-separated components for Vec3 and linear RGBA.
+
+### Verification and batch errors
+
+`validate_references` checks direct editable soft asset properties on level actors, including
+fixed-size arrays. It does not walk components, nested structures, or dynamic containers.
+If an outer asset exists but its subobject cannot be resolved, the path is reported in
+`unverified_subobjects`. A missing outer asset still counts as missing. `verify_after_change` adds
+Live Coding activity to this report. It does not run a compile or prove that the project compiles.
+
+`execute_batch` continues after an editor row error but returns an MCP error or a nonzero CLI
+exit, with zero-based failed row indices. Successful edits remain applied until undone.
 
 ## Editor Settings
 

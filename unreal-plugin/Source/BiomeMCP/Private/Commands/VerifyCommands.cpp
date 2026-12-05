@@ -41,7 +41,7 @@ TSharedPtr<FJsonObject> ScanReferences(UWorld& World)
         TEXT("AssetRegistry")).Get();
     Registry.WaitForCompletion();
 
-    int32 MissingCount = 0;
+    int32 MissingCount = 0, UnverifiedSubobjects = 0;
     TArray<TSharedPtr<FJsonValue>> Details;
     for (TActorIterator<AActor> Actor(&World); Actor; ++Actor)
     {
@@ -61,7 +61,20 @@ TSharedPtr<FJsonObject> ScanReferences(UWorld& World)
                 const FSoftObjectPath Path = SoftProperty
                     ? SoftProperty->GetPropertyValue(Value).ToSoftObjectPath()
                     : *static_cast<const FSoftObjectPath*>(Value);
-                if (Path.IsNull() || ReferenceExists(Path, Registry))
+                if (Path.IsNull())
+                    continue;
+                // Asset Registry entries say nothing about exports inside a named subobject.
+                if (!Path.GetSubPathString().IsEmpty())
+                {
+                    if (IsValid(Path.ResolveObject()))
+                        continue;
+                    if (ReferenceExists(FSoftObjectPath(Path.GetAssetPath()), Registry))
+                    {
+                        ++UnverifiedSubobjects;
+                        continue;
+                    }
+                }
+                else if (ReferenceExists(Path, Registry))
                     continue;
 
                 ++MissingCount;
@@ -82,6 +95,8 @@ TSharedPtr<FJsonObject> ScanReferences(UWorld& World)
     auto Report = MakeShared<FJsonObject>();
     Report->SetNumberField(TEXT("missing_refs"), MissingCount);
     Report->SetNumberField(TEXT("errors"), MissingCount);
+    Report->SetStringField(TEXT("scope"), TEXT("direct_editable_actor_soft_assets"));
+    Report->SetNumberField(TEXT("unverified_subobjects"), UnverifiedSubobjects);
     Report->SetArrayField(TEXT("details"), MoveTemp(Details));
     return Report;
 }

@@ -15,11 +15,15 @@ If the editor stalls on its filesystem cache, add `--ddc NoShared` to the final 
 
 The fixture copies the bundled FountainLightweight asset into its own project and adds five
 typed user parameters. A test-only console command writes a snapshot of the component's actual
-state and override types. The test compares those snapshots with MCP writes, including a write
-addressed by actor GUID, and checks that invalid operations return `isError` without changing
-the native state. The null-RHI editor run checks component state and leaves the rendered
-appearance outside its scope.
+state and override types. The test compares those snapshots with MCP writes by actor GUID and
+Niagara component name. A second actor has two Niagara components, with only the second
+assigned an asset. The fixture checks selection, activation, deactivation, and restoration of
+that component without touching the empty component or the original actor. The editor runs
+with rendering available because Niagara cannot activate under null RHI. The fixture checks
+component state and leaves rendered appearance outside its scope.
 
 The naming checks compare `get_actor` and `describe_node`, verify the actor label by
 GUID after a public MCP rename and CLI restore, and verify that retired names in single
-calls and mixed batches leave the label unchanged.
+calls and mixed batches leave the label unchanged. A batch with a valid edit, an invalid
+typed value, and another valid edit reports its failed index in MCP and the CLI. The reference
+snapshot proves that the two successful rows still apply and that one Undo restores them.

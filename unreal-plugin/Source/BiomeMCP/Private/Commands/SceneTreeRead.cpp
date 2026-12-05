@@ -1,4 +1,5 @@
 #include "Commands/SceneTreeRead.h"
+#include "Commands/ActorCommands.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Actor.h"
@@ -173,7 +174,7 @@ struct FTreeRead
 FString ReadActorTree(UWorld* World, const TSharedPtr<FJsonObject>& Args, const FString& Id)
 {
     FString Format, RootId, Cursor;
-    int32 Depth = 3, Limit = 50;
+    int32 Depth = 3, Limit = -1;
     bool IncludeIds = false, ChildrenOnly = false;
     if (Args.IsValid())
     {
@@ -199,7 +200,7 @@ FString ReadActorTree(UWorld* World, const TSharedPtr<FJsonObject>& Args, const 
         Args->TryGetBoolField(TEXT("children_only"), ChildrenOnly);
     }
     if ((Format.IsEmpty() || Format == TEXT("legacy")) && RootId.IsEmpty() && Cursor.IsEmpty()
-        && !ChildrenOnly && !IncludeIds && Limit == 50)
+        && !ChildrenOnly && !IncludeIds && Limit == -1)
     {
         if (!Args.IsValid() || !Args->HasField(TEXT("depth"))) Depth = 10;
         FString Result;
@@ -215,6 +216,7 @@ FString ReadActorTree(UWorld* World, const TSharedPtr<FJsonObject>& Args, const 
         return JsonHelper::Ok(Id, Result);
     }
     if (Format.IsEmpty() || Format == TEXT("legacy")) Format = TEXT("text");
+    if (Limit == -1) Limit = 50;
     if (Format != TEXT("text") && Format != TEXT("summary") && Format != TEXT("json"))
         return JsonHelper::Error(Id, TEXT("format must be legacy, text, summary or json"));
     if (Limit < 1 || Limit > 1000 || Depth < -1 || (!Cursor.IsEmpty() && !ChildrenOnly))
@@ -222,13 +224,11 @@ FString ReadActorTree(UWorld* World, const TSharedPtr<FJsonObject>& Args, const 
 
     FGuid TargetId;
     if (!RootId.IsEmpty() && !FGuid::Parse(RootId, TargetId)) return JsonHelper::Error(Id, TEXT("root_id must be an actor GUID"));
-    AActor* Target = nullptr;
+    AActor* Target = RootId.IsEmpty() ? nullptr : FindActorByInstanceGuid(*World, TargetId);
     TArray<AActor*> Roots;
-    for (TActorIterator<AActor> It(World); It; ++It)
-    {
-        if (RootId.IsEmpty()) { if (!It->GetAttachParentActor()) Roots.Add(*It); }
-        else if (It->GetActorInstanceGuid() == TargetId) { Target = *It; break; }
-    }
+    if (RootId.IsEmpty())
+        for (TActorIterator<AActor> It(World); It; ++It)
+            if (!It->GetAttachParentActor()) Roots.Add(*It);
     if (!RootId.IsEmpty() && !Target) return JsonHelper::Error(Id, TEXT("root actor not found"));
     if (Target) RootId = ActorId(*Target);
     if (Target && ChildrenOnly) Target->GetAttachedActors(Roots);

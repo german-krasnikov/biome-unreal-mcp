@@ -26,6 +26,8 @@ const TCHAR* VectorName = TEXT("User.BiomeVec3");
 const TCHAR* ColorName = TEXT("User.BiomeRGBA");
 TWeakObjectPtr<UNiagaraComponent> Subject;
 TWeakObjectPtr<UNiagaraComponent> NoAsset;
+TWeakObjectPtr<UNiagaraComponent> Secondary;
+TWeakObjectPtr<UNiagaraComponent> EmptyPrimary;
 
 template<typename T>
 void Declare(UNiagaraSystem& System, const TCHAR* Name, const T& Value)
@@ -78,6 +80,15 @@ FAutoConsoleCommand Create(
         Subject->SetAsset(System);
         NoAsset = Spawn(*World, TEXT("Biome Niagara No Asset"));
         check(!NoAsset->GetAsset());
+        EmptyPrimary = Spawn(*World, TEXT("Biome Niagara Multiple"));
+        AActor* Multiple = EmptyPrimary->GetOwner();
+        UNiagaraComponent* Selected = NewObject<UNiagaraComponent>(Multiple, TEXT("FixtureSelected"));
+        Multiple->AddInstanceComponent(Selected);
+        Selected->SetupAttachment(EmptyPrimary.Get());
+        Selected->SetAutoActivate(false);
+        Selected->SetAsset(System);
+        Selected->RegisterComponent();
+        Secondary = Selected;
     }));
 
 TArray<TSharedPtr<FJsonValue>> Numbers(std::initializer_list<double> Values)
@@ -139,6 +150,14 @@ FAutoConsoleCommand Snapshot(
         Result->SetArrayField(TEXT("override_signatures"), ParameterSignatures(*Component));
         Result->SetArrayField(TEXT("no_asset_overrides"), ParameterSignatures(*NoAsset.Get()));
         Result->SetBoolField(TEXT("no_asset_active"), NoAsset->IsActive());
+        Result->SetStringField(TEXT("multi_id"), Secondary->GetOwner()->GetActorInstanceGuid().ToString(
+            EGuidFormats::DigitsWithHyphensLower));
+        Result->SetStringField(TEXT("multi_component"), Secondary->GetName());
+        Result->SetStringField(TEXT("multi_empty_component"), EmptyPrimary->GetName());
+        Result->SetBoolField(TEXT("multi_active"), Secondary->IsActive());
+        Result->SetBoolField(TEXT("multi_empty_active"), EmptyPrimary->IsActive());
+        Result->SetNumberField(TEXT("multi_int"), Secondary->GetVariableInt(FName(IntName), Valid));
+        check(Valid);
         FString Json;
         const TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Json);
         check(FJsonSerializer::Serialize(Result, Writer));

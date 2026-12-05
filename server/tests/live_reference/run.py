@@ -17,8 +17,9 @@ import time
 from pathlib import Path
 
 from biome_editor.interfaces.verify import reference_report
-from biome_editor.reference_examples import check_reference_example
+from biome_editor.reference_examples import check_reference_example, check_verification_example
 from fastmcp import Client
+
 from unreal_mcp import server
 from unreal_mcp.adapters.verify_adapter import UnrealVerifyAdapter
 from unreal_mcp.bridge import UnrealBridge
@@ -77,7 +78,12 @@ async def check_editor(project: Path, port: int) -> None:
             for name in COMMANDS:
                 report = await getattr(adapter, name)()
                 print(case, name, json.dumps(report), flush=True)
-                check_reference_example(case, report)
+                assert report["scope"] == "direct_editable_actor_soft_assets", report
+                assert report["unverified_subobjects"] == int(case == "live_target"), report
+                if name == "verify_after_change":
+                    check_verification_example(case, report, compile_state="idle", require_missing_refs=True)
+                else:
+                    check_reference_example(case, report)
 
                 wire = await bridge.send(name, {})
                 assert wire["ok"] and json.loads(wire["data"]) == report, wire
@@ -94,6 +100,15 @@ async def check_editor(project: Path, port: int) -> None:
                     }], report
                 if name == "verify_after_change":
                     assert report["compile"] == "idle", report
+
+        response = await bridge.send("execute_console_cmd", {"cmd": "ReferenceFixture.ProbeDeletedOuter"})
+        assert response["ok"], response
+        for name in COMMANDS:
+            report = await getattr(adapter, name)()
+            assert report["missing_refs"] == report["errors"] == 2, report
+            assert report["unverified_subobjects"] == 0, report
+            assert any(row["path"].endswith(":NotAnExport") for row in report["details"]), report
+            print("deleted_outer", name, json.dumps(report), flush=True)
 
         for name in ("scan_scene", "compile_preflight"):
             response = await bridge.send(name, {})
@@ -125,7 +140,7 @@ def main() -> None:
     with (project / "build.log").open("w") as log:
         subprocess.run(
             [build, "uetestprojectEditor", "Mac", "Development", f"-Project={descriptor}",
-             "-NoUBA", "-NoHotReloadFromIDE"],
+             "-WaitMutex", "-NoUBA", "-NoHotReloadFromIDE"],
             stdout=log, stderr=subprocess.STDOUT, check=True,
         )
     # Match the editor slice to the project module, even under a Rosetta Python.

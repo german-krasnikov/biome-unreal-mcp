@@ -5,7 +5,6 @@ import base64
 from unittest.mock import AsyncMock
 
 import pytest
-
 from biome_editor.interfaces import (
     IAnimationSystem,
     IAssetManager,
@@ -24,8 +23,8 @@ from biome_editor.interfaces import (
     ITestingSystem,
     ITimelineSystem,
     ITransformSystem,
-    IVFXSystem,
     IVerifySystem,
+    IVFXSystem,
     IViewportCapture,
 )
 
@@ -333,7 +332,7 @@ class TestFilesystemAdapter:
         bridge.send.return_value = {"ok": True, "data": "content"}
         from unreal_mcp.adapters import UnrealFilesystemAdapter
         a = UnrealFilesystemAdapter(bridge)
-        result = await a.read_file("test.txt")
+        await a.read_file("test.txt")
 
     @pytest.mark.asyncio
     async def test_write(self, bridge):
@@ -433,10 +432,16 @@ class TestVerifyAdapter:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("command", ["validate_references", "verify_after_change"])
     async def test_reference_report(self, bridge, command):
+        import json
+
         from unreal_mcp.adapters import UnrealVerifyAdapter
-        bridge.send.return_value = {"ok": True, "data": '{"missing_refs":2,"errors":2}'}
+
+        report = {"missing_refs": 2, "errors": 2}
+        if command == "verify_after_change":
+            report["compile"] = "idle"
+        bridge.send.return_value = {"ok": True, "data": json.dumps(report)}
         adapter = UnrealVerifyAdapter(bridge)
-        assert await getattr(adapter, command)() == {"missing_refs": 2, "errors": 2}
+        assert await getattr(adapter, command)() == report
         bridge.send.assert_awaited_once_with(command, {})
 
     @pytest.mark.asyncio

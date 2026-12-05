@@ -65,6 +65,14 @@ async def check_editor(project: Path, port: int) -> bool:
         await console("BiomeNiagaraFixture.Snapshot")
         return json.loads(snapshot_file.read_text())
 
+    async def component_state(active: bool) -> dict:
+        deadline = time.monotonic() + 15
+        while True:
+            result = await snapshot()
+            if result["multi_active"] is active or time.monotonic() >= deadline:
+                return result
+            await asyncio.sleep(0.1)
+
     async def call(client, tool: str, **args) -> dict:
         response = await client.call_tool(tool, args, raise_on_error=False)
         return {
@@ -160,9 +168,9 @@ async def check_editor(project: Path, port: int) -> bool:
             mcp=rejected, cli=rejected_cli, mcp_batch=batch_rejected, cli_batch=mixed_cli,
         ))
 
-        changed = await call(client, "rename_node", **rename)
+        changed = await call(client, "rename_node", actor_id=initial["actor_id"], new_label=renamed)
         changed_label = await observed_name()
-        restored_cli = await cli("rename_node", f"label={renamed}", f"new_label={SUBJECT}")
+        restored_cli = await cli("rename_node", f"actor_id={initial['actor_id']}", f"new_label={SUBJECT}")
         final_label = await observed_name()
         outcomes.append(record(
             "rename_node_mcp_write_and_cli_restore",
@@ -231,6 +239,109 @@ async def check_editor(project: Path, port: int) -> bool:
             mcp=undo, native=restored,
         ))
 
+        mixed = [
+            {"cmd": "set_particle_property", "args": {
+                "label": initial["actor_id"], "param": "BiomeInt", "value": "23",
+            }},
+            {"cmd": "set_particle_property", "args": {
+                "label": initial["actor_id"], "param": "BiomeFloat", "value": "not-a-number",
+            }},
+            {"cmd": "set_particle_property", "args": {
+                "label": initial["actor_id"], "param": "BiomeBool", "value": "true",
+            }},
+        ]
+        failed_batch = await call(client, "execute_batch", commands=json.dumps(mixed))
+        after_failed_batch = await snapshot()
+        undo = await call(client, "undo")
+        restored = await snapshot()
+        failed_cli = await cli("execute_batch", f"commands={json.dumps([mixed[1]])}")
+        outcomes.append(record(
+            "partial_batch_reports_failure_continues_and_undoes_successful_rows",
+            failed_batch["is_error"] and "indices 1 (zero-based)" in failed_batch["text"]
+            and after_failed_batch == {**before, "int": 23, "bool": True}
+            and not undo["is_error"] and restored == before
+            and failed_cli[0] != 0 and "indices 0 (zero-based)" in failed_cli[1],
+            mcp=failed_batch, cli=failed_cli, native=after_failed_batch, restored=restored,
+        ))
+
+        multi = {"actor_id": initial["multi_id"], "component": initial["multi_component"]}
+        empty = {**multi, "component": initial["multi_empty_component"]}
+        ambiguous = await call(client, "get_particle_system", actor_id=multi["actor_id"])
+        assigned = await call(client, "get_particle_system", **multi)
+        empty_read = await call(client, "get_particle_system", **empty)
+        edited = await call(client, "set_particle_property", **multi, param="BiomeInt", value="29")
+        edited_state = await snapshot()
+        reset = await call(client, "set_particle_property", **multi, param="BiomeInt", value="7")
+        outcomes.append(record(
+            "select_component_even_when_first_has_no_system",
+            ambiguous["is_error"] and multi["component"] in ambiguous["text"]
+            and empty["component"] in ambiguous["text"] and empty_read["is_error"]
+            and not assigned["is_error"] and (assigned["structured"] or {}).get("component") == multi["component"]
+            and not edited["is_error"] and edited_state == {**before, "multi_int": 29}
+            and not reset["is_error"] and await snapshot() == before,
+            ambiguous=ambiguous, assigned=assigned, empty=empty_read, edited=edited_state,
+        ))
+
+        await client.call_tool("rename_node", {"actor_id": multi["actor_id"], "new_label": SUBJECT})
+        duplicate_before = await snapshot()
+        try:
+            ambiguous_writes = [
+                await call(client, "set_particle_property", label=SUBJECT, param="BiomeInt", value="97"),
+                await call(client, "play_particles", label=SUBJECT),
+                await call(client, "stop_particles", label=SUBJECT),
+            ]
+            duplicate_after = await snapshot()
+        finally:
+            await client.call_tool(
+                "rename_node", {"actor_id": multi["actor_id"], "new_label": "Biome Niagara Multiple"},
+            )
+        outcomes.append(record(
+            "duplicate_actor_label_rejects_all_particle_writes_without_mutation",
+            all(item["is_error"] and "GUID" in item["text"] for item in ambiguous_writes)
+            and duplicate_before == duplicate_after,
+            results=ambiguous_writes, before=duplicate_before, after=duplicate_after,
+        ))
+
+        await client.call_tool(
+            "rename_node", {"actor_id": multi["actor_id"], "new_label": initial["actor_id"]},
+        )
+        try:
+            conflicted = await call(
+                client, "set_particle_property", label=initial["actor_id"], param="BiomeInt", value="97",
+            )
+            both_selectors = await call(
+                client, "set_particle_property", label=initial["actor_id"], actor_id=initial["actor_id"],
+                param="BiomeInt", value="97",
+            )
+            explicit = await call(client, "get_particle_system", actor_id=initial["actor_id"])
+            conflict_after = await snapshot()
+        finally:
+            await client.call_tool(
+                "rename_node", {"actor_id": multi["actor_id"], "new_label": "Biome Niagara Multiple"},
+            )
+        outcomes.append(record(
+            "guid_like_actor_label_cannot_redirect_a_particle_write",
+            conflicted["is_error"] and "GUID" in conflicted["text"] and both_selectors["is_error"]
+            and not explicit["is_error"] and (explicit["structured"] or {}).get("actor_id") == initial["actor_id"]
+            and conflict_after == before,
+            conflicted=conflicted, both=both_selectors, explicit=explicit, native=conflict_after,
+        ))
+
+        initial_active = (await snapshot())["multi_active"]
+        played = await call(client, "play_particles", **multi)
+        active = await component_state(True)
+        stopped = await call(client, "stop_particles", **multi)
+        inactive = await component_state(False)
+        if initial_active:
+            await call(client, "play_particles", **multi)
+        outcomes.append(record(
+            "play_and_stop_selected_component_restore_native_active_state",
+            not played["is_error"] and active == {**before, "multi_active": True}
+            and not stopped["is_error"] and inactive == {**before, "multi_active": False}
+            and await component_state(initial_active) == before,
+            played=played, stopped=stopped, active=active, inactive=inactive,
+        ))
+
         invalid = [
             ("unknown_parameter", "User.BiomeMissing", "5"),
             ("invalid_float", "User.BiomeFloat", "not-a-number"),
@@ -294,7 +405,7 @@ def run(editor: Path, project: Path, timeout: int, ddc: str | None = None) -> bo
     with log_path.open("w") as log:
         process = subprocess.Popen(
             [
-                *command, project / "uetestproject.uproject", "-nullrhi", "-nosound",
+                *command, project / "uetestproject.uproject", "-RenderOffscreen", "-nosound",
                 "-unattended", "-NoSplash", "-stdout", "-FullStdOutLogOutput", "-NoLiveCoding",
                 "-DisablePython", f"-abslog={project / 'editor.log'}", *cache,
             ],

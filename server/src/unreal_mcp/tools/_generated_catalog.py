@@ -123,7 +123,7 @@ TOOL_CATALOG: dict = {
             {'name': 'depth', 'type': 'int', 'default': 3, 'description': 'Hierarchy depth: -1 unlimited, 0 roots only; legacy uses a 100-row cap per depth unit', 'required': False},
             {'name': 'root_id', 'type': 'str', 'default': '', 'description': 'Stable actor GUID; empty starts at world roots', 'required': False},
             {'name': 'format', 'type': 'str', 'default': 'legacy', 'description': 'legacy for original text; use text, json, or summary for bounded reads', 'required': False},
-            {'name': 'max_nodes', 'type': 'int', 'default': 50, 'description': 'Maximum rows for bounded reads (1 to 1000)', 'required': False},
+            {'name': 'max_nodes', 'type': 'int', 'default': -1, 'description': 'Maximum rows (1 to 1000) even with legacy format; -1 keeps legacy defaults or uses 50 for bounded formats', 'required': False},
             {'name': 'include_ids', 'type': 'bool', 'default': False, 'description': 'Include actor GUIDs in text rows', 'required': False},
             {'name': 'children_only', 'type': 'bool', 'default': False, 'description': 'Page direct children of the selected root', 'required': False},
             {'name': 'cursor', 'type': 'str', 'default': '', 'description': 'Cursor from the preceding direct-child page; restart when it is stale', 'required': False}
@@ -246,8 +246,9 @@ TOOL_CATALOG: dict = {
         'summary': 'Change the display label of an actor.',
         'level': 2,
         'args': [
-            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Current actor display label', 'required': True},
-            {'name': 'new_label', 'type': 'str', 'default': None, 'description': 'New display label', 'required': True}
+            {'name': 'new_label', 'type': 'str', 'default': None, 'description': 'New display label', 'required': True},
+            {'name': 'label', 'type': 'str', 'default': '', 'description': 'Unique current actor display label; specify either label or actor_id', 'required': False},
+            {'name': 'actor_id', 'type': 'str', 'default': '', 'description': 'Stable actor GUID from the tree; specify either actor_id or label', 'required': False}
         ],
     },
     'duplicate_node': {
@@ -586,7 +587,9 @@ TOOL_CATALOG: dict = {
         'summary': 'Get UNiagaraSystem info and exposed parameters on the named actor.',
         'level': 3,
         'args': [
-            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor GUID or display label for a component with an assigned Niagara system', 'required': True}
+            {'name': 'label', 'type': 'str', 'default': '', 'description': 'Unique actor display label or legacy GUID; specify either label or actor_id', 'required': False},
+            {'name': 'actor_id', 'type': 'str', 'default': '', 'description': 'Exact actor GUID from the tree; specify either actor_id or label', 'required': False},
+            {'name': 'component', 'type': 'str', 'default': '', 'description': 'Exact Niagara component name; required if the actor has multiple components', 'required': False}
         ],
     },
     'set_particle_property': {
@@ -597,9 +600,11 @@ TOOL_CATALOG: dict = {
         'summary': 'Set an exposed parameter on a UNiagaraComponent by name and type.',
         'level': 3,
         'args': [
-            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor GUID or exact display label', 'required': True},
             {'name': 'param', 'type': 'str', 'default': None, 'description': 'Exposed User parameter, with or without the User. prefix', 'required': True},
-            {'name': 'value', 'type': 'str', 'default': None, 'description': 'Finite float, int32, true/false, Vec3 X,Y,Z, or linear RGBA R,G,B,A as text', 'required': True}
+            {'name': 'value', 'type': 'str', 'default': None, 'description': 'Finite float, int32, true/false, Vec3 X,Y,Z, or linear RGBA R,G,B,A as text', 'required': True},
+            {'name': 'label', 'type': 'str', 'default': '', 'description': 'Unique actor display label or legacy GUID; specify either label or actor_id', 'required': False},
+            {'name': 'actor_id', 'type': 'str', 'default': '', 'description': 'Exact actor GUID from the tree; specify either actor_id or label', 'required': False},
+            {'name': 'component', 'type': 'str', 'default': '', 'description': 'Exact Niagara component name; required if the actor has multiple components', 'required': False}
         ],
     },
     'play_particles': {
@@ -610,7 +615,9 @@ TOOL_CATALOG: dict = {
         'summary': 'Activate the Niagara system on the named actor (resets first).',
         'level': 3,
         'args': [
-            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor GUID or exact display label', 'required': True}
+            {'name': 'label', 'type': 'str', 'default': '', 'description': 'Unique actor display label or legacy GUID; specify either label or actor_id', 'required': False},
+            {'name': 'actor_id', 'type': 'str', 'default': '', 'description': 'Exact actor GUID from the tree; specify either actor_id or label', 'required': False},
+            {'name': 'component', 'type': 'str', 'default': '', 'description': 'Exact Niagara component name; required if the actor has multiple components', 'required': False}
         ],
     },
     'stop_particles': {
@@ -618,10 +625,12 @@ TOOL_CATALOG: dict = {
         'wire_command': 'stop_niagara',
         'category': 'VFX',
         'effect': 'RW',
-        'summary': 'Deactivate the Niagara system on the named actor.',
+        'summary': 'Stop the selected Niagara component immediately.',
         'level': 3,
         'args': [
-            {'name': 'label', 'type': 'str', 'default': None, 'description': 'Actor GUID or exact display label', 'required': True}
+            {'name': 'label', 'type': 'str', 'default': '', 'description': 'Unique actor display label or legacy GUID; specify either label or actor_id', 'required': False},
+            {'name': 'actor_id', 'type': 'str', 'default': '', 'description': 'Exact actor GUID from the tree; specify either actor_id or label', 'required': False},
+            {'name': 'component', 'type': 'str', 'default': '', 'description': 'Exact Niagara component name; required if the actor has multiple components', 'required': False}
         ],
     },
     'get_sequence': {
@@ -1224,7 +1233,7 @@ TOOL_CATALOG: dict = {
         'wire_command': 'validate_references',
         'category': 'VERIFY',
         'effect': 'RO',
-        'summary': 'Validate all asset references in the current level — report broken refs.',
+        'summary': 'Validate direct editable actor soft asset references in the current level. Reports unresolved subobjects separately; components and nested fields are not scanned.',
         'level': 2,
         'args': [],
     },
@@ -1242,7 +1251,7 @@ TOOL_CATALOG: dict = {
         'wire_command': 'verify_after_change',
         'category': 'VERIFY',
         'effect': 'RO',
-        'summary': 'Post-mutation verification: compile status + reference check.',
+        'summary': 'Check Live Coding activity and direct editable actor soft asset references after a change. Not a full project or compilation diagnostic.',
         'level': 2,
         'args': [],
     },
@@ -1296,7 +1305,7 @@ TOOL_CATALOG: dict = {
         'wire_command': 'batch',
         'category': 'BATCH',
         'effect': 'RW',
-        'summary': 'Run commands in order within one editor undo transaction.',
+        'summary': 'Run commands in one undo transaction. Native row errors are reported with indices; successful edits are not rolled back.',
         'level': 2,
         'args': [
             {'name': 'commands', 'type': 'str', 'default': None, 'description': 'JSON array of {cmd, args} objects using public tool names', 'required': True}
