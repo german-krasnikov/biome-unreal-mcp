@@ -4,6 +4,25 @@ An experimental source project for automating the Unreal Engine 5 Editor. A
 Python MCP server exposes a generated tool catalog, and a C++ editor plugin
 handles commands for levels, actors, Blueprints, assets, and Play In Editor.
 
+## Terminal demo
+
+![Animated terminal showing the commands and recorded output for five tasks.](docs/assets/readme-cli.svg)
+
+The reel shows five recorded tasks. [Read the copyable commands and results](docs/cli-gallery.md).
+
+## Claude Desktop-style replay
+
+![Illustrative Claude Desktop-style replay of the same five recorded terminal results.](docs/assets/readme-mcp.svg)
+
+This is an illustrative replay of terminal results, not a recording of a Claude conversation or MCP calls.
+
+<details>
+<summary>How to reproduce the replay</summary>
+
+Run the gallery commands through an independently configured terminal connector, or run them in your terminal and paste the results into Claude.
+
+</details>
+
 ## First result: list the tools without Unreal Editor
 
 From a clean checkout, use Git, Python 3.11+, and
@@ -32,25 +51,6 @@ uv run --no-sync unreal-biome-mcp list | grep -E 'get_scene_tree|ping'
   get_scene_tree                 [SCENE] RO
   ping                           [SYSTEM] RO
 ```
-
-### Terminal demo
-
-![Animated terminal showing the commands and recorded output for five tasks.](docs/assets/readme-cli.svg)
-
-The reel shows five recorded tasks. [Read the copyable commands and results](docs/cli-gallery.md).
-
-### Claude Desktop-style replay
-
-![Illustrative Claude Desktop-style replay of the same five recorded terminal results.](docs/assets/readme-mcp.svg)
-
-This is an illustrative replay of terminal results, not a recording of a Claude conversation or MCP calls.
-
-<details>
-<summary>How to reproduce the replay</summary>
-
-Run the gallery commands through an independently configured terminal connector, or run them in your terminal and paste the results into Claude.
-
-</details>
 
 `RO` means read-only. The command reads the local catalog without starting the
 MCP server or connecting to the editor. `--no-deps` and `--no-sync` intentionally

@@ -1,5 +1,15 @@
 # Five terminal tasks
 
+## Watch the recorded tasks
+
+![Animated terminal showing five commands and their recorded output.](assets/readme-cli.svg)
+
+The copyable commands and output are listed under each task below.
+
+![Illustrative Claude Desktop-style replay of the same five recorded terminal results.](assets/readme-mcp.svg)
+
+The Claude Desktop-style reel replays recorded terminal results. It does not show a live Claude conversation or MCP session.
+
 The first command reads the offline catalog. The remaining commands use the gallery's [read-only Python TCP probe](editor-probe.py) against a real Unreal Engine 5.8 editor running the bundled `uetestproject`. They do not go through MCP stdio, which does not establish a working editor connection on this branch. See [current limitations](setup.md#current-limitations).
 
 From the repository root, follow the [editor build and launch guide](setup.md#check-the-editor-plugin). Then prepare the catalog CLI from the same checkout. The live probe uses only the Python standard library.
@@ -12,16 +22,6 @@ uv pip install --no-deps -e .</code></pre>
 </details>
 
 Use Git, Python 3.11 or later, and [uv](https://docs.astral.sh/uv/). Wait for the editor to finish opening the test project before running the live reads. Run the live commands from `server/` and replace port `9800` with the listener port from your editor log if it differs. Version strings and world details vary by project and editor build.
-
-## Watch the recorded tasks
-
-![Animated terminal showing five commands and their recorded output.](assets/readme-cli.svg)
-
-The copyable commands and output are listed under each task below.
-
-![Illustrative Claude Desktop-style replay of the same five recorded terminal results.](assets/readme-mcp.svg)
-
-The Claude Desktop-style reel replays recorded terminal results. It does not show a live Claude conversation or MCP session.
 
 ## 1. Find the scene read and listener probe
 
