@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="263" viewBox="0 0 880 263" role="img" aria-labelledby="reel-title reel-desc">
+<title id="reel-title">Illustrative Claude Desktop layout · captured CLI results</title>
+<desc id="reel-desc">Five captured results appear in an illustrative UI. This is not a Claude session. The gallery contains full static transcripts.</desc>
+<style>
+    .task1 { animation: task1 22.330s steps(1,end) infinite }
+    @keyframes task1 { 0% { opacity:0 } 1.253918% { opacity:1 } 21.361397%,100% { opacity:0 } }
+    .cmd1 { animation: cmd1 22.330s linear infinite }
+    @keyframes cmd1 { 0% { clip-path:inset(0px 380px 0px 0px) } 1.253918% { clip-path:inset(0px 380px 0px 0px); animation-timing-function:steps(38,end) } 8.060905%,100% { clip-path:inset(0px) } }
+    .row1_0 { animation: row1_0 22.330s steps(1,end) infinite }
+    @keyframes row1_0 { 0% { opacity:0 } 9.225258% { opacity:1 } 21.361397%,100% { opacity:0 } }
+    .row1_1 { animation: row1_1 22.330s steps(1,end) infinite }
+    @keyframes row1_1 { 0% { opacity:0 } 9.941782% { opacity:1 } 21.361397%,100% { opacity:0 } }
+    .transition1 { animation: transition1 22.330s steps(1,end) infinite }
+    @keyframes transition1 { 0% { opacity:0 } 19.256605% { opacity:1 } 21.361397%,100% { opacity:0 } }
+    .task2 { animation: task2 22.330s steps(1,end) infinite }
+    @keyframes task2 { 0% { opacity:0 } 22.077922% { opacity:1 } 40.573220%,100% { opacity:0 } }
+    .cmd2 { animation: cmd2 22.330s linear infinite }
+    @keyframes cmd2 { 0% { clip-path:inset(0px 330px 0px 0px) } 22.077922% { clip-path:inset(0px 330px 0px 0px); animation-timing-function:steps(33,end) } 27.989252%,100% { clip-path:inset(0px) } }
+    .row2_0 { animation: row2_0 22.330s steps(1,end) infinite }
+    @keyframes row2_0 { 0% { opacity:0 } 29.153605% { opacity:1 } 40.573220%,100% { opacity:0 } }
+    .transition2 { animation: transition2 22.330s steps(1,end) infinite }
+    @keyframes transition2 { 0% { opacity:0 } 38.468428% { opacity:1 } 40.573220%,100% { opacity:0 } }
+    .task3 { animation: task3 22.330s steps(1,end) infinite }
+    @keyframes task3 { 0% { opacity:0 } 41.289745% { opacity:1 } 59.426780%,100% { opacity:0 } }
+    .cmd3 { animation: cmd3 22.330s linear infinite }
+    @keyframes cmd3 { 0% { clip-path:inset(0px 310px 0px 0px) } 41.289745% { clip-path:inset(0px 310px 0px 0px); animation-timing-function:steps(31,end) } 46.842812%,100% { clip-path:inset(0px) } }
+    .row3_0 { animation: row3_0 22.330s steps(1,end) infinite }
+    @keyframes row3_0 { 0% { opacity:0 } 48.007165% { opacity:1 } 59.426780%,100% { opacity:0 } }
+    .transition3 { animation: transition3 22.330s steps(1,end) infinite }
+    @keyframes transition3 { 0% { opacity:0 } 57.321988% { opacity:1 } 59.426780%,100% { opacity:0 } }
+    .task4 { animation: task4 22.330s steps(1,end) infinite }
+    @keyframes task4 { 0% { opacity:0 } 60.143305% { opacity:1 } 77.922078%,100% { opacity:0 } }
+    .cmd4 { animation: cmd4 22.330s linear infinite }
+    @keyframes cmd4 { 0% { clip-path:inset(0px 290px 0px 0px) } 60.143305% { clip-path:inset(0px 290px 0px 0px); animation-timing-function:steps(29,end) } 65.338110%,100% { clip-path:inset(0px) } }
+    .row4_0 { animation: row4_0 22.330s steps(1,end) infinite }
+    @keyframes row4_0 { 0% { opacity:0 } 66.502463% { opacity:1 } 77.922078%,100% { opacity:0 } }
+    .transition4 { animation: transition4 22.330s steps(1,end) infinite }
+    @keyframes transition4 { 0% { opacity:0 } 75.817286% { opacity:1 } 77.922078%,100% { opacity:0 } }
+    .task5 { animation: task5 22.330s steps(1,end) infinite }
+    @keyframes task5 { 0% { opacity:0 } 78.638603% { opacity:1 } 99.283475%,100% { opacity:0 } }
+    .cmd5 { animation: cmd5 22.330s linear infinite }
+    @keyframes cmd5 { 0% { clip-path:inset(0px 330px 0px 0px) } 78.638603% { clip-path:inset(0px 330px 0px 0px); animation-timing-function:steps(33,end) } 84.549933%,100% { clip-path:inset(0px) } }
+    .row5_0 { animation: row5_0 22.330s steps(1,end) infinite }
+    @keyframes row5_0 { 0% { opacity:0 } 85.714286% { opacity:1 } 99.283475%,100% { opacity:0 } }
+    .row5_1 { animation: row5_1 22.330s steps(1,end) infinite }
+    @keyframes row5_1 { 0% { opacity:0 } 86.430811% { opacity:1 } 99.283475%,100% { opacity:0 } }
+    .row5_2 { animation: row5_2 22.330s steps(1,end) infinite }
+    @keyframes row5_2 { 0% { opacity:0 } 87.147335% { opacity:1 } 99.283475%,100% { opacity:0 } }
+    .row5_3 { animation: row5_3 22.330s steps(1,end) infinite }
+    @keyframes row5_3 { 0% { opacity:0 } 87.863860% { opacity:1 } 99.283475%,100% { opacity:0 } }
+    .transition5 { animation: transition5 22.330s steps(1,end) infinite }
+    @keyframes transition5 { 0% { opacity:0 } 97.178683% { opacity:1 } 99.283475%,100% { opacity:0 } }
+.clean { opacity:0 }
+@media (prefers-reduced-motion: reduce) {
+  svg * { animation:none !important }
+  .task:not(.task1), .clearprompt1, .transition1 { opacity:0 }
+  .task1 { opacity:1 }
+}
+</style>
+<rect x="1" y="1" width="878" height="261" rx="14" fill="#F5F2ED" stroke="#54483C"/>
+<path d="M1 43H879" stroke="#54483C" stroke-opacity=".35"/>
+<circle cx="27" cy="23" r="5" fill="#B96F51"/>
+<text x="42" y="29" fill="#372A22" font-family="system-ui, sans-serif" font-size="16" font-weight="600">Illustrative Claude Desktop layout · captured CLI results</text>
+<g font-family="Menlo, Consolas, monospace" font-size="16">
+  <g class="task task1" aria-hidden="true">
+<rect x="28" y="58" width="824" height="43" rx="8" fill="#FFFFFF"/><text class="cmd1" x="48" y="86" fill="#372A22" textLength="380" lengthAdjust="spacingAndGlyphs">Find the scene read and listener probe</text><text x="32" y="124" fill="#372A22" font-weight="600">Recorded adapter result</text>
+    <text class="row1_0" x="30" y="153" fill="#54483C" xml:space="preserve">  get_scene_tree                 [SCENE] RO</text>
+    <text class="row1_1" x="30" y="177" fill="#54483C" xml:space="preserve">  ping                           [SYSTEM] RO</text>
+    <text class="transition1" opacity="0" x="30" y="251" fill="#54483C">Starting a new conversation…</text>
+  </g>
+  <g class="task task2" opacity="0" aria-hidden="true">
+<rect x="28" y="58" width="824" height="43" rx="8" fill="#FFFFFF"/><text class="cmd2" x="48" y="86" fill="#372A22" textLength="330" lengthAdjust="spacingAndGlyphs">Check the running plugin listener</text><text x="32" y="124" fill="#372A22" font-weight="600">Recorded adapter result</text>
+    <text class="row2_0" x="30" y="153" fill="#54483C" xml:space="preserve">pong</text>
+    <text class="transition2" opacity="0" x="30" y="251" fill="#54483C">Starting a new conversation…</text>
+  </g>
+  <g class="task task3" opacity="0" aria-hidden="true">
+<rect x="28" y="58" width="824" height="43" rx="8" fill="#FFFFFF"/><text class="cmd3" x="48" y="86" fill="#372A22" textLength="310" lengthAdjust="spacingAndGlyphs">Identify the editor and project</text><text x="32" y="124" fill="#372A22" font-weight="600">Recorded adapter result</text>
+    <text class="row3_0" x="30" y="153" fill="#54483C" xml:space="preserve">engine:5.8.4-58902052+++UE5+Release-5.8 project:uetestproject</text>
+    <text class="transition3" opacity="0" x="30" y="251" fill="#54483C">Starting a new conversation…</text>
+  </g>
+  <g class="task task4" opacity="0" aria-hidden="true">
+<rect x="28" y="58" width="824" height="43" rx="8" fill="#FFFFFF"/><text class="cmd4" x="48" y="86" fill="#372A22" textLength="290" lengthAdjust="spacingAndGlyphs">Read the active world summary</text><text x="32" y="124" fill="#372A22" font-weight="600">Recorded adapter result</text>
+    <text class="row4_0" x="30" y="153" fill="#54483C" xml:space="preserve">World:Untitled_1 Actors:145 Levels:1</text>
+    <text class="transition4" opacity="0" x="30" y="251" fill="#54483C">Starting a new conversation…</text>
+  </g>
+  <g class="task task5" opacity="0" aria-hidden="true">
+<rect x="28" y="58" width="824" height="43" rx="8" fill="#FFFFFF"/><text class="cmd5" x="48" y="86" fill="#372A22" textLength="330" lengthAdjust="spacingAndGlyphs">Read a sample of the active scene</text><text x="32" y="124" fill="#372A22" font-weight="600">Recorded adapter result</text>
+    <text class="row5_0" x="30" y="153" fill="#54483C" xml:space="preserve">Label:WorldSettings-1 Class:WorldSettings</text>
+    <text class="row5_1" x="30" y="177" fill="#54483C" xml:space="preserve">Label:Brush Class:Brush</text>
+    <text class="row5_2" x="30" y="201" fill="#54483C" xml:space="preserve">Label:WorldDataLayers-1 Class:WorldDataLayers</text>
+    <text class="row5_3" x="30" y="225" fill="#54483C" xml:space="preserve">Label:BuoyancyManager0 Class:BuoyancyManager</text>
+    <text class="transition5" opacity="0" x="30" y="251" fill="#54483C">Starting a new conversation…</text>
+  </g>
+</g>
+</svg>

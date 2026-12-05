@@ -10,17 +10,49 @@ From a clean checkout, use Git, Python 3.11+, and
 [uv](https://docs.astral.sh/uv/getting-started/installation/) to run the catalog
 CLI. This example does not need Unreal Engine or the sibling repositories.
 
-```bash
+<details>
+<summary>Prepare the offline CLI</summary>
+
+```sh
 git clone https://github.com/german-krasnikov/biome-unreal-mcp.git
 cd biome-unreal-mcp/server
 uv venv
 uv pip install --no-deps -e .
-uv run --no-sync unreal-biome-mcp list
 ```
 
-Look for `get_scene_tree` in the `[SCENE]` category and `ping` in
-`[SYSTEM]`. Both are marked `RO` for read-only. This only reads the local
-catalog. It does not start the MCP server or connect to the editor. `--no-deps` and `--no-sync` intentionally
+</details>
+
+From `server/`:
+
+```sh
+uv run --no-sync unreal-biome-mcp list | grep -E 'get_scene_tree|ping'
+```
+
+```text
+  get_scene_tree                 [SCENE] RO
+  ping                           [SYSTEM] RO
+```
+
+<details>
+<summary>Watch the looping terminal demo</summary>
+
+![Looping terminal reel of five recorded CLI tasks. Static transcripts are linked below.](docs/assets/readme-cli.svg)
+
+</details>
+
+[See five recorded CLI tasks](docs/cli-gallery.md).
+
+<details>
+<summary>View the illustrative Claude Desktop-style demo</summary>
+
+This illustrative Claude Desktop-style view replays the same terminal results. It is not a recording of a Claude conversation or MCP calls. To reproduce it, run the gallery commands through an independently configured terminal connector, or run them in your terminal and paste the results into Claude.
+
+![Illustrative Claude Desktop-style reel of the five captured command results.](docs/assets/readme-mcp.svg)
+
+</details>
+
+`RO` means read-only. The command reads the local catalog without starting the
+MCP server or connecting to the editor. `--no-deps` and `--no-sync` intentionally
 bypass dependency resolution for this catalog-only example.
 
 > [!IMPORTANT]

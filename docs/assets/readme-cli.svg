@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="263" viewBox="0 0 880 263" role="img" aria-labelledby="reel-title reel-desc">
+<title id="reel-title">Unreal Biome MCP · catalog and direct TCP</title>
+<desc id="reel-desc">Five recorded commands type character by character, reveal stdout, pause two seconds, then clear before repeating. The gallery contains full static transcripts.</desc>
+<style>
+    .task1 { animation: task1 27.520s steps(1,end) infinite }
+    @keyframes task1 { 0% { opacity:0 } 1.017442% { opacity:1 } 21.656977%,100% { opacity:0 } }
+    .cmd1 { animation: cmd1 27.520s linear infinite }
+    @keyframes cmd1 { 0% { clip-path:inset(0px 700px 0px 0px) } 1.017442% { clip-path:inset(0px 700px 0px 0px); animation-timing-function:steps(70,end) } 11.191860%,100% { clip-path:inset(0px) } }
+    .row1_0 { animation: row1_0 27.520s steps(1,end) infinite }
+    @keyframes row1_0 { 0% { opacity:0 } 12.136628% { opacity:1 } 21.656977%,100% { opacity:0 } }
+    .row1_1 { animation: row1_1 27.520s steps(1,end) infinite }
+    @keyframes row1_1 { 0% { opacity:0 } 12.718023% { opacity:1 } 21.656977%,100% { opacity:0 } }
+    .clearprompt1 { animation: clearprompt1 27.520s steps(1,end) infinite }
+    @keyframes clearprompt1 { 0% { opacity:0 } 20.276163% { opacity:1 } 21.656977%,100% { opacity:0 } }
+    .clear1 { animation: clear1 27.520s linear infinite }
+    @keyframes clear1 { 0% { clip-path:inset(0px 50px 0px 0px) } 20.276163% { clip-path:inset(0px 50px 0px 0px); animation-timing-function:steps(5,end) } 20.966570%,100% { clip-path:inset(0px) } }
+    .task2 { animation: task2 27.520s steps(1,end) infinite }
+    @keyframes task2 { 0% { opacity:0 } 22.238372% { opacity:1 } 39.098837%,100% { opacity:0 } }
+    .cmd2 { animation: cmd2 27.520s linear infinite }
+    @keyframes cmd2 { 0% { clip-path:inset(0px 480px 0px 0px) } 22.238372% { clip-path:inset(0px 480px 0px 0px); animation-timing-function:steps(48,end) } 29.215116%,100% { clip-path:inset(0px) } }
+    .row2_0 { animation: row2_0 27.520s steps(1,end) infinite }
+    @keyframes row2_0 { 0% { opacity:0 } 30.159884% { opacity:1 } 39.098837%,100% { opacity:0 } }
+    .clearprompt2 { animation: clearprompt2 27.520s steps(1,end) infinite }
+    @keyframes clearprompt2 { 0% { opacity:0 } 37.718023% { opacity:1 } 39.098837%,100% { opacity:0 } }
+    .clear2 { animation: clear2 27.520s linear infinite }
+    @keyframes clear2 { 0% { clip-path:inset(0px 50px 0px 0px) } 37.718023% { clip-path:inset(0px 50px 0px 0px); animation-timing-function:steps(5,end) } 38.408430%,100% { clip-path:inset(0px) } }
+    .task3 { animation: task3 27.520s steps(1,end) infinite }
+    @keyframes task3 { 0% { opacity:0 } 39.680233% { opacity:1 } 57.558140%,100% { opacity:0 } }
+    .cmd3 { animation: cmd3 27.520s linear infinite }
+    @keyframes cmd3 { 0% { clip-path:inset(0px 550px 0px 0px) } 39.680233% { clip-path:inset(0px 550px 0px 0px); animation-timing-function:steps(55,end) } 47.674419%,100% { clip-path:inset(0px) } }
+    .row3_0 { animation: row3_0 27.520s steps(1,end) infinite }
+    @keyframes row3_0 { 0% { opacity:0 } 48.619186% { opacity:1 } 57.558140%,100% { opacity:0 } }
+    .clearprompt3 { animation: clearprompt3 27.520s steps(1,end) infinite }
+    @keyframes clearprompt3 { 0% { opacity:0 } 56.177326% { opacity:1 } 57.558140%,100% { opacity:0 } }
+    .clear3 { animation: clear3 27.520s linear infinite }
+    @keyframes clear3 { 0% { clip-path:inset(0px 50px 0px 0px) } 56.177326% { clip-path:inset(0px 50px 0px 0px); animation-timing-function:steps(5,end) } 56.867733%,100% { clip-path:inset(0px) } }
+    .task4 { animation: task4 27.520s steps(1,end) infinite }
+    @keyframes task4 { 0% { opacity:0 } 58.139535% { opacity:1 } 76.453488%,100% { opacity:0 } }
+    .cmd4 { animation: cmd4 27.520s linear infinite }
+    @keyframes cmd4 { 0% { clip-path:inset(0px 580px 0px 0px) } 58.139535% { clip-path:inset(0px 580px 0px 0px); animation-timing-function:steps(58,end) } 66.569767%,100% { clip-path:inset(0px) } }
+    .row4_0 { animation: row4_0 27.520s steps(1,end) infinite }
+    @keyframes row4_0 { 0% { opacity:0 } 67.514535% { opacity:1 } 76.453488%,100% { opacity:0 } }
+    .clearprompt4 { animation: clearprompt4 27.520s steps(1,end) infinite }
+    @keyframes clearprompt4 { 0% { opacity:0 } 75.072674% { opacity:1 } 76.453488%,100% { opacity:0 } }
+    .clear4 { animation: clear4 27.520s linear infinite }
+    @keyframes clear4 { 0% { clip-path:inset(0px 50px 0px 0px) } 75.072674% { clip-path:inset(0px 50px 0px 0px); animation-timing-function:steps(5,end) } 75.763081%,100% { clip-path:inset(0px) } }
+    .task5 { animation: task5 27.520s steps(1,end) infinite }
+    @keyframes task5 { 0% { opacity:0 } 77.034884% { opacity:1 } 99.418605%,100% { opacity:0 } }
+    .cmd5 { animation: cmd5 27.520s linear infinite }
+    @keyframes cmd5 { 0% { clip-path:inset(0px 740px 0px 0px) } 77.034884% { clip-path:inset(0px 740px 0px 0px); animation-timing-function:steps(74,end) } 87.790698%,100% { clip-path:inset(0px) } }
+    .row5_0 { animation: row5_0 27.520s steps(1,end) infinite }
+    @keyframes row5_0 { 0% { opacity:0 } 88.735465% { opacity:1 } 99.418605%,100% { opacity:0 } }
+    .row5_1 { animation: row5_1 27.520s steps(1,end) infinite }
+    @keyframes row5_1 { 0% { opacity:0 } 89.316860% { opacity:1 } 99.418605%,100% { opacity:0 } }
+    .row5_2 { animation: row5_2 27.520s steps(1,end) infinite }
+    @keyframes row5_2 { 0% { opacity:0 } 89.898256% { opacity:1 } 99.418605%,100% { opacity:0 } }
+    .row5_3 { animation: row5_3 27.520s steps(1,end) infinite }
+    @keyframes row5_3 { 0% { opacity:0 } 90.479651% { opacity:1 } 99.418605%,100% { opacity:0 } }
+    .clearprompt5 { animation: clearprompt5 27.520s steps(1,end) infinite }
+    @keyframes clearprompt5 { 0% { opacity:0 } 98.037791% { opacity:1 } 99.418605%,100% { opacity:0 } }
+    .clear5 { animation: clear5 27.520s linear infinite }
+    @keyframes clear5 { 0% { clip-path:inset(0px 50px 0px 0px) } 98.037791% { clip-path:inset(0px 50px 0px 0px); animation-timing-function:steps(5,end) } 98.728198%,100% { clip-path:inset(0px) } }
+.clean { opacity:0 }
+@media (prefers-reduced-motion: reduce) {
+  svg * { animation:none !important }
+  .task:not(.task1), .clearprompt1, .transition1 { opacity:0 }
+  .task1 { opacity:1 }
+}
+</style>
+<rect x="1" y="1" width="878" height="261" rx="14" fill="#141B28" stroke="#C5D4EA"/>
+<path d="M1 43H879" stroke="#C5D4EA" stroke-opacity=".35"/>
+<circle cx="27" cy="23" r="5" fill="#7DE4B3"/>
+<text x="42" y="29" fill="#EDF4FF" font-family="system-ui, sans-serif" font-size="16" font-weight="600">Unreal Biome MCP · catalog and direct TCP</text>
+<g font-family="Menlo, Consolas, monospace" font-size="16">
+  <g class="task task1" aria-hidden="true">
+<text x="30" y="66" fill="#C5D4EA" font-size="13">1/5 · Find the scene read and listener probe</text><text x="30" y="96" fill="#7DE4B3">$</text><text class="cmd1" x="50" y="96" fill="#EDF4FF" textLength="700" lengthAdjust="spacingAndGlyphs" xml:space="preserve">uv run --no-sync unreal-biome-mcp list | grep -E &#x27;get_scene_tree|ping&#x27;</text>
+    <text class="row1_0" x="30" y="126" fill="#C5D4EA" xml:space="preserve">  get_scene_tree                 [SCENE] RO</text>
+    <text class="row1_1" x="30" y="150" fill="#C5D4EA" xml:space="preserve">  ping                           [SYSTEM] RO</text>
+    <g class="clearprompt1" opacity="0" fill="#7DE4B3"><text x="30" y="245">$</text><text class="clear1" x="50" y="245" textLength="50" lengthAdjust="spacingAndGlyphs">clear</text></g>
+  </g>
+  <g class="task task2" opacity="0" aria-hidden="true">
+<text x="30" y="66" fill="#C5D4EA" font-size="13">2/5 · Check the running plugin listener</text><text x="30" y="96" fill="#7DE4B3">$</text><text class="cmd2" x="50" y="96" fill="#EDF4FF" textLength="480" lengthAdjust="spacingAndGlyphs" xml:space="preserve">python3 ../docs/editor-probe.py ping --port 9800</text>
+    <text class="row2_0" x="30" y="126" fill="#C5D4EA" xml:space="preserve">pong</text>
+    <g class="clearprompt2" opacity="0" fill="#7DE4B3"><text x="30" y="245">$</text><text class="clear2" x="50" y="245" textLength="50" lengthAdjust="spacingAndGlyphs">clear</text></g>
+  </g>
+  <g class="task task3" opacity="0" aria-hidden="true">
+<text x="30" y="66" fill="#C5D4EA" font-size="13">3/5 · Identify the editor and project</text><text x="30" y="96" fill="#7DE4B3">$</text><text class="cmd3" x="50" y="96" fill="#EDF4FF" textLength="550" lengthAdjust="spacingAndGlyphs" xml:space="preserve">python3 ../docs/editor-probe.py get_version --port 9800</text>
+    <text class="row3_0" x="30" y="126" fill="#C5D4EA" xml:space="preserve">engine:5.8.4-58902052+++UE5+Release-5.8 project:uetestproject</text>
+    <g class="clearprompt3" opacity="0" fill="#7DE4B3"><text x="30" y="245">$</text><text class="clear3" x="50" y="245" textLength="50" lengthAdjust="spacingAndGlyphs">clear</text></g>
+  </g>
+  <g class="task task4" opacity="0" aria-hidden="true">
+<text x="30" y="66" fill="#C5D4EA" font-size="13">4/5 · Read the active world summary</text><text x="30" y="96" fill="#7DE4B3">$</text><text class="cmd4" x="50" y="96" fill="#EDF4FF" textLength="580" lengthAdjust="spacingAndGlyphs" xml:space="preserve">python3 ../docs/editor-probe.py get_world_info --port 9800</text>
+    <text class="row4_0" x="30" y="126" fill="#C5D4EA" xml:space="preserve">World:Untitled_1 Actors:145 Levels:1</text>
+    <g class="clearprompt4" opacity="0" fill="#7DE4B3"><text x="30" y="245">$</text><text class="clear4" x="50" y="245" textLength="50" lengthAdjust="spacingAndGlyphs">clear</text></g>
+  </g>
+  <g class="task task5" opacity="0" aria-hidden="true">
+<text x="30" y="66" fill="#C5D4EA" font-size="13">5/5 · Read a sample of the active scene</text><text x="30" y="96" fill="#7DE4B3">$</text><text class="cmd5" x="50" y="96" fill="#EDF4FF" textLength="740" lengthAdjust="spacingAndGlyphs" xml:space="preserve">python3 ../docs/editor-probe.py get_scene_tree --port 9800 | sed -n &#x27;1,4p&#x27;</text>
+    <text class="row5_0" x="30" y="126" fill="#C5D4EA" xml:space="preserve">Label:WorldSettings-1 Class:WorldSettings</text>
+    <text class="row5_1" x="30" y="150" fill="#C5D4EA" xml:space="preserve">Label:Brush Class:Brush</text>
+    <text class="row5_2" x="30" y="174" fill="#C5D4EA" xml:space="preserve">Label:WorldDataLayers-1 Class:WorldDataLayers</text>
+    <text class="row5_3" x="30" y="198" fill="#C5D4EA" xml:space="preserve">Label:BuoyancyManager0 Class:BuoyancyManager</text>
+    <g class="clearprompt5" opacity="0" fill="#7DE4B3"><text x="30" y="245">$</text><text class="clear5" x="50" y="245" textLength="50" lengthAdjust="spacingAndGlyphs">clear</text></g>
+  </g>
+</g>
+</svg>
