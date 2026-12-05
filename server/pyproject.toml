@@ -3,6 +3,8 @@ name = "biome-unreal-mcp"
 version = "0.1.0"
 description = "MCP server for Unreal Engine 5 Editor automation"
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "mcp>=1.28.0",
     "biome-mcp>=0.1.0",
@@ -10,7 +12,7 @@ dependencies = [
 ]
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
