@@ -2,13 +2,19 @@
 
 ## Watch the recorded tasks
 
+**Claude Code → Bash → CLI** · Five real Bash calls and their standard output.
+
+![Replay of five real Claude Code Bash calls and their recorded standard output.](assets/readme-claude-code.svg)
+
+**Claude Desktop-style replay** · An illustrative replay of recorded results, not a live Claude conversation or MCP session.
+
+![Illustrative Claude Desktop-style replay of five recorded terminal results.](assets/readme-mcp.svg)
+
+**System shell walkthrough** · The Unreal CLI has no built-in REPL. The walkthrough starts with offline catalog discovery, then reads a live editor over direct TCP, not MCP stdio.
+
 ![Animated terminal showing five commands and their recorded output.](assets/readme-cli.svg)
 
-The copyable commands and output are listed under each task below.
-
-![Illustrative Claude Desktop-style replay of the same five recorded terminal results.](assets/readme-mcp.svg)
-
-The Claude Desktop-style reel replays recorded terminal results. It does not show a live Claude conversation or MCP session.
+[Read the Claude Code commands and outputs](claude-code.md). Each terminal task also includes copyable commands and output below.
 
 The first command reads the offline catalog. The remaining commands use the gallery's [read-only Python TCP probe](editor-probe.py) against a real Unreal Engine 5.8 editor running the bundled `uetestproject`. They do not go through MCP stdio, which does not establish a working editor connection on this branch. See [current limitations](setup.md#current-limitations).
 

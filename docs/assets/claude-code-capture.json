@@ -1,0 +1,36 @@
+{
+  "client": "Claude Code 2.1.337",
+  "transport": "Bash",
+  "results": [
+    {
+      "task": "Find the scene read and listener probe",
+      "tool": "Bash",
+      "command": "../biome-unreal-mcp/server/.venv/bin/unreal-biome-mcp list | grep -E 'get_scene_tree|ping'",
+      "stdout": "  get_scene_tree                 [SCENE] RO\n  ping                           [SYSTEM] RO"
+    },
+    {
+      "task": "Check the running plugin listener",
+      "tool": "Bash",
+      "command": "python3 ../biome-unreal-mcp/docs/editor-probe.py ping --port 9800",
+      "stdout": "pong"
+    },
+    {
+      "task": "Identify the editor and project",
+      "tool": "Bash",
+      "command": "python3 ../biome-unreal-mcp/docs/editor-probe.py get_version --port 9800",
+      "stdout": "engine:5.8.4-58902052+++UE5+Release-5.8 project:uetestproject"
+    },
+    {
+      "task": "Read the active world summary",
+      "tool": "Bash",
+      "command": "python3 ../biome-unreal-mcp/docs/editor-probe.py get_world_info --port 9800",
+      "stdout": "World:Untitled_1 Actors:145 Levels:1"
+    },
+    {
+      "task": "Read a sample of the active scene",
+      "tool": "Bash",
+      "command": "python3 ../biome-unreal-mcp/docs/editor-probe.py get_scene_tree --port 9800 | sed -n '1,4p'",
+      "stdout": "Label:WorldSettings-1 Class:WorldSettings\nLabel:Brush Class:Brush\nLabel:WorldDataLayers-1 Class:WorldDataLayers\nLabel:BuoyancyManager0 Class:BuoyancyManager"
+    }
+  ]
+}

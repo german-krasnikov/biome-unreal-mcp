@@ -14,6 +14,7 @@ nav:
   - Editor setup: setup.md
   - Tool catalog: tools.md
   - CLI gallery: cli-gallery.md
+  - Claude Code captures: claude-code.md
 markdown_extensions:
   - admonition
   - pymdownx.superfences

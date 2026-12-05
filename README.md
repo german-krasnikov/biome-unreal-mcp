@@ -2,15 +2,23 @@
 
 Automate the Unreal Engine 5 Editor from the terminal with a native C++ plugin.
 
-## Terminal demo
+## Watch the recorded examples
 
-The terminal reel starts with the offline catalog, then reads a live editor over direct TCP, not MCP stdio.
+The captures use the offline catalog and a live Unreal Editor over native TCP, not MCP stdio.
+
+**Claude Code → Bash → CLI** · Captured Bash calls and their actual standard output.
+
+![Replay of five real Claude Code Bash calls and their recorded standard output.](docs/assets/readme-claude-code.svg)
+
+**Claude Desktop-style replay** · An illustration using recorded terminal results, not a live Claude conversation or MCP session.
+
+![Illustrative Claude Desktop-style replay of five recorded terminal results.](docs/assets/readme-mcp.svg)
+
+**System shell walkthrough** · The Unreal CLI has no built-in REPL. The walkthrough starts with offline catalog discovery, then reads a live editor over direct TCP, not MCP stdio.
 
 ![Animated terminal showing the commands and recorded output for five tasks.](docs/assets/readme-cli.svg)
 
-**Claude Desktop-style replay** · An illustration using the same recorded terminal results, not a live Claude conversation or MCP session.
-
-![Illustrative Claude Desktop-style replay of the same five recorded terminal results.](docs/assets/readme-mcp.svg)
+[Read the Claude Code commands and outputs](docs/claude-code.md).
 
 [Read the copyable commands and results](docs/cli-gallery.md)
 
