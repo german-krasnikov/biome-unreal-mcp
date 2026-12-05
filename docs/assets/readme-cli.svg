@@ -5,7 +5,7 @@
     .task1 { animation: task1 27.520s steps(1,end) infinite }
     @keyframes task1 { 0% { opacity:0 } 1.017442% { opacity:1 } 21.656977%,100% { opacity:0 } }
     .cmd1 { animation: cmd1 27.520s linear infinite }
-    @keyframes cmd1 { 0% { clip-path:inset(0px 700px 0px 0px) } 1.017442% { clip-path:inset(0px 700px 0px 0px); animation-timing-function:steps(70,end) } 11.191860%,100% { clip-path:inset(0px) } }
+    @keyframes cmd1 { 0% { clip-path:inset(0px 610px 0px 0px) } 1.017442% { clip-path:inset(0px 610px 0px 0px); animation-timing-function:steps(61,end) } 11.191860%,100% { clip-path:inset(0px) } }
     .row1_0 { animation: row1_0 27.520s steps(1,end) infinite }
     @keyframes row1_0 { 0% { opacity:0 } 12.136628% { opacity:1 } 21.656977%,100% { opacity:0 } }
     .row1_1 { animation: row1_1 27.520s steps(1,end) infinite }
@@ -73,7 +73,7 @@
 <text x="42" y="29" fill="#EDF4FF" font-family="system-ui, sans-serif" font-size="16" font-weight="600">Unreal Biome MCP · catalog and direct TCP</text>
 <g font-family="Menlo, Consolas, monospace" font-size="16">
   <g class="task task1" aria-hidden="true">
-<text x="30" y="66" fill="#C5D4EA" font-size="13">1/5 · Find the scene read and listener probe</text><text x="30" y="96" fill="#7DE4B3">$</text><text class="cmd1" x="50" y="96" fill="#EDF4FF" textLength="700" lengthAdjust="spacingAndGlyphs" xml:space="preserve">uv run --no-sync unreal-biome-mcp list | grep -E &#x27;get_scene_tree|ping&#x27;</text>
+<text x="30" y="66" fill="#C5D4EA" font-size="13">1/5 · Find the scene read and listener probe</text><text x="30" y="96" fill="#7DE4B3">$</text><text class="cmd1" x="50" y="96" fill="#EDF4FF" textLength="610" lengthAdjust="spacingAndGlyphs" xml:space="preserve">uv run --no-sync uebiome list | grep -E &#x27;get_scene_tree|ping&#x27;</text>
     <text class="row1_0" x="30" y="126" fill="#C5D4EA" xml:space="preserve">  get_scene_tree                 [SCENE] RO</text>
     <text class="row1_1" x="30" y="150" fill="#C5D4EA" xml:space="preserve">  ping                           [SYSTEM] RO</text>
     <g class="clearprompt1" opacity="0" fill="#7DE4B3"><text x="30" y="245">$</text><text class="clear1" x="50" y="245" textLength="50" lengthAdjust="spacingAndGlyphs">clear</text></g>

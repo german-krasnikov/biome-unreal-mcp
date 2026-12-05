@@ -19,6 +19,7 @@ build-backend = "hatchling.build"
 packages = ["src/unreal_mcp"]
 
 [project.scripts]
+uebiome = "unreal_mcp.cli:main"
 unreal-biome-mcp = "unreal_mcp.cli:main"
 ubiome-ue = "unreal_mcp.cli:main"
 
