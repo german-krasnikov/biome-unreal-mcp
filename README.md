@@ -1,18 +1,18 @@
 # Unreal Biome MCP
 
-Automate the Unreal Engine 5 Editor from the terminal with a native C++ plugin.
+Block shots in Unreal Engine 5 with camera marks and lights, then read back the editor state before saving.
 
 ## Watch the recorded examples
 
-The captures use the offline catalog and a live Unreal Editor over native TCP, not MCP stdio.
+These requests edit an unsaved camera-blocking fixture in a disposable Unreal Engine 5.8.4 project. The tool reaches the editor plugin over native TCP, not MCP stdio.
 
-**Claude Code → Bash → CLI** · Captured Bash calls and their actual standard output.
+**Claude Code** · Five short developer requests and the results observed in real tool runs.
 
-![Replay of five real Claude Code Bash calls and their recorded standard output.](docs/assets/readme-claude-code.svg)
+![Replay of five developer requests and their observed results.](docs/assets/readme-claude-code.svg)
 
-**Claude Desktop-style replay** · An illustration using recorded terminal results, not a live Claude conversation or MCP session.
+**Claude Desktop-style replay** · An illustrative conversation using the same observed results, not a recorded Desktop or native MCP session.
 
-![Illustrative Claude Desktop-style replay of five recorded terminal results.](docs/assets/readme-mcp.svg)
+![Illustrative Claude Desktop conversations showing the same requests and outcomes.](docs/assets/readme-mcp.svg)
 
 **System shell walkthrough** · The Unreal CLI has no built-in REPL. The walkthrough starts with offline catalog discovery, then reads a live editor over direct TCP, not MCP stdio.
 
@@ -25,7 +25,7 @@ The captures use the offline catalog and a live Unreal Editor over native TCP, n
 <details>
 <summary>How to reproduce the replay</summary>
 
-Run the gallery commands through an independently configured terminal connector, or run them in your terminal and paste the results into Claude.
+Ask the questions in the capture page. To reproduce the results from Desktop, use a separately configured fixture connector or attach the recorded evidence. The illustration does not imply a built-in Desktop integration.
 
 </details>
 
