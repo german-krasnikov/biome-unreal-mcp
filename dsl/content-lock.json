@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "sources": {
-    "dsl/biome.project": "sha256:b52855ec5ec0a9d5f45a517ef1f075600ac8e45dfa3d7e4b297e51fcc4547ace",
-    "dsl/project.lock": "sha256:b567ca3bc0a21dd44f7f0c76d3802fa509ce4ad9ae575014ccdbb18b46c6e21e",
+    "dsl/biome.project": "sha256:9595cd423a0fcd41c4f653c5c7792107d4c5105113419460fe8d467fd5672211",
+    "dsl/project.lock": "sha256:1f44046f27d209cd6624662f931950b57ddb53dc4a180cb533a572122873c012",
     "dsl/protocol.biome": "sha256:bb507e008b70e2a76c7ee5cb420af67e6e8f93fa364f3f04f9a4981351f48788",
     "dsl/settings.biome": "sha256:1b9cf55e8c2e1a4f20f60454445ca8a9b989c0d7c3277e6b8f3e784b862aa263",
     "dsl/unreal-tools.biome": "sha256:62a73348b97ab2cb8ea3538d6a3084b7191f5775732969968313bedc91df0f0a"
