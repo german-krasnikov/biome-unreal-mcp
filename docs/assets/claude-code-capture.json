@@ -1,36 +1,45 @@
 {
   "client": "Claude Code 2.1.337",
-  "transport": "Bash",
   "results": [
     {
-      "task": "Find the scene read and listener probe",
+      "prompt": "Add a marker for the opening shot.",
       "tool": "Bash",
-      "command": "../biome-unreal-mcp/server/.venv/bin/unreal-biome-mcp list | grep -E 'get_scene_tree|ping'",
-      "stdout": "  get_scene_tree                 [SCENE] RO\n  ping                           [SYSTEM] RO"
+      "command": "python3 docs/scene-workflow.py start",
+      "stdout": "Label:Biome_Demo_ShotStart Class:TargetPoint Loc:0.0,0.0,0.0 Rot:0.0,0.0,-0.0 Scale:1.00,1.00,1.00",
+      "answer": "I added the opening-shot marker: a TargetPoint named `Biome_Demo_ShotStart` at the origin (0,0,0), with no rotation and scale 1.0.",
+      "concise_outcome": "Added a TargetPoint for the opening shot and verified it at the origin."
     },
     {
-      "task": "Check the running plugin listener",
+      "prompt": "Move the opening shot off-center and turn it toward the stage.",
       "tool": "Bash",
-      "command": "python3 ../biome-unreal-mcp/docs/editor-probe.py ping --port 9800",
-      "stdout": "pong"
+      "command": "python3 docs/scene-workflow.py place",
+      "stdout": "Label:Biome_Demo_ShotStart Class:TargetPoint Loc:150.0,-100.0,120.0 Rot:0.0,45.0,-0.0 Scale:1.00,1.00,1.00",
+      "answer": "I moved the opening shot, Biome_Demo_ShotStart, off-center to 150, -100, 120. It's now turned 45° to face the stage, and its scale stayed at 1.0.",
+      "concise_outcome": "Moved the opening marker to (150, −100, 120) cm and rotated it 45° toward the stage."
     },
     {
-      "task": "Identify the editor and project",
+      "prompt": "Add an exit marker across the stage from the opening shot.",
       "tool": "Bash",
-      "command": "python3 ../biome-unreal-mcp/docs/editor-probe.py get_version --port 9800",
-      "stdout": "engine:5.8.4-58902052+++UE5+Release-5.8 project:uetestproject"
+      "command": "python3 docs/scene-workflow.py exit",
+      "stdout": "Label:Biome_Demo_ShotExit Class:TargetPoint Loc:450.0,100.0,120.0 Rot:0.0,45.0,-0.0 Scale:1.00,1.00,1.00",
+      "answer": "I added an exit marker called Biome_Demo_ShotExit. It's a TargetPoint at location (450, 100, 120) with rotation (0, 45, 0) and scale 1.0.",
+      "concise_outcome": "Added a second TargetPoint across the stage at (450, 100, 120) cm."
     },
     {
-      "task": "Read the active world summary",
+      "prompt": "Place a point light above the middle of the stage.",
       "tool": "Bash",
-      "command": "python3 ../biome-unreal-mcp/docs/editor-probe.py get_world_info --port 9800",
-      "stdout": "World:Untitled_1 Actors:145 Levels:1"
+      "command": "python3 docs/scene-workflow.py light",
+      "stdout": "Label:Biome_Demo_StageLight Class:PointLight Loc:300.0,0.0,280.0 Rot:0.0,0.0,-0.0 Scale:1.00,1.00,1.00",
+      "answer": "I placed the point light `Biome_Demo_StageLight` at 300, 0, 280, above the stage, with zero rotation and scale 1.",
+      "concise_outcome": "Placed a PointLight above center stage at (300, 0, 280) cm."
     },
     {
-      "task": "Read a sample of the active scene",
+      "prompt": "Check the two camera marks and the light before I save.",
       "tool": "Bash",
-      "command": "python3 ../biome-unreal-mcp/docs/editor-probe.py get_scene_tree --port 9800 | sed -n '1,4p'",
-      "stdout": "Label:WorldSettings-1 Class:WorldSettings\nLabel:Brush Class:Brush\nLabel:WorldDataLayers-1 Class:WorldDataLayers\nLabel:BuoyancyManager0 Class:BuoyancyManager"
+      "command": "python3 docs/scene-workflow.py review",
+      "stdout": "Label:Biome_Demo_ShotStart Class:TargetPoint Loc:150.0,-100.0,120.0 Rot:0.0,45.0,-0.0 Scale:1.00,1.00,1.00\nLabel:Biome_Demo_ShotExit Class:TargetPoint Loc:450.0,100.0,120.0 Rot:0.0,45.0,-0.0 Scale:1.00,1.00,1.00\nLabel:Biome_Demo_StageLight Class:PointLight Loc:300.0,0.0,280.0 Rot:0.0,0.0,-0.0 Scale:1.00,1.00,1.00\n3/3 staged actors verified. The demo did not save the level.",
+      "answer": "All three are in place: ShotStart is at (150, -100, 120), ShotExit is at (450, 100, 120), and StageLight is at (300, 0, 280). The level hasn't been saved yet.",
+      "concise_outcome": "Verified both camera marks and the stage light. The level was not saved."
     }
   ]
 }
