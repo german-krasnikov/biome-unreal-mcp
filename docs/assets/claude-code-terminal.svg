@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="626" viewBox="0 0 410 401" role="img" aria-labelledby="title description">
+<title id="title">Claude Code terminal replay</title>
+<desc id="description">Five recorded natural-language requests and concise observed replies. The companion page provides every prompt, command, and result in text.</desc>
+<style>
+.glyph { animation-duration:24.656s; animation-timing-function:steps(1,end); animation-iteration-count:infinite; animation-delay:calc(var(--scene) - 24.656s) }
+.g0 { animation-name:glyph0 } @keyframes glyph0 { 0% { opacity:0 } 0.214958%,100% { opacity:1 } }
+.g1 { animation-name:glyph1 } @keyframes glyph1 { 0% { opacity:0 } 0.381246%,100% { opacity:1 } }
+.g2 { animation-name:glyph2 } @keyframes glyph2 { 0% { opacity:0 } 0.547534%,100% { opacity:1 } }
+.g3 { animation-name:glyph3 } @keyframes glyph3 { 0% { opacity:0 } 0.713822%,100% { opacity:1 } }
+.g4 { animation-name:glyph4 } @keyframes glyph4 { 0% { opacity:0 } 0.880110%,100% { opacity:1 } }
+.g5 { animation-name:glyph5 } @keyframes glyph5 { 0% { opacity:0 } 1.046398%,100% { opacity:1 } }
+.g6 { animation-name:glyph6 } @keyframes glyph6 { 0% { opacity:0 } 1.212687%,100% { opacity:1 } }
+.g7 { animation-name:glyph7 } @keyframes glyph7 { 0% { opacity:0 } 1.378975%,100% { opacity:1 } }
+.g8 { animation-name:glyph8 } @keyframes glyph8 { 0% { opacity:0 } 1.545263%,100% { opacity:1 } }
+.g9 { animation-name:glyph9 } @keyframes glyph9 { 0% { opacity:0 } 1.711551%,100% { opacity:1 } }
+.g10 { animation-name:glyph10 } @keyframes glyph10 { 0% { opacity:0 } 1.877839%,100% { opacity:1 } }
+.g11 { animation-name:glyph11 } @keyframes glyph11 { 0% { opacity:0 } 2.044127%,100% { opacity:1 } }
+.g12 { animation-name:glyph12 } @keyframes glyph12 { 0% { opacity:0 } 2.210415%,100% { opacity:1 } }
+.g13 { animation-name:glyph13 } @keyframes glyph13 { 0% { opacity:0 } 2.376703%,100% { opacity:1 } }
+.g14 { animation-name:glyph14 } @keyframes glyph14 { 0% { opacity:0 } 2.542992%,100% { opacity:1 } }
+.g15 { animation-name:glyph15 } @keyframes glyph15 { 0% { opacity:0 } 2.709280%,100% { opacity:1 } }
+.g16 { animation-name:glyph16 } @keyframes glyph16 { 0% { opacity:0 } 2.875568%,100% { opacity:1 } }
+.g17 { animation-name:glyph17 } @keyframes glyph17 { 0% { opacity:0 } 3.041856%,100% { opacity:1 } }
+.g18 { animation-name:glyph18 } @keyframes glyph18 { 0% { opacity:0 } 3.208144%,100% { opacity:1 } }
+.g19 { animation-name:glyph19 } @keyframes glyph19 { 0% { opacity:0 } 3.374432%,100% { opacity:1 } }
+.g20 { animation-name:glyph20 } @keyframes glyph20 { 0% { opacity:0 } 3.540720%,100% { opacity:1 } }
+.g21 { animation-name:glyph21 } @keyframes glyph21 { 0% { opacity:0 } 3.707008%,100% { opacity:1 } }
+.g22 { animation-name:glyph22 } @keyframes glyph22 { 0% { opacity:0 } 3.873297%,100% { opacity:1 } }
+.g23 { animation-name:glyph23 } @keyframes glyph23 { 0% { opacity:0 } 4.039585%,100% { opacity:1 } }
+.g24 { animation-name:glyph24 } @keyframes glyph24 { 0% { opacity:0 } 4.205873%,100% { opacity:1 } }
+.g25 { animation-name:glyph25 } @keyframes glyph25 { 0% { opacity:0 } 4.372161%,100% { opacity:1 } }
+.g26 { animation-name:glyph26 } @keyframes glyph26 { 0% { opacity:0 } 4.538449%,100% { opacity:1 } }
+.g27 { animation-name:glyph27 } @keyframes glyph27 { 0% { opacity:0 } 4.704737%,100% { opacity:1 } }
+.g28 { animation-name:glyph28 } @keyframes glyph28 { 0% { opacity:0 } 4.871025%,100% { opacity:1 } }
+.g29 { animation-name:glyph29 } @keyframes glyph29 { 0% { opacity:0 } 5.037313%,100% { opacity:1 } }
+.g30 { animation-name:glyph30 } @keyframes glyph30 { 0% { opacity:0 } 5.203602%,100% { opacity:1 } }
+.g31 { animation-name:glyph31 } @keyframes glyph31 { 0% { opacity:0 } 5.369890%,100% { opacity:1 } }
+.g32 { animation-name:glyph32 } @keyframes glyph32 { 0% { opacity:0 } 5.536178%,100% { opacity:1 } }
+.g33 { animation-name:glyph33 } @keyframes glyph33 { 0% { opacity:0 } 5.702466%,100% { opacity:1 } }
+.g34 { animation-name:glyph34 } @keyframes glyph34 { 0% { opacity:0 } 5.868754%,100% { opacity:1 } }
+.g35 { animation-name:glyph35 } @keyframes glyph35 { 0% { opacity:0 } 6.035042%,100% { opacity:1 } }
+.g36 { animation-name:glyph36 } @keyframes glyph36 { 0% { opacity:0 } 6.201330%,100% { opacity:1 } }
+.g37 { animation-name:glyph37 } @keyframes glyph37 { 0% { opacity:0 } 6.367618%,100% { opacity:1 } }
+.g38 { animation-name:glyph38 } @keyframes glyph38 { 0% { opacity:0 } 6.533907%,100% { opacity:1 } }
+.g39 { animation-name:glyph39 } @keyframes glyph39 { 0% { opacity:0 } 6.700195%,100% { opacity:1 } }
+.g40 { animation-name:glyph40 } @keyframes glyph40 { 0% { opacity:0 } 6.866483%,100% { opacity:1 } }
+.g41 { animation-name:glyph41 } @keyframes glyph41 { 0% { opacity:0 } 7.032771%,100% { opacity:1 } }
+.g42 { animation-name:glyph42 } @keyframes glyph42 { 0% { opacity:0 } 7.199059%,100% { opacity:1 } }
+.g43 { animation-name:glyph43 } @keyframes glyph43 { 0% { opacity:0 } 7.365347%,100% { opacity:1 } }
+.g44 { animation-name:glyph44 } @keyframes glyph44 { 0% { opacity:0 } 7.531635%,100% { opacity:1 } }
+.g45 { animation-name:glyph45 } @keyframes glyph45 { 0% { opacity:0 } 7.697923%,100% { opacity:1 } }
+.g46 { animation-name:glyph46 } @keyframes glyph46 { 0% { opacity:0 } 7.864212%,100% { opacity:1 } }
+.g47 { animation-name:glyph47 } @keyframes glyph47 { 0% { opacity:0 } 8.030500%,100% { opacity:1 } }
+.g48 { animation-name:glyph48 } @keyframes glyph48 { 0% { opacity:0 } 8.196788%,100% { opacity:1 } }
+.g49 { animation-name:glyph49 } @keyframes glyph49 { 0% { opacity:0 } 8.363076%,100% { opacity:1 } }
+.g50 { animation-name:glyph50 } @keyframes glyph50 { 0% { opacity:0 } 8.529364%,100% { opacity:1 } }
+.g51 { animation-name:glyph51 } @keyframes glyph51 { 0% { opacity:0 } 8.695652%,100% { opacity:1 } }
+.g52 { animation-name:glyph52 } @keyframes glyph52 { 0% { opacity:0 } 8.861940%,100% { opacity:1 } }
+.g53 { animation-name:glyph53 } @keyframes glyph53 { 0% { opacity:0 } 9.028228%,100% { opacity:1 } }
+.g54 { animation-name:glyph54 } @keyframes glyph54 { 0% { opacity:0 } 9.194517%,100% { opacity:1 } }
+.g55 { animation-name:glyph55 } @keyframes glyph55 { 0% { opacity:0 } 9.360805%,100% { opacity:1 } }
+.g56 { animation-name:glyph56 } @keyframes glyph56 { 0% { opacity:0 } 9.527093%,100% { opacity:1 } }
+.g57 { animation-name:glyph57 } @keyframes glyph57 { 0% { opacity:0 } 9.693381%,100% { opacity:1 } }
+.g58 { animation-name:glyph58 } @keyframes glyph58 { 0% { opacity:0 } 9.859669%,100% { opacity:1 } }
+.g59 { animation-name:glyph59 } @keyframes glyph59 { 0% { opacity:0 } 10.025957%,100% { opacity:1 } }
+.task1 { animation: task1 24.656s steps(1,end) infinite }
+@keyframes task1 { 0% { opacity:0 } 0.214958% { opacity:1 } 16.851882%,100% { opacity:0 } }
+.typing1 { animation: typing1 24.656s steps(1,end) infinite }
+@keyframes typing1 { 0% { opacity:0 } 0.214958% { opacity:1 } 6.286502%,100% { opacity:0 } }
+.submitted1 { animation: submitted1 24.656s steps(1,end) infinite }
+@keyframes submitted1 { 0% { opacity:0 } 6.286502% { opacity:1 } 16.851882%,100% { opacity:0 } }
+.answer1 { animation: answer1 24.656s steps(1,end) infinite }
+@keyframes answer1 { 0% { opacity:0 } 8.030500% { opacity:1 } 16.851882%,100% { opacity:0 } }
+.task2 { animation: task2 24.656s steps(1,end) infinite }
+@keyframes task2 { 0% { opacity:0 } 17.229072% { opacity:1 } 38.355775%,100% { opacity:0 } }
+.typing2 { animation: typing2 24.656s steps(1,end) infinite }
+@keyframes typing2 { 0% { opacity:0 } 17.229072% { opacity:1 } 27.790396%,100% { opacity:0 } }
+.submitted2 { animation: submitted2 24.656s steps(1,end) infinite }
+@keyframes submitted2 { 0% { opacity:0 } 27.790396% { opacity:1 } 38.355775%,100% { opacity:0 } }
+.answer2 { animation: answer2 24.656s steps(1,end) infinite }
+@keyframes answer2 { 0% { opacity:0 } 29.534393% { opacity:1 } 38.355775%,100% { opacity:0 } }
+.task3 { animation: task3 24.656s steps(1,end) infinite }
+@keyframes task3 { 0% { opacity:0 } 38.732966% { opacity:1 } 59.194517%,100% { opacity:0 } }
+.typing3 { animation: typing3 24.656s steps(1,end) infinite }
+@keyframes typing3 { 0% { opacity:0 } 38.732966% { opacity:1 } 48.629137%,100% { opacity:0 } }
+.submitted3 { animation: submitted3 24.656s steps(1,end) infinite }
+@keyframes submitted3 { 0% { opacity:0 } 48.629137% { opacity:1 } 59.194517%,100% { opacity:0 } }
+.answer3 { animation: answer3 24.656s steps(1,end) infinite }
+@keyframes answer3 { 0% { opacity:0 } 50.373134% { opacity:1 } 59.194517%,100% { opacity:0 } }
+.task4 { animation: task4 24.656s steps(1,end) infinite }
+@keyframes task4 { 0% { opacity:0 } 59.571707% { opacity:1 } 78.869241%,100% { opacity:0 } }
+.typing4 { animation: typing4 24.656s steps(1,end) infinite }
+@keyframes typing4 { 0% { opacity:0 } 59.571707% { opacity:1 } 68.303861%,100% { opacity:0 } }
+.submitted4 { animation: submitted4 24.656s steps(1,end) infinite }
+@keyframes submitted4 { 0% { opacity:0 } 68.303861% { opacity:1 } 78.869241%,100% { opacity:0 } }
+.answer4 { animation: answer4 24.656s steps(1,end) infinite }
+@keyframes answer4 { 0% { opacity:0 } 70.047859% { opacity:1 } 78.869241%,100% { opacity:0 } }
+.task5 { animation: task5 24.656s steps(1,end) infinite }
+@keyframes task5 { 0% { opacity:0 } 79.246431% { opacity:1 } 99.209117%,100% { opacity:0 } }
+.typing5 { animation: typing5 24.656s steps(1,end) infinite }
+@keyframes typing5 { 0% { opacity:0 } 79.246431% { opacity:1 } 88.643738%,100% { opacity:0 } }
+.submitted5 { animation: submitted5 24.656s steps(1,end) infinite }
+@keyframes submitted5 { 0% { opacity:0 } 88.643738% { opacity:1 } 99.209117%,100% { opacity:0 } }
+.answer5 { animation: answer5 24.656s steps(1,end) infinite }
+@keyframes answer5 { 0% { opacity:0 } 90.387735% { opacity:1 } 99.209117%,100% { opacity:0 } }
+@media (prefers-reduced-motion: reduce) { svg * { animation:none !important } .task:not(.task1), .typing { opacity:0 } .task1, .submitted1, .answer1 { opacity:1 } }
+</style>
+<rect width="410" height="401" fill="#282c34"/>
+<rect y="287" width="410" height="114" fill="#21252b"/>
+<path d="M0 287H410" stroke="#3b4049"/>
+<g font-family="Menlo, Consolas, monospace" font-size="22" fill="#f3f0e9">
+<text x="20" y="317">&gt;</text>
+<g class="task task1" style="--scene:0.03500s">
+<g class="submitted submitted1">
+<rect x="0" y="26" width="410" height="76" fill="#464b55"/>
+<text x="20" y="56">&gt;</text>
+<text x="43" y="56">Add a marker for the</text>
+<text x="43" y="84">opening shot.</text>
+</g>
+<g class="answer answer1">
+<text x="20" y="135">•</text>
+<text x="43" y="135">Added a TargetPoint for</text>
+<text x="43" y="163">the opening shot and</text>
+<text x="43" y="191">verified it at the origin.</text>
+</g>
+<g class="typing typing1" opacity="0">
+<text class="input-line" x="43" y="317" xml:space="preserve"><tspan class="glyph g0">A</tspan><tspan class="glyph g1">d</tspan><tspan class="glyph g2">d</tspan><tspan class="glyph g3"> </tspan><tspan class="glyph g4">a</tspan><tspan class="glyph g5"> </tspan><tspan class="glyph g6">m</tspan><tspan class="glyph g7">a</tspan><tspan class="glyph g8">r</tspan><tspan class="glyph g9">k</tspan><tspan class="glyph g10">e</tspan><tspan class="glyph g11">r</tspan><tspan class="glyph g12"> </tspan><tspan class="glyph g13">f</tspan><tspan class="glyph g14">o</tspan><tspan class="glyph g15">r</tspan><tspan class="glyph g16"> </tspan><tspan class="glyph g17">t</tspan><tspan class="glyph g18">h</tspan><tspan class="glyph g19">e</tspan></text>
+<text class="input-line" x="43" y="345" xml:space="preserve"><tspan class="glyph g20">o</tspan><tspan class="glyph g21">p</tspan><tspan class="glyph g22">e</tspan><tspan class="glyph g23">n</tspan><tspan class="glyph g24">i</tspan><tspan class="glyph g25">n</tspan><tspan class="glyph g26">g</tspan><tspan class="glyph g27"> </tspan><tspan class="glyph g28">s</tspan><tspan class="glyph g29">h</tspan><tspan class="glyph g30">o</tspan><tspan class="glyph g31">t</tspan><tspan class="glyph g32">.</tspan></text>
+</g>
+</g>
+<g class="task task2" style="--scene:4.23000s" opacity="0">
+<g class="submitted submitted2">
+<rect x="0" y="26" width="410" height="104" fill="#464b55"/>
+<text x="20" y="56">&gt;</text>
+<text x="43" y="56">Move the opening shot</text>
+<text x="43" y="84">off-center and turn it</text>
+<text x="43" y="112">toward the stage.</text>
+</g>
+<g class="answer answer2">
+<text x="20" y="163">•</text>
+<text x="43" y="163">Moved the opening marker</text>
+<text x="43" y="191">to (150, −100, 120) cm and</text>
+<text x="43" y="219">rotated it 45° toward the</text>
+<text x="43" y="247">stage.</text>
+</g>
+<g class="typing typing2" opacity="0">
+<text class="input-line" x="43" y="317" xml:space="preserve"><tspan class="glyph g0">M</tspan><tspan class="glyph g1">o</tspan><tspan class="glyph g2">v</tspan><tspan class="glyph g3">e</tspan><tspan class="glyph g4"> </tspan><tspan class="glyph g5">t</tspan><tspan class="glyph g6">h</tspan><tspan class="glyph g7">e</tspan><tspan class="glyph g8"> </tspan><tspan class="glyph g9">o</tspan><tspan class="glyph g10">p</tspan><tspan class="glyph g11">e</tspan><tspan class="glyph g12">n</tspan><tspan class="glyph g13">i</tspan><tspan class="glyph g14">n</tspan><tspan class="glyph g15">g</tspan><tspan class="glyph g16"> </tspan><tspan class="glyph g17">s</tspan><tspan class="glyph g18">h</tspan><tspan class="glyph g19">o</tspan><tspan class="glyph g20">t</tspan></text>
+<text class="input-line" x="43" y="345" xml:space="preserve"><tspan class="glyph g21">o</tspan><tspan class="glyph g22">f</tspan><tspan class="glyph g23">f</tspan><tspan class="glyph g24">-</tspan><tspan class="glyph g25">c</tspan><tspan class="glyph g26">e</tspan><tspan class="glyph g27">n</tspan><tspan class="glyph g28">t</tspan><tspan class="glyph g29">e</tspan><tspan class="glyph g30">r</tspan><tspan class="glyph g31"> </tspan><tspan class="glyph g32">a</tspan><tspan class="glyph g33">n</tspan><tspan class="glyph g34">d</tspan><tspan class="glyph g35"> </tspan><tspan class="glyph g36">t</tspan><tspan class="glyph g37">u</tspan><tspan class="glyph g38">r</tspan><tspan class="glyph g39">n</tspan><tspan class="glyph g40"> </tspan><tspan class="glyph g41">i</tspan><tspan class="glyph g42">t</tspan></text>
+<text class="input-line" x="43" y="373" xml:space="preserve"><tspan class="glyph g43">t</tspan><tspan class="glyph g44">o</tspan><tspan class="glyph g45">w</tspan><tspan class="glyph g46">a</tspan><tspan class="glyph g47">r</tspan><tspan class="glyph g48">d</tspan><tspan class="glyph g49"> </tspan><tspan class="glyph g50">t</tspan><tspan class="glyph g51">h</tspan><tspan class="glyph g52">e</tspan><tspan class="glyph g53"> </tspan><tspan class="glyph g54">s</tspan><tspan class="glyph g55">t</tspan><tspan class="glyph g56">a</tspan><tspan class="glyph g57">g</tspan><tspan class="glyph g58">e</tspan><tspan class="glyph g59">.</tspan></text>
+</g>
+</g>
+<g class="task task3" style="--scene:9.53200s" opacity="0">
+<g class="submitted submitted3">
+<rect x="0" y="26" width="410" height="104" fill="#464b55"/>
+<text x="20" y="56">&gt;</text>
+<text x="43" y="56">Add an exit marker across</text>
+<text x="43" y="84">the stage from the opening</text>
+<text x="43" y="112">shot.</text>
+</g>
+<g class="answer answer3">
+<text x="20" y="163">•</text>
+<text x="43" y="163">Added a second TargetPoint</text>
+<text x="43" y="191">across the stage at (450,</text>
+<text x="43" y="219">100, 120) cm.</text>
+</g>
+<g class="typing typing3" opacity="0">
+<text class="input-line" x="43" y="317" xml:space="preserve"><tspan class="glyph g0">A</tspan><tspan class="glyph g1">d</tspan><tspan class="glyph g2">d</tspan><tspan class="glyph g3"> </tspan><tspan class="glyph g4">a</tspan><tspan class="glyph g5">n</tspan><tspan class="glyph g6"> </tspan><tspan class="glyph g7">e</tspan><tspan class="glyph g8">x</tspan><tspan class="glyph g9">i</tspan><tspan class="glyph g10">t</tspan><tspan class="glyph g11"> </tspan><tspan class="glyph g12">m</tspan><tspan class="glyph g13">a</tspan><tspan class="glyph g14">r</tspan><tspan class="glyph g15">k</tspan><tspan class="glyph g16">e</tspan><tspan class="glyph g17">r</tspan><tspan class="glyph g18"> </tspan><tspan class="glyph g19">a</tspan><tspan class="glyph g20">c</tspan><tspan class="glyph g21">r</tspan><tspan class="glyph g22">o</tspan><tspan class="glyph g23">s</tspan><tspan class="glyph g24">s</tspan></text>
+<text class="input-line" x="43" y="345" xml:space="preserve"><tspan class="glyph g25">t</tspan><tspan class="glyph g26">h</tspan><tspan class="glyph g27">e</tspan><tspan class="glyph g28"> </tspan><tspan class="glyph g29">s</tspan><tspan class="glyph g30">t</tspan><tspan class="glyph g31">a</tspan><tspan class="glyph g32">g</tspan><tspan class="glyph g33">e</tspan><tspan class="glyph g34"> </tspan><tspan class="glyph g35">f</tspan><tspan class="glyph g36">r</tspan><tspan class="glyph g37">o</tspan><tspan class="glyph g38">m</tspan><tspan class="glyph g39"> </tspan><tspan class="glyph g40">t</tspan><tspan class="glyph g41">h</tspan><tspan class="glyph g42">e</tspan><tspan class="glyph g43"> </tspan><tspan class="glyph g44">o</tspan><tspan class="glyph g45">p</tspan><tspan class="glyph g46">e</tspan><tspan class="glyph g47">n</tspan><tspan class="glyph g48">i</tspan><tspan class="glyph g49">n</tspan><tspan class="glyph g50">g</tspan></text>
+<text class="input-line" x="43" y="373" xml:space="preserve"><tspan class="glyph g51">s</tspan><tspan class="glyph g52">h</tspan><tspan class="glyph g53">o</tspan><tspan class="glyph g54">t</tspan><tspan class="glyph g55">.</tspan></text>
+</g>
+</g>
+<g class="task task4" style="--scene:14.67000s" opacity="0">
+<g class="submitted submitted4">
+<rect x="0" y="26" width="410" height="76" fill="#464b55"/>
+<text x="20" y="56">&gt;</text>
+<text x="43" y="56">Place a point light above</text>
+<text x="43" y="84">the middle of the stage.</text>
+</g>
+<g class="answer answer4">
+<text x="20" y="135">•</text>
+<text x="43" y="135">Placed a PointLight above</text>
+<text x="43" y="163">center stage at (300, 0,</text>
+<text x="43" y="191">280) cm.</text>
+</g>
+<g class="typing typing4" opacity="0">
+<text class="input-line" x="43" y="317" xml:space="preserve"><tspan class="glyph g0">P</tspan><tspan class="glyph g1">l</tspan><tspan class="glyph g2">a</tspan><tspan class="glyph g3">c</tspan><tspan class="glyph g4">e</tspan><tspan class="glyph g5"> </tspan><tspan class="glyph g6">a</tspan><tspan class="glyph g7"> </tspan><tspan class="glyph g8">p</tspan><tspan class="glyph g9">o</tspan><tspan class="glyph g10">i</tspan><tspan class="glyph g11">n</tspan><tspan class="glyph g12">t</tspan><tspan class="glyph g13"> </tspan><tspan class="glyph g14">l</tspan><tspan class="glyph g15">i</tspan><tspan class="glyph g16">g</tspan><tspan class="glyph g17">h</tspan><tspan class="glyph g18">t</tspan><tspan class="glyph g19"> </tspan><tspan class="glyph g20">a</tspan><tspan class="glyph g21">b</tspan><tspan class="glyph g22">o</tspan><tspan class="glyph g23">v</tspan><tspan class="glyph g24">e</tspan></text>
+<text class="input-line" x="43" y="345" xml:space="preserve"><tspan class="glyph g25">t</tspan><tspan class="glyph g26">h</tspan><tspan class="glyph g27">e</tspan><tspan class="glyph g28"> </tspan><tspan class="glyph g29">m</tspan><tspan class="glyph g30">i</tspan><tspan class="glyph g31">d</tspan><tspan class="glyph g32">d</tspan><tspan class="glyph g33">l</tspan><tspan class="glyph g34">e</tspan><tspan class="glyph g35"> </tspan><tspan class="glyph g36">o</tspan><tspan class="glyph g37">f</tspan><tspan class="glyph g38"> </tspan><tspan class="glyph g39">t</tspan><tspan class="glyph g40">h</tspan><tspan class="glyph g41">e</tspan><tspan class="glyph g42"> </tspan><tspan class="glyph g43">s</tspan><tspan class="glyph g44">t</tspan><tspan class="glyph g45">a</tspan><tspan class="glyph g46">g</tspan><tspan class="glyph g47">e</tspan><tspan class="glyph g48">.</tspan></text>
+</g>
+</g>
+<g class="task task5" style="--scene:19.52100s" opacity="0">
+<g class="submitted submitted5">
+<rect x="0" y="26" width="410" height="104" fill="#464b55"/>
+<text x="20" y="56">&gt;</text>
+<text x="43" y="56">Check the two camera marks</text>
+<text x="43" y="84">and the light before I</text>
+<text x="43" y="112">save.</text>
+</g>
+<g class="answer answer5">
+<text x="20" y="163">•</text>
+<text x="43" y="163">Verified both camera marks</text>
+<text x="43" y="191">and the stage light. The</text>
+<text x="43" y="219">level was not saved.</text>
+</g>
+<g class="typing typing5" opacity="0">
+<text class="input-line" x="43" y="317" xml:space="preserve"><tspan class="glyph g0">C</tspan><tspan class="glyph g1">h</tspan><tspan class="glyph g2">e</tspan><tspan class="glyph g3">c</tspan><tspan class="glyph g4">k</tspan><tspan class="glyph g5"> </tspan><tspan class="glyph g6">t</tspan><tspan class="glyph g7">h</tspan><tspan class="glyph g8">e</tspan><tspan class="glyph g9"> </tspan><tspan class="glyph g10">t</tspan><tspan class="glyph g11">w</tspan><tspan class="glyph g12">o</tspan><tspan class="glyph g13"> </tspan><tspan class="glyph g14">c</tspan><tspan class="glyph g15">a</tspan><tspan class="glyph g16">m</tspan><tspan class="glyph g17">e</tspan><tspan class="glyph g18">r</tspan><tspan class="glyph g19">a</tspan><tspan class="glyph g20"> </tspan><tspan class="glyph g21">m</tspan><tspan class="glyph g22">a</tspan><tspan class="glyph g23">r</tspan><tspan class="glyph g24">k</tspan><tspan class="glyph g25">s</tspan></text>
+<text class="input-line" x="43" y="345" xml:space="preserve"><tspan class="glyph g26">a</tspan><tspan class="glyph g27">n</tspan><tspan class="glyph g28">d</tspan><tspan class="glyph g29"> </tspan><tspan class="glyph g30">t</tspan><tspan class="glyph g31">h</tspan><tspan class="glyph g32">e</tspan><tspan class="glyph g33"> </tspan><tspan class="glyph g34">l</tspan><tspan class="glyph g35">i</tspan><tspan class="glyph g36">g</tspan><tspan class="glyph g37">h</tspan><tspan class="glyph g38">t</tspan><tspan class="glyph g39"> </tspan><tspan class="glyph g40">b</tspan><tspan class="glyph g41">e</tspan><tspan class="glyph g42">f</tspan><tspan class="glyph g43">o</tspan><tspan class="glyph g44">r</tspan><tspan class="glyph g45">e</tspan><tspan class="glyph g46"> </tspan><tspan class="glyph g47">I</tspan></text>
+<text class="input-line" x="43" y="373" xml:space="preserve"><tspan class="glyph g48">s</tspan><tspan class="glyph g49">a</tspan><tspan class="glyph g50">v</tspan><tspan class="glyph g51">e</tspan><tspan class="glyph g52">.</tspan></text>
+</g>
+</g>
+</g>
+</svg>
