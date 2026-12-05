@@ -13,6 +13,7 @@ nav:
   - Overview: index.md
   - Editor setup: setup.md
   - Tool catalog: tools.md
+  - CLI gallery: cli-gallery.md
 markdown_extensions:
   - admonition
   - pymdownx.superfences
