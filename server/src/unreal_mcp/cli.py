@@ -7,6 +7,7 @@ import sys
 from typing import Any
 
 from biome_mcp.cli.app import BiomeCLI, ToolInfo, ToolProvider
+from biome_mcp.errors import BiomeError, ErrorCode
 from biome_mcp.models.result import CommandResult
 
 from . import __version__
@@ -15,6 +16,7 @@ from .skills import BATCH_SKILL
 
 
 def _make_provider() -> ToolProvider:
+    from .public_commands import prepare_public_call
     from .tools._generated_catalog import TOOL_CATALOG
 
     class _UnrealToolProvider:
@@ -43,11 +45,16 @@ def _make_provider() -> ToolProvider:
         def call_tool_sync(self, name: str, args: dict[str, Any]) -> CommandResult:
             from .bridge import UnrealBridge
 
+            try:
+                wire, prepared = prepare_public_call(name, args)
+            except ValueError as error:
+                raise BiomeError(ErrorCode.INVALID_ARGUMENTS, str(error)) from error
+
             async def _run() -> CommandResult:
                 bridge = UnrealBridge()
                 try:
                     await bridge.connect()
-                    return CommandResult.from_raw(await bridge.send(name, args))
+                    return CommandResult.from_raw(await bridge.send(wire, prepared))
                 finally:
                     await bridge.close()
 
@@ -115,6 +122,7 @@ def _build_cli() -> BiomeCLI:
         version=__version__,
         serve=lambda: _serve_handler([]),
     )
+    cli.registry.pop("batch", None)
     cli.add("version", _version_handler)
     cli.add("doctor", _doctor_handler)
     cli.add("port", _port_handler)

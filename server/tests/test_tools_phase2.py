@@ -37,11 +37,11 @@ async def test_all_phase2_tools_registered(mock_bridge):
     names = {t.name for t in await mcp.list_tools()}
     phase2_tools = {
         "get_scene_tree", "load_level", "save_level", "get_world_info",
-        "create_actor", "delete_actor", "get_actor", "set_actor_property", "rename_actor",
-        "get_transform", "set_transform", "set_position", "set_rotation", "set_scale",
+        "create_node", "delete_node", "get_actor", "set_node_property", "rename_node",
+        "get_world_transform", "set_world_transform", "set_position", "set_rotation", "set_scale",
         "add_component", "remove_component", "get_component", "list_components",
-        "get_log", "execute_console_cmd",
-        "ping", "get_version", "sync_ue", "get_compile_status",
+        "get_console_logs", "execute_console_cmd",
+        "ping", "get_version", "sync_compilation", "get_compile_status",
     }
     assert phase2_tools <= names, f"Missing tools: {phase2_tools - names}"
 

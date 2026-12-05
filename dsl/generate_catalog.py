@@ -22,7 +22,9 @@ def _repr(val) -> str:
 
 
 def generate_catalog(tools: list) -> str:
-    lines = [_HEADER, "TOOL_CATALOG: dict = {\n"]
+    lines = [_HEADER, "DECLARED_TOOL_NAMES = (\n"]
+    lines.extend(f"    {tool['name']!r},\n" for tool in tools)
+    lines.append(")\n\nTOOL_CATALOG: dict = {\n")
     for t in tools:
         args_repr = []
         for a in t["args"]:
@@ -37,6 +39,7 @@ def generate_catalog(tools: list) -> str:
         lines.append(
             f"    {repr(t['name'])}: {{\n"
             f"        'name': {repr(t['name'])},\n"
+            f"        'wire_command': {(t.get('cmd') or t['name'])!r},\n"
             f"        'category': {repr(t['category'])},\n"
             f"        'effect': {repr(t['effect'])},\n"
             f"        'summary': {repr(t['summary'])},\n"
@@ -85,8 +88,8 @@ def _build_args_dict(args: list) -> str:
 def generate_server(tools: list) -> str:
     """Generate _generated_server.py: register_all with @mcp.tool(output_schema=None) for every DSL tool."""
     lines = [_HEADER]
-    lines.append("from biome_editor.engine_response import mcp_tool_result\n")
-    lines.append("from fastmcp.tools import ToolResult\n\n\n")
+    lines.append("from fastmcp.tools import ToolResult\n\n")
+    lines.append("from unreal_mcp.public_commands import call_public_tool\n\n\n")
 
     lines.append("def register_all(mcp, bridge, *, tree_format: str = 'legacy'):\n")
     lines.append(f'    """Register all {len(tools)} MCP tools from DSL catalog."""\n\n')
@@ -94,18 +97,17 @@ def generate_server(tools: list) -> str:
     for t in tools:
         tree = t["name"] == "get_scene_tree"
         sig = _py_sig(t["args"], tree_format=tree)
-        structured = tree or t["name"] == "get_niagara"
+        structured = tree or t["name"] == "get_particle_system"
         summary = t["summary"]
         args_dict = _build_args_dict(t["args"])
-        cmd = t.get("cmd") or t["name"]
+        name = t["name"]
 
         lines.append("    @mcp.tool(output_schema=None)\n")
         result_type = "str | ToolResult" if structured else "str"
         lines.append(f"    async def {t['name']}({sig}) -> {result_type}:\n")
         lines.append(f'        """{summary}"""\n')
-        lines.append(f'        raw = await bridge.send("{cmd}", {args_dict})\n')
         option = ", structured=True" if structured else ""
-        lines.append(f"        return mcp_tool_result(raw{option})\n\n")
+        lines.append(f'        return await call_public_tool(bridge, "{name}", {args_dict}{option})\n\n')
 
     return "".join(lines)
 

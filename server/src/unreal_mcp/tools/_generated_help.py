@@ -22,10 +22,10 @@ TOOL_DOCS: dict = {
         'args': {},
         'example': 'get_world_info()',
     },
-    'find_actors': {
+    'find_nodes': {
         'summary': 'Find actors by name pattern, class filter, or tag.',
         'args': {'pattern': "Name pattern with wildcards (default '*')", 'class_filter': "UClass filter (e.g. StaticMeshActor) (default '')", 'tag': "Actor tag filter (default '')", 'max_results': 'Max results to return (default 100)'},
-        'example': "find_actors(pattern='example')",
+        'example': "find_nodes(pattern='example')",
     },
     'scene_diff': {
         'summary': 'Get a diff of scene state changes since last fingerprint.',
@@ -37,70 +37,70 @@ TOOL_DOCS: dict = {
         'args': {},
         'example': 'fingerprint()',
     },
-    'create_actor': {
+    'create_node': {
         'summary': 'Spawn a new actor of the given UClass in the current level.',
         'args': {'actor_class': 'UClass name (e.g. StaticMeshActor, PointLight)', 'label': "Display label for the actor (empty = auto) (default '')", 'location': "World location as X,Y,Z (default '0,0,0')"},
-        'example': "create_actor(actor_class='example')",
+        'example': "create_node(actor_class='example')",
     },
-    'delete_actor': {
+    'delete_node': {
         'summary': 'Delete the actor with the given label from the current level.',
         'args': {'label': 'Actor display label'},
-        'example': "delete_actor(label='example')",
+        'example': "delete_node(label='example')",
     },
     'get_actor': {
-        'summary': 'Get properties and components of the named actor.',
+        'summary': "Get the named actor's label, class, and transform.",
         'args': {'label': 'Actor display label'},
         'example': "get_actor(label='example')",
     },
-    'set_actor_property': {
+    'set_node_property': {
         'summary': 'Set a UPROPERTY on the named actor by name.',
         'args': {'label': 'Actor display label', 'prop': 'Property name (must be UPROPERTY)', 'value': 'New value as string (coerced via ImportText)'},
-        'example': "set_actor_property(label='example')",
+        'example': "set_node_property(label='example')",
     },
-    'rename_actor': {
+    'rename_node': {
         'summary': 'Change the display label of an actor.',
         'args': {'label': 'Current actor display label', 'new_label': 'New display label'},
-        'example': "rename_actor(label='example')",
+        'example': "rename_node(label='example')",
     },
-    'duplicate_actor': {
+    'duplicate_node': {
         'summary': 'Duplicate an actor with an optional new label.',
         'args': {'label': 'Actor display label to duplicate', 'new_label': "Label for the duplicate (empty = auto) (default '')", 'offset': "Offset from original as X,Y,Z (default '0,0,100')"},
-        'example': "duplicate_actor(label='example')",
+        'example': "duplicate_node(label='example')",
     },
-    'reparent_actor': {
+    'reparent_node': {
         'summary': 'Attach an actor to a new parent actor.',
         'args': {'label': 'Actor to reparent', 'parent_label': 'New parent actor label (empty = detach)'},
-        'example': "reparent_actor(label='example')",
+        'example': "reparent_node(label='example')",
     },
-    'describe_actor': {
-        'summary': 'Get detailed description: class, components, properties, bounds.',
+    'describe_node': {
+        'summary': 'Get actor details including class, transform, visibility, bounds, and components.',
         'args': {'label': 'Actor display label'},
-        'example': "describe_actor(label='example')",
+        'example': "describe_node(label='example')",
     },
     'set_actor_hidden': {
         'summary': 'Set actor visibility (Hidden in Game flag).',
         'args': {'label': 'Actor display label', 'hidden': 'True = hidden, False = visible'},
         'example': "set_actor_hidden(label='example')",
     },
-    'get_actor_properties': {
+    'get_node_properties': {
         'summary': 'Get all UPROPERTY values on the named actor.',
         'args': {'label': 'Actor display label', 'category': "Filter by property category (empty = all) (default '')"},
-        'example': "get_actor_properties(label='example')",
+        'example': "get_node_properties(label='example')",
     },
     'inspect': {
         'summary': 'Inspect multiple actors at once — returns components and properties.',
         'args': {'labels': 'Comma-separated actor labels', 'compress': 'Strip default values to reduce response size (default False)'},
         'example': "inspect(labels='example')",
     },
-    'get_transform': {
+    'get_world_transform': {
         'summary': 'Get world transform (location, rotation, scale) of an actor.',
         'args': {'label': 'Actor display label'},
-        'example': "get_transform(label='example')",
+        'example': "get_world_transform(label='example')",
     },
-    'set_transform': {
+    'set_world_transform': {
         'summary': 'Set full world transform (location, rotation, scale) of an actor.',
         'args': {'label': 'Actor display label', 'location': "X,Y,Z world location (empty = keep) (default '')", 'rotation': "Pitch,Yaw,Roll in degrees (empty = keep) (default '')", 'scale': "X,Y,Z scale (empty = keep) (default '')"},
-        'example': "set_transform(label='example')",
+        'example': "set_world_transform(label='example')",
     },
     'set_position': {
         'summary': 'Set world location of an actor.',
@@ -157,65 +157,65 @@ TOOL_DOCS: dict = {
         'args': {'path': '/Game/... path to the material asset'},
         'example': "get_material(path='example')",
     },
-    'set_material_param': {
+    'set_material_property': {
         'summary': 'Set a scalar, vector, or texture parameter on a material instance.',
         'args': {'path': '/Game/... path to the UMaterialInstanceConstant asset', 'param': 'Parameter name', 'value': 'Value (scalar: float, vector: R,G,B,A, texture: /Game/... path)'},
-        'example': "set_material_param(path='example')",
+        'example': "set_material_property(path='example')",
     },
     'assign_material': {
         'summary': 'Assign a material to a mesh slot on the named actor.',
         'args': {'label': 'Actor display label', 'material': '/Game/... material asset path', 'slot': 'Material slot index (default 0)'},
         'example': "assign_material(label='example')",
     },
-    'list_material_params': {
+    'list_material_properties': {
         'summary': 'List all exposed parameters (scalar, vector, texture) of a material.',
         'args': {'path': '/Game/... path to the material asset'},
-        'example': "list_material_params(path='example')",
+        'example': "list_material_properties(path='example')",
     },
-    'list_anims': {
+    'list_animations': {
         'summary': 'List UAnimSequence assets compatible with the skeleton on the named actor.',
         'args': {'label': 'Actor display label (must have USkeletalMeshComponent)'},
-        'example': "list_anims(label='example')",
+        'example': "list_animations(label='example')",
     },
-    'play_anim': {
+    'play_animation': {
         'summary': "Play an animation on the named actor's SkeletalMeshComponent.",
         'args': {'label': 'Actor display label', 'anim_path': '/Game/... path to UAnimSequence asset', 'loop': 'Loop the animation (default False)', 'speed': 'Playback rate (default 1.0)'},
-        'example': "play_anim(label='example')",
+        'example': "play_animation(label='example')",
     },
-    'stop_anim': {
+    'stop_animation': {
         'summary': 'Stop the current animation on the named actor.',
         'args': {'label': 'Actor display label'},
-        'example': "stop_anim(label='example')",
+        'example': "stop_animation(label='example')",
     },
-    'get_anim': {
+    'get_animation': {
         'summary': 'Get metadata for an animation asset: duration, track count, skeleton.',
         'args': {'anim_path': '/Game/... path to UAnimSequence asset'},
-        'example': "get_anim(anim_path='example')",
+        'example': "get_animation(anim_path='example')",
     },
-    'set_anim_property': {
+    'set_animation_property': {
         'summary': 'Set a property on an AnimInstance variable by name.',
         'args': {'label': 'Actor display label', 'prop': 'AnimInstance variable name', 'value': 'New value as string'},
-        'example': "set_anim_property(label='example')",
+        'example': "set_animation_property(label='example')",
     },
-    'get_niagara': {
+    'get_particle_system': {
         'summary': 'Get UNiagaraSystem info and exposed parameters on the named actor.',
         'args': {'label': 'Actor GUID or display label for a component with an assigned Niagara system'},
-        'example': "get_niagara(label='example')",
+        'example': "get_particle_system(label='example')",
     },
-    'set_niagara_param': {
+    'set_particle_property': {
         'summary': 'Set an exposed parameter on a UNiagaraComponent by name and type.',
         'args': {'label': 'Actor GUID or exact display label', 'param': 'Exposed User parameter, with or without the User. prefix', 'value': 'Finite float, int32, true/false, Vec3 X,Y,Z, or linear RGBA R,G,B,A as text'},
-        'example': "set_niagara_param(label='example')",
+        'example': "set_particle_property(label='example')",
     },
-    'play_niagara': {
+    'play_particles': {
         'summary': 'Activate the Niagara system on the named actor (resets first).',
         'args': {'label': 'Actor GUID or exact display label'},
-        'example': "play_niagara(label='example')",
+        'example': "play_particles(label='example')",
     },
-    'stop_niagara': {
+    'stop_particles': {
         'summary': 'Deactivate the Niagara system on the named actor.',
         'args': {'label': 'Actor GUID or exact display label'},
-        'example': "stop_niagara(label='example')",
+        'example': "stop_particles(label='example')",
     },
     'get_sequence': {
         'summary': 'Get tracks and metadata for a ULevelSequence asset.',
@@ -227,25 +227,25 @@ TOOL_DOCS: dict = {
         'args': {'path': '/Game/... path to ULevelSequence asset', 'track_type': 'Track type (e.g. MovieSceneFloatTrack, MovieSceneTransformTrack)', 'target': "Target actor label and property (e.g. PlayerCharacter:Location) (default '')"},
         'example': "add_track(path='example')",
     },
-    'set_key': {
+    'set_keyframe': {
         'summary': 'Set a keyframe on a track section in a ULevelSequence.',
         'args': {'path': '/Game/... path to ULevelSequence asset', 'track': 'Track index (from get_sequence)', 'time': 'Time in seconds', 'value': 'Keyframe value as string'},
-        'example': "set_key(path='example')",
+        'example': "set_keyframe(path='example')",
     },
-    'get_keys': {
+    'get_keyframes': {
         'summary': 'Get all keyframes on a track in a ULevelSequence.',
         'args': {'path': '/Game/... path to ULevelSequence asset', 'track': 'Track index'},
-        'example': "get_keys(path='example')",
+        'example': "get_keyframes(path='example')",
     },
-    'play_sequence': {
+    'play_timeline': {
         'summary': 'Open sequencer and begin playback of a ULevelSequence.',
         'args': {'path': '/Game/... path to ULevelSequence asset', 'from_time': 'Start time in seconds (default 0.0)'},
-        'example': "play_sequence(path='example')",
+        'example': "play_timeline(path='example')",
     },
-    'stop_sequence': {
+    'stop_timeline': {
         'summary': 'Stop sequencer playback.',
         'args': {'path': '/Game/... path to ULevelSequence asset'},
-        'example': "stop_sequence(path='example')",
+        'example': "stop_timeline(path='example')",
     },
     'remove_track': {
         'summary': 'Remove a track from a ULevelSequence by index.',
@@ -292,40 +292,40 @@ TOOL_DOCS: dict = {
         'args': {},
         'example': 'get_camera()',
     },
-    'get_log': {
+    'get_console_logs': {
         'summary': "Get the last N log entries from the plugin's FOutputDevice capture buffer.",
         'args': {'count': 'Number of recent entries (default 50)', 'level': "Filter: all, warning, error (default 'all')"},
-        'example': 'get_log(count=1)',
+        'example': 'get_console_logs(count=1)',
     },
     'execute_console_cmd': {
         'summary': 'Execute an Unreal console command via GEditor->Exec().',
         'args': {'cmd': 'Console command string (e.g. stat fps, r.setres 1920x1080)'},
         'example': "execute_console_cmd(cmd='example')",
     },
-    'console_mark': {
-        'summary': 'Set a log marker and return a mark_id for get_console_since.',
+    'mark_console': {
+        'summary': 'Set a log marker and return a mark_id for get_console_logs_since.',
         'args': {},
-        'example': 'console_mark()',
+        'example': 'mark_console()',
     },
-    'get_console_since': {
-        'summary': 'Get log entries since a mark_id from console_mark.',
-        'args': {'mark_id': 'Mark ID returned by console_mark'},
-        'example': "get_console_since(mark_id='example')",
+    'get_console_logs_since': {
+        'summary': 'Get log entries since a mark_id from mark_console.',
+        'args': {'mark_id': 'Mark ID returned by mark_console'},
+        'example': "get_console_logs_since(mark_id='example')",
     },
     'console_clear': {
         'summary': 'Clear the plugin log capture buffer.',
         'args': {},
         'example': 'console_clear()',
     },
-    'start_pie': {
+    'enter_play_mode': {
         'summary': 'Request Play In Editor (PIE) session. PIE starts on next engine tick.',
         'args': {'simulate': 'True = simulate mode (no player controller) (default False)'},
-        'example': 'start_pie(simulate=...)',
+        'example': 'enter_play_mode(simulate=...)',
     },
-    'stop_pie': {
+    'exit_play_mode': {
         'summary': 'Request end of the current PIE session.',
         'args': {},
-        'example': 'stop_pie()',
+        'example': 'exit_play_mode()',
     },
     'is_playing': {
         'summary': "Get current PIE state: 'stopped', 'playing', or 'simulating'.",
@@ -377,10 +377,10 @@ TOOL_DOCS: dict = {
         'args': {},
         'example': 'get_version()',
     },
-    'sync_ue': {
+    'sync_compilation': {
         'summary': 'Trigger LiveCoding / HotReload compile and wait for result.',
         'args': {'timeout': 'Compile timeout in seconds (default 60.0)'},
-        'example': 'sync_ue(timeout=1.0)',
+        'example': 'sync_compilation(timeout=1.0)',
     },
     'get_compile_status': {
         'summary': 'Get current compile state and any Blueprint/C++ errors.',
@@ -417,20 +417,20 @@ TOOL_DOCS: dict = {
         'args': {'label': 'Actor display label', 'delegate_name': 'Delegate property name'},
         'example': "get_delegate_bindings(label='example')",
     },
-    'undo_last': {
+    'undo': {
         'summary': 'Undo the last editor transaction.',
         'args': {},
-        'example': 'undo_last()',
+        'example': 'undo()',
     },
     'get_selection': {
         'summary': 'Get the currently selected actors in the editor.',
         'args': {},
         'example': 'get_selection()',
     },
-    'select_actor': {
+    'select_node': {
         'summary': 'Select an actor in the editor viewport.',
         'args': {'label': 'Actor display label to select', 'add': 'True = add to selection, False = replace (default False)'},
-        'example': "select_actor(label='example')",
+        'example': "select_node(label='example')",
     },
     'describe_class': {
         'summary': 'Describe a UClass: properties, functions, parent class hierarchy.',
@@ -522,10 +522,10 @@ TOOL_DOCS: dict = {
         'args': {'filter': "Test name filter pattern (default '')", 'mode': "Mode: editor, game, smoke (default 'editor')", 'timeout': 'Timeout in seconds (default 300.0)'},
         'example': "run_tests_wait(filter='example')",
     },
-    'batch': {
-        'summary': 'Execute multiple commands atomically in a single FScopedTransaction.',
-        'args': {'commands': 'JSON array of {cmd, args} objects'},
-        'example': "batch(commands='example')",
+    'execute_batch': {
+        'summary': 'Run commands in order within one editor undo transaction.',
+        'args': {'commands': 'JSON array of {cmd, args} objects using public tool names'},
+        'example': "execute_batch(commands='example')",
     },
     'set_effort': {
         'summary': 'Set the tool filtering effort level (1-5) for this session.',

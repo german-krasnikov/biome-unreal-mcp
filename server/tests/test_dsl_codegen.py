@@ -100,9 +100,11 @@ def test_generated_cpp_router_exists():
 def test_generated_cpp_router_has_all_commands():
     """The committed router and generated MCP server must agree on wire commands."""
     routed = re.findall(r'Cmd == TEXT\("([^"]+)"\)', GENERATED_CPP_ROUTER.read_text())
-    forwarded = re.findall(r'bridge.send\("([^"]+)"', GENERATED_SERVER.read_text())
+    from unreal_mcp.tools._generated_catalog import TOOL_CATALOG
+    forwarded = re.findall(r'call_public_tool\(bridge, "([^"]+)"', GENERATED_SERVER.read_text())
     assert len(routed) == 107
-    assert sorted(routed) == sorted(forwarded)
+    assert sorted(routed) == sorted(tool["wire_command"] for tool in TOOL_CATALOG.values())
+    assert sorted(forwarded) == sorted(TOOL_CATALOG)
 
 
 def test_generated_tool_roster_exists():
@@ -113,9 +115,9 @@ def test_generated_tool_roster_exists():
 def test_generated_server_uses_shared_mcp_response():
     """Responses are normalized by the shared editor core boundary."""
     src = GENERATED_SERVER.read_text()
-    assert "from biome_editor.engine_response import mcp_tool_result" in src
-    assert "return mcp_tool_result(raw)" in src
-    assert "return mcp_tool_result(raw, structured=True)" in src
+    assert 'call_public_tool(bridge, "get_actor"' in src
+    assert 'call_public_tool(bridge, "get_particle_system", {"label": label}, structured=True)' in src
+
 
 
 def test_content_lock_exists():

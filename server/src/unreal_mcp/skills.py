@@ -10,8 +10,8 @@ BATCH_SKILL = BatchSkill(
     "unreal-batch",
     "Run multiple Unreal Editor commands in a single transaction.",
     "# Unreal Editor batch commands\n"
-    "Pass the JSON array as a string in the `commands` argument to the `batch` tool.\n"
-    "Each item has a `cmd` name and an optional `args` object.\n\n"
+    "Pass the JSON array as a string in the `commands` argument to `execute_batch`.\n"
+    "Each item uses a public tool name as `cmd` and an optional `args` object.\n\n"
     "```json\n"
     f"{_EXAMPLE}\n```\n\n"
     "The editor processes the commands in order within one FScopedTransaction.\n",

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -45,6 +46,15 @@ async def check_editor(project: Path, port: int) -> bool:
     bridge.port = port
     snapshot_file = project / "Saved" / "niagara-snapshot.json"
 
+    async def read_wire(name: str, args: dict) -> dict:
+        deadline = time.monotonic() + 180
+        while True:
+            result = await bridge.send(name, args)
+            if result.get("err") != "Command timed out" or time.monotonic() >= deadline:
+                return result
+            await bridge.close()
+            await asyncio.sleep(1)
+
     async def console(command: str) -> None:
         reply = await bridge.send("execute_console_cmd", {"cmd": command})
         if not reply["ok"]:
@@ -64,11 +74,11 @@ async def check_editor(project: Path, port: int) -> bool:
         }
 
     async def write(client, name: str, value: str, label: str = SUBJECT) -> dict:
-        return await call(client, "set_niagara_param", label=label, param=name, value=value)
+        return await call(client, "set_particle_property", label=label, param=name, value=value)
 
     outcomes = []
     async with Client(server.mcp) as client:
-        reply = await bridge.send("project_path", {})
+        reply = await read_wire("project_path", {})
         if not reply["ok"] or Path(reply["data"]).resolve() != project:
             raise RuntimeError(f"Bridge is not connected to the disposable fixture: {reply}")
         # First loading the bundled Niagara system can exceed the bridge's 30-second
@@ -95,7 +105,73 @@ async def check_editor(project: Path, port: int) -> bool:
             raise RuntimeError(f"The Niagara actor has an invalid GUID: {initial}")
         record("verified_component_defaults", True, native=initial)
 
-        result = await call(client, "get_niagara", label=SUBJECT)
+        async def cli(*argv: str) -> tuple[int, str]:
+            process = await asyncio.create_subprocess_exec(
+                sys.executable, "-c", "from unreal_mcp.cli import main; main()", *argv,
+                env={**os.environ, "UNREAL_MCP_PORT": str(port)},
+                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
+            )
+            try:
+                output, _ = await asyncio.wait_for(process.communicate(), timeout=60)
+            except TimeoutError:
+                process.kill()
+                await process.wait()
+                raise
+            return process.returncode, output.decode()
+
+        async def observed_name() -> str:
+            reply = await read_wire("get_scene_tree", {
+                "root_id": initial["actor_id"], "format": "json", "max_nodes": 1,
+            })
+            if not reply["ok"]:
+                raise RuntimeError(f"Native actor tree read failed: {reply}")
+            payload = reply["data"]
+            objects = (json.loads(payload) if isinstance(payload, str) else payload)["objects"]
+            assert len(objects) == 1 and objects[0]["id"].lower() == initial["actor_id"]
+            return objects[0]["name"]
+
+        actor_summary = await call(client, "get_actor", label=SUBJECT)
+        node_details = await call(client, "describe_node", label=SUBJECT)
+        old_details = await call(client, "describe_actor", label=SUBJECT)
+        outcomes.append(record(
+            "actor_summary_and_node_details_are_distinct",
+            not actor_summary["is_error"] and not node_details["is_error"]
+            and "Scale:" in actor_summary["text"] and "Comp:" not in actor_summary["text"]
+            and "Hidden:" in node_details["text"] and "Comp:" in node_details["text"]
+            and old_details["is_error"],
+            actor_summary=actor_summary, node_details=node_details, retired=old_details,
+        ))
+
+        renamed = f"{SUBJECT} Renamed"
+        rename = {"label": SUBJECT, "new_label": renamed}
+        rejected = await call(client, "rename_actor", **rename)
+        rejected_cli = await cli("rename_actor", f"label={SUBJECT}", f"new_label={renamed}")
+        original_label = await observed_name()
+        mixed = [
+            {"cmd": "rename_node", "args": rename},
+            {"cmd": "rename_actor", "args": {"label": renamed, "new_label": "Would be changed"}},
+        ]
+        batch_rejected = await call(client, "execute_batch", commands=json.dumps(mixed))
+        mixed_cli = await cli("execute_batch", f"commands={json.dumps(mixed)}")
+        outcomes.append(record(
+            "retired_mutation_and_mixed_batches_leave_actor_unchanged",
+            rejected["is_error"] and rejected_cli[0] != 0 and batch_rejected["is_error"]
+            and mixed_cli[0] != 0 and original_label == SUBJECT and await observed_name() == SUBJECT,
+            mcp=rejected, cli=rejected_cli, mcp_batch=batch_rejected, cli_batch=mixed_cli,
+        ))
+
+        changed = await call(client, "rename_node", **rename)
+        changed_label = await observed_name()
+        restored_cli = await cli("rename_node", f"label={renamed}", f"new_label={SUBJECT}")
+        final_label = await observed_name()
+        outcomes.append(record(
+            "rename_node_mcp_write_and_cli_restore",
+            not changed["is_error"] and changed_label == renamed
+            and restored_cli[0] == 0 and final_label == SUBJECT,
+            mcp=changed, cli=restored_cli, changed_label=changed_label, final_label=final_label,
+        ))
+
+        result = await call(client, "get_particle_system", label=SUBJECT)
         result_parameters = (result["structured"] or {}).get("parameters", {})
         outcomes.append(record(
             "read_assigned_system",
@@ -115,7 +191,7 @@ async def check_editor(project: Path, port: int) -> bool:
             after = await snapshot()
             expect_snapshot = {**before, key: expected}
             lookup_name = name if name.startswith("User.") else f"User.{name}"
-            readback = await call(client, "get_niagara", label=target)
+            readback = await call(client, "get_particle_system", label=target)
             parameters = (readback["structured"] or {}).get("parameters", {})
             outcomes.append(record(
                 f"set_{key}",
@@ -133,11 +209,11 @@ async def check_editor(project: Path, port: int) -> bool:
             ))
 
         before = await snapshot()
-        batch = await call(client, "batch", commands=json.dumps([
-            {"cmd": "set_niagara_param", "args": {
+        batch = await call(client, "execute_batch", commands=json.dumps([
+            {"cmd": "set_particle_property", "args": {
                 "label": initial["actor_id"], "param": "BiomeFloat", "value": "6.25",
             }},
-            {"cmd": "set_niagara_param", "args": {
+            {"cmd": "set_particle_property", "args": {
                 "label": initial["actor_id"], "param": "BiomeInt", "value": "17",
             }},
         ]))
@@ -147,7 +223,7 @@ async def check_editor(project: Path, port: int) -> bool:
             not batch["is_error"] and after == {**before, "float": 6.25, "int": 17},
             mcp=batch, native=after,
         ))
-        undo = await call(client, "undo_last")
+        undo = await call(client, "undo")
         restored = await snapshot()
         outcomes.append(record(
             "single_undo_restores_both_batch_writes",
@@ -176,14 +252,14 @@ async def check_editor(project: Path, port: int) -> bool:
         wire = await bridge.send("get_niagara", {"label": missing_label})
         if wire["ok"]:
             raise RuntimeError(f"Native negative control unexpectedly found an actor: {wire}")
-        result = await call(client, "get_niagara", label=missing_label)
+        result = await call(client, "get_particle_system", label=missing_label)
         outcomes.append(record("editor_error_propagates", result["is_error"], wire=wire, mcp=result))
 
         for tool, args in (
-            ("get_niagara", {}),
-            ("set_niagara_param", {"param": "User.BiomeFloat", "value": "3"}),
-            ("play_niagara", {}),
-            ("stop_niagara", {}),
+            ("get_particle_system", {}),
+            ("set_particle_property", {"param": "User.BiomeFloat", "value": "3"}),
+            ("play_particles", {}),
+            ("stop_particles", {}),
         ):
             before = await snapshot()
             result = await call(client, tool, label=NO_ASSET, **args)
@@ -203,7 +279,7 @@ async def check_editor(project: Path, port: int) -> bool:
     return all(outcomes)
 
 
-def run(editor: Path, project: Path, timeout: int) -> bool:
+def run(editor: Path, project: Path, timeout: int, ddc: str | None = None) -> bool:
     config = json.loads((project / "niagara-fixture.json").read_text())
     if config.get("fixture") != "biome-niagara-acceptance":
         raise RuntimeError(f"Expected a disposable project created by prepare.py: {project}")
@@ -214,12 +290,13 @@ def run(editor: Path, project: Path, timeout: int) -> bool:
     slices = subprocess.check_output(["/usr/bin/lipo", "-archs", module], text=True).split()
     command = ["/usr/bin/arch", f"-{slices[0]}", editor] if len(slices) == 1 else [editor]
     log_path = project / "editor-stdout.log"
+    cache = [f"-DDC={ddc}"] if ddc else []
     with log_path.open("w") as log:
         process = subprocess.Popen(
             [
                 *command, project / "uetestproject.uproject", "-nullrhi", "-nosound",
                 "-unattended", "-NoSplash", "-stdout", "-FullStdOutLogOutput", "-NoLiveCoding",
-                "-DisablePlugins=PythonScriptPlugin", f"-abslog={project / 'editor.log'}",
+                "-DisablePython", f"-abslog={project / 'editor.log'}", *cache,
             ],
             stdout=log,
             stderr=subprocess.STDOUT,
@@ -248,13 +325,14 @@ def main() -> None:
     parser.add_argument("--engine", type=Path, required=True)
     parser.add_argument("--project", type=Path, required=True)
     parser.add_argument("--startup-timeout", type=int, default=360)
+    parser.add_argument("--ddc", help="Optional Unreal derived data cache graph")
     args = parser.parse_args()
     project = args.project.resolve()
     adapter_snapshot = project / "adapter-snapshot/server/src"
     if adapter_snapshot.is_dir():
         sys.path.insert(0, str(adapter_snapshot))
     editor = args.engine.resolve() / "Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"
-    raise SystemExit(0 if run(editor, project, args.startup_timeout) else 1)
+    raise SystemExit(0 if run(editor, project, args.startup_timeout, args.ddc) else 1)
 
 
 if __name__ == "__main__":

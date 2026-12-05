@@ -48,7 +48,8 @@ TOOL get_world_info SCENE RO "Get world settings: level name, gravity, game mode
   TAG experimental
 END
 
-TOOL find_actors SCENE RO "Find actors by name pattern, class filter, or tag."
+TOOL find_nodes SCENE RO "Find actors by name pattern, class filter, or tag."
+  CMD find_actors
   FORWARD
   HANDLER FSceneCommands
   MODULE scene
@@ -78,7 +79,8 @@ END
 
 # ── Actors ────────────────────────────────────────────────────────────────────
 
-TOOL create_actor ACTORS RW "Spawn a new actor of the given UClass in the current level."
+TOOL create_node ACTORS RW "Spawn a new actor of the given UClass in the current level."
+  CMD create_actor
   FORWARD
   HANDLER FActorCommands
   MODULE actors
@@ -92,7 +94,8 @@ TOOL create_actor ACTORS RW "Spawn a new actor of the given UClass in the curren
   ARG location str DEFAULT '0,0,0' "World location as X,Y,Z"
 END
 
-TOOL delete_actor ACTORS RW "Delete the actor with the given label from the current level."
+TOOL delete_node ACTORS RW "Delete the actor with the given label from the current level."
+  CMD delete_actor
   FORWARD
   HANDLER FActorCommands
   MODULE actors
@@ -104,7 +107,7 @@ TOOL delete_actor ACTORS RW "Delete the actor with the given label from the curr
   ARG label str "Actor display label"
 END
 
-TOOL get_actor ACTORS RO "Get properties and components of the named actor."
+TOOL get_actor ACTORS RO "Get the named actor's label, class, and transform."
   FORWARD
   HANDLER FActorCommands
   MODULE actors
@@ -113,7 +116,8 @@ TOOL get_actor ACTORS RO "Get properties and components of the named actor."
   ARG label str "Actor display label"
 END
 
-TOOL set_actor_property ACTORS RW "Set a UPROPERTY on the named actor by name."
+TOOL set_node_property ACTORS RW "Set a UPROPERTY on the named actor by name."
+  CMD set_actor_property
   FORWARD
   HANDLER FActorCommands
   MODULE actors
@@ -127,7 +131,8 @@ TOOL set_actor_property ACTORS RW "Set a UPROPERTY on the named actor by name."
   ARG value str "New value as string (coerced via ImportText)"
 END
 
-TOOL rename_actor ACTORS RW "Change the display label of an actor."
+TOOL rename_node ACTORS RW "Change the display label of an actor."
+  CMD rename_actor
   FORWARD
   HANDLER FActorCommands
   MODULE actors
@@ -140,7 +145,8 @@ TOOL rename_actor ACTORS RW "Change the display label of an actor."
   ARG new_label str "New display label"
 END
 
-TOOL duplicate_actor ACTORS RW "Duplicate an actor with an optional new label."
+TOOL duplicate_node ACTORS RW "Duplicate an actor with an optional new label."
+  CMD duplicate_actor
   FORWARD
   HANDLER FActorCommands
   MODULE actors
@@ -154,7 +160,8 @@ TOOL duplicate_actor ACTORS RW "Duplicate an actor with an optional new label."
   ARG offset str DEFAULT '0,0,100' "Offset from original as X,Y,Z"
 END
 
-TOOL reparent_actor ACTORS RW "Attach an actor to a new parent actor."
+TOOL reparent_node ACTORS RW "Attach an actor to a new parent actor."
+  CMD reparent_actor
   FORWARD
   HANDLER FActorCommands
   MODULE actors
@@ -167,7 +174,8 @@ TOOL reparent_actor ACTORS RW "Attach an actor to a new parent actor."
   ARG parent_label str "New parent actor label (empty = detach)"
 END
 
-TOOL describe_actor ACTORS RO "Get detailed description: class, components, properties, bounds."
+TOOL describe_node ACTORS RO "Get actor details including class, transform, visibility, bounds, and components."
+  CMD describe_actor
   FORWARD
   HANDLER FActorCommands
   MODULE actors
@@ -189,7 +197,8 @@ TOOL set_actor_hidden ACTORS RW "Set actor visibility (Hidden in Game flag)."
   ARG hidden bool "True = hidden, False = visible"
 END
 
-TOOL get_actor_properties ACTORS RO "Get all UPROPERTY values on the named actor."
+TOOL get_node_properties ACTORS RO "Get all UPROPERTY values on the named actor."
+  CMD get_actor_properties
   FORWARD
   HANDLER FActorCommands
   MODULE actors
@@ -211,7 +220,8 @@ END
 
 # ── Transform ─────────────────────────────────────────────────────────────────
 
-TOOL get_transform TRANSFORM RO "Get world transform (location, rotation, scale) of an actor."
+TOOL get_world_transform TRANSFORM RO "Get world transform (location, rotation, scale) of an actor."
+  CMD get_transform
   FORWARD
   HANDLER FTransformCommands
   MODULE transform
@@ -220,7 +230,8 @@ TOOL get_transform TRANSFORM RO "Get world transform (location, rotation, scale)
   ARG label str "Actor display label"
 END
 
-TOOL set_transform TRANSFORM RW "Set full world transform (location, rotation, scale) of an actor."
+TOOL set_world_transform TRANSFORM RW "Set full world transform (location, rotation, scale) of an actor."
+  CMD set_transform
   FORWARD
   HANDLER FTransformCommands
   MODULE transform
@@ -371,7 +382,8 @@ TOOL get_material MATERIALS RO "Get scalar, vector, and texture parameters of a 
   ARG path str "/Game/... path to the material asset"
 END
 
-TOOL set_material_param MATERIALS RW "Set a scalar, vector, or texture parameter on a material instance."
+TOOL set_material_property MATERIALS RW "Set a scalar, vector, or texture parameter on a material instance."
+  CMD set_material_param
   FORWARD
   HANDLER FMaterialCommands
   MODULE materials
@@ -398,7 +410,8 @@ TOOL assign_material MATERIALS RW "Assign a material to a mesh slot on the named
   ARG slot int DEFAULT 0 "Material slot index"
 END
 
-TOOL list_material_params MATERIALS RO "List all exposed parameters (scalar, vector, texture) of a material."
+TOOL list_material_properties MATERIALS RO "List all exposed parameters (scalar, vector, texture) of a material."
+  CMD list_material_params
   FORWARD
   HANDLER FMaterialCommands
   MODULE materials
@@ -409,7 +422,8 @@ END
 
 # ── Animation ─────────────────────────────────────────────────────────────────
 
-TOOL list_anims ANIMATION RO "List UAnimSequence assets compatible with the skeleton on the named actor."
+TOOL list_animations ANIMATION RO "List UAnimSequence assets compatible with the skeleton on the named actor."
+  CMD list_anims
   FORWARD
   HANDLER FAnimationCommands
   MODULE animation
@@ -418,7 +432,8 @@ TOOL list_anims ANIMATION RO "List UAnimSequence assets compatible with the skel
   ARG label str "Actor display label (must have USkeletalMeshComponent)"
 END
 
-TOOL play_anim ANIMATION RW "Play an animation on the named actor's SkeletalMeshComponent."
+TOOL play_animation ANIMATION RW "Play an animation on the named actor's SkeletalMeshComponent."
+  CMD play_anim
   FORWARD
   HANDLER FAnimationCommands
   MODULE animation
@@ -432,7 +447,8 @@ TOOL play_anim ANIMATION RW "Play an animation on the named actor's SkeletalMesh
   ARG speed float DEFAULT 1.0 "Playback rate"
 END
 
-TOOL stop_anim ANIMATION RW "Stop the current animation on the named actor."
+TOOL stop_animation ANIMATION RW "Stop the current animation on the named actor."
+  CMD stop_anim
   FORWARD
   HANDLER FAnimationCommands
   MODULE animation
@@ -443,7 +459,8 @@ TOOL stop_anim ANIMATION RW "Stop the current animation on the named actor."
   ARG label str "Actor display label"
 END
 
-TOOL get_anim ANIMATION RO "Get metadata for an animation asset: duration, track count, skeleton."
+TOOL get_animation ANIMATION RO "Get metadata for an animation asset: duration, track count, skeleton."
+  CMD get_anim
   FORWARD
   HANDLER FAnimationCommands
   MODULE animation
@@ -452,7 +469,8 @@ TOOL get_anim ANIMATION RO "Get metadata for an animation asset: duration, track
   ARG anim_path str "/Game/... path to UAnimSequence asset"
 END
 
-TOOL set_anim_property ANIMATION RW "Set a property on an AnimInstance variable by name."
+TOOL set_animation_property ANIMATION RW "Set a property on an AnimInstance variable by name."
+  CMD set_anim_property
   FORWARD
   HANDLER FAnimationCommands
   MODULE animation
@@ -467,7 +485,8 @@ END
 
 # ── VFX ───────────────────────────────────────────────────────────────────────
 
-TOOL get_niagara VFX RO "Get UNiagaraSystem info and exposed parameters on the named actor."
+TOOL get_particle_system VFX RO "Get UNiagaraSystem info and exposed parameters on the named actor."
+  CMD get_niagara
   FORWARD
   HANDLER FVFXCommands
   MODULE vfx
@@ -476,7 +495,8 @@ TOOL get_niagara VFX RO "Get UNiagaraSystem info and exposed parameters on the n
   ARG label str "Actor GUID or display label for a component with an assigned Niagara system"
 END
 
-TOOL set_niagara_param VFX RW "Set an exposed parameter on a UNiagaraComponent by name and type."
+TOOL set_particle_property VFX RW "Set an exposed parameter on a UNiagaraComponent by name and type."
+  CMD set_niagara_param
   FORWARD
   HANDLER FVFXCommands
   MODULE vfx
@@ -489,7 +509,8 @@ TOOL set_niagara_param VFX RW "Set an exposed parameter on a UNiagaraComponent b
   ARG value str "Finite float, int32, true/false, Vec3 X,Y,Z, or linear RGBA R,G,B,A as text"
 END
 
-TOOL play_niagara VFX RW "Activate the Niagara system on the named actor (resets first)."
+TOOL play_particles VFX RW "Activate the Niagara system on the named actor (resets first)."
+  CMD play_niagara
   FORWARD
   HANDLER FVFXCommands
   MODULE vfx
@@ -500,7 +521,8 @@ TOOL play_niagara VFX RW "Activate the Niagara system on the named actor (resets
   ARG label str "Actor GUID or exact display label"
 END
 
-TOOL stop_niagara VFX RW "Deactivate the Niagara system on the named actor."
+TOOL stop_particles VFX RW "Deactivate the Niagara system on the named actor."
+  CMD stop_niagara
   FORWARD
   HANDLER FVFXCommands
   MODULE vfx
@@ -535,7 +557,8 @@ TOOL add_track TIMELINE RW "Add a track to a ULevelSequence. Returns track index
   ARG target str DEFAULT '' "Target actor label and property (e.g. PlayerCharacter:Location)"
 END
 
-TOOL set_key TIMELINE RW "Set a keyframe on a track section in a ULevelSequence."
+TOOL set_keyframe TIMELINE RW "Set a keyframe on a track section in a ULevelSequence."
+  CMD set_key
   FORWARD
   HANDLER FTimelineCommands
   MODULE timeline
@@ -549,7 +572,8 @@ TOOL set_key TIMELINE RW "Set a keyframe on a track section in a ULevelSequence.
   ARG value str "Keyframe value as string"
 END
 
-TOOL get_keys TIMELINE RO "Get all keyframes on a track in a ULevelSequence."
+TOOL get_keyframes TIMELINE RO "Get all keyframes on a track in a ULevelSequence."
+  CMD get_keys
   FORWARD
   HANDLER FTimelineCommands
   MODULE timeline
@@ -559,7 +583,8 @@ TOOL get_keys TIMELINE RO "Get all keyframes on a track in a ULevelSequence."
   ARG track int "Track index"
 END
 
-TOOL play_sequence TIMELINE RW "Open sequencer and begin playback of a ULevelSequence."
+TOOL play_timeline TIMELINE RW "Open sequencer and begin playback of a ULevelSequence."
+  CMD play_sequence
   FORWARD
   HANDLER FTimelineCommands
   MODULE timeline
@@ -571,7 +596,8 @@ TOOL play_sequence TIMELINE RW "Open sequencer and begin playback of a ULevelSeq
   ARG from_time float DEFAULT 0.0 "Start time in seconds"
 END
 
-TOOL stop_sequence TIMELINE RW "Stop sequencer playback."
+TOOL stop_timeline TIMELINE RW "Stop sequencer playback."
+  CMD stop_sequence
   FORWARD
   HANDLER FTimelineCommands
   MODULE timeline
@@ -679,7 +705,8 @@ END
 
 # ── Console ───────────────────────────────────────────────────────────────────
 
-TOOL get_log CONSOLE RO "Get the last N log entries from the plugin's FOutputDevice capture buffer."
+TOOL get_console_logs CONSOLE RO "Get the last N log entries from the plugin's FOutputDevice capture buffer."
+  CMD get_log
   FORWARD
   HANDLER FConsoleCommands
   MODULE console
@@ -700,7 +727,8 @@ TOOL execute_console_cmd CONSOLE RW "Execute an Unreal console command via GEdit
   ARG cmd str "Console command string (e.g. stat fps, r.setres 1920x1080)"
 END
 
-TOOL console_mark CONSOLE RO "Set a log marker and return a mark_id for get_console_since."
+TOOL mark_console CONSOLE RO "Set a log marker and return a mark_id for get_console_logs_since."
+  CMD console_mark
   FORWARD
   HANDLER FConsoleCommands
   MODULE console
@@ -708,13 +736,14 @@ TOOL console_mark CONSOLE RO "Set a log marker and return a mark_id for get_cons
   TAG experimental
 END
 
-TOOL get_console_since CONSOLE RO "Get log entries since a mark_id from console_mark."
+TOOL get_console_logs_since CONSOLE RO "Get log entries since a mark_id from mark_console."
+  CMD get_console_since
   FORWARD
   HANDLER FConsoleCommands
   MODULE console
   LEVEL 1
   TAG experimental
-  ARG mark_id str "Mark ID returned by console_mark"
+  ARG mark_id str "Mark ID returned by mark_console"
 END
 
 TOOL console_clear CONSOLE RW "Clear the plugin log capture buffer."
@@ -727,7 +756,8 @@ END
 
 # ── Play ──────────────────────────────────────────────────────────────────────
 
-TOOL start_pie PLAY RW "Request Play In Editor (PIE) session. PIE starts on next engine tick."
+TOOL enter_play_mode PLAY RW "Request Play In Editor (PIE) session. PIE starts on next engine tick."
+  CMD start_pie
   FORWARD
   HANDLER FPlayModeCommands
   MODULE play
@@ -738,7 +768,8 @@ TOOL start_pie PLAY RW "Request Play In Editor (PIE) session. PIE starts on next
   ARG simulate bool DEFAULT False "True = simulate mode (no player controller)"
 END
 
-TOOL stop_pie PLAY RW "Request end of the current PIE session."
+TOOL exit_play_mode PLAY RW "Request end of the current PIE session."
+  CMD stop_pie
   FORWARD
   HANDLER FPlayModeCommands
   MODULE play
@@ -851,7 +882,8 @@ TOOL get_version SYSTEM RO "Get plugin version, Unreal Engine version, and proje
   TAG experimental
 END
 
-TOOL sync_ue SYSTEM RW "Trigger LiveCoding / HotReload compile and wait for result."
+TOOL sync_compilation SYSTEM RW "Trigger LiveCoding / HotReload compile and wait for result."
+  CMD sync_ue
   FORWARD
   HANDLER FSystemCommands
   MODULE system
@@ -938,7 +970,8 @@ END
 
 # ── Editor ────────────────────────────────────────────────────────────────────
 
-TOOL undo_last EDITOR RW "Undo the last editor transaction."
+TOOL undo EDITOR RW "Undo the last editor transaction."
+  CMD undo_last
   FORWARD
   HANDLER FEditorCommands
   MODULE editor
@@ -956,7 +989,8 @@ TOOL get_selection EDITOR RO "Get the currently selected actors in the editor."
   TAG experimental
 END
 
-TOOL select_actor EDITOR RW "Select an actor in the editor viewport."
+TOOL select_node EDITOR RW "Select an actor in the editor viewport."
+  CMD select_actor
   FORWARD
   HANDLER FEditorCommands
   MODULE editor
@@ -1158,7 +1192,8 @@ END
 
 # ── Batch ─────────────────────────────────────────────────────────────────────
 
-TOOL batch BATCH RW "Execute multiple commands atomically in a single FScopedTransaction."
+TOOL execute_batch BATCH RW "Run commands in order within one editor undo transaction."
+  CMD batch
   FORWARD
   HANDLER FBatchCommands
   MODULE batch
@@ -1166,7 +1201,7 @@ TOOL batch BATCH RW "Execute multiple commands atomically in a single FScopedTra
   BLAST 3
   TAG experimental
   TAG undo
-  ARG commands str "JSON array of {cmd, args} objects"
+  ARG commands str "JSON array of {cmd, args} objects using public tool names"
 END
 
 # ── Meta ──────────────────────────────────────────────────────────────────────

@@ -24,24 +24,24 @@ def mock_bridge():
 # --- Tool registry ---
 
 async def test_all_phase5_tools_registered(mock_bridge):
-    """register_all wires all 57 tools including Phase 5."""
+    """register_all wires all 107 tools including Phase 5."""
     mcp = FastMCP("test")
     register_all(mcp, mock_bridge)
     names = {t.name for t in await mcp.list_tools()}
     phase5_tools = {
         "screenshot", "get_camera", "set_camera",
-        "start_pie", "stop_pie", "is_playing",
+        "enter_play_mode", "exit_play_mode", "is_playing",
         "list_assets", "import_asset", "get_asset_info",
     }
     assert phase5_tools <= names, f"Missing tools: {phase5_tools - names}"
 
 
 async def test_total_tool_count(mock_bridge):
-    """register_all must register exactly 57 tools."""
+    """register_all must register exactly 107 tools."""
     mcp = FastMCP("test")
     register_all(mcp, mock_bridge)
     names = {t.name for t in await mcp.list_tools()}
-    assert len(names) == 57, f"Expected 57 tools, got {len(names)}"
+    assert len(names) == 107, f"Expected 107 tools, got {len(names)}"
 
 
 # --- Viewport tools ---

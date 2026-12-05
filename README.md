@@ -29,7 +29,7 @@ Built on the shared [biome-mcp](https://github.com/german-krasnikov/biome-mcp) f
 | FastMCP 4.2.6 | Native stdio server with compact tool schemas and strict arguments |
 | `CommandResult` | Typed responses (`.text` for LLM, `.data` for structured) |
 | `BiomeError` | Error taxonomy with `ErrorCode` enum |
-| `BiomeCLI` + `ToolProvider` | Unified CLI framework (`list`, `call`, `describe`, `batch`, `shell`) |
+| `BiomeCLI` + `ToolProvider` | Unified CLI framework (`list`, `call`, `describe`, `shell`) |
 | `Transport` | TCP framing, heartbeat, command ledger (re-exports) |
 | `SendPipelineMixin` | Shared send queue with retry (re-export) |
 
@@ -37,30 +37,34 @@ Built on the shared [biome-mcp](https://github.com/german-krasnikov/biome-mcp) f
 
 | Category | Tools | Examples |
 |---|---:|---|
-| Scene | 7 | `get_scene_tree`, `find_actors`, `scene_diff`, `fingerprint` |
-| Actors | 11 | `create_actor`, `duplicate_actor`, `describe_actor`, `inspect` |
-| Transform | 6 | `get_transform`, `set_position`, `get_spatial_context` |
+| Scene | 7 | `get_scene_tree`, `find_nodes`, `scene_diff`, `fingerprint` |
+| Actors | 11 | `create_node`, `duplicate_node`, `describe_node`, `inspect` |
+| Transform | 6 | `get_world_transform`, `set_position`, `get_spatial_context` |
 | Components | 5 | `add_component`, `set_component_property` |
-| Materials | 5 | `create_material`, `set_material_param`, `assign_material` |
-| Animation | 5 | `list_anims`, `play_anim`, `set_anim_property` |
-| VFX | 4 | `get_niagara`, `play_niagara`, `set_niagara_param` |
-| Timeline | 7 | `get_sequence`, `add_track`, `set_key`, `remove_track` |
+| Materials | 5 | `create_material`, `set_material_property`, `assign_material` |
+| Animation | 5 | `list_animations`, `play_animation`, `set_animation_property` |
+| VFX | 4 | `get_particle_system`, `play_particles`, `set_particle_property` |
+| Timeline | 7 | `get_sequence`, `add_track`, `set_keyframe`, `remove_track` |
 | Blueprint | 4 | `get_bp`, `set_bp_variable`, `compile_bp` |
 | Viewport | 4 | `screenshot`, `screenshot_game`, `get_camera`, `set_camera` |
-| Console | 5 | `get_log`, `execute_console_cmd`, `console_mark`, `get_console_since` |
-| Play | 4 | `start_pie`, `stop_pie`, `is_playing`, `get_play_state` |
+| Console | 5 | `get_console_logs`, `execute_console_cmd`, `mark_console`, `get_console_logs_since` |
+| Play | 4 | `enter_play_mode`, `exit_play_mode`, `is_playing`, `get_play_state` |
 | Assets | 6 | `list_assets`, `create_asset`, `delete_asset`, `rescan_assets` |
-| System | 6 | `ping`, `get_version`, `sync_ue`, `doctor`, `get_capabilities` |
+| System | 6 | `ping`, `get_version`, `sync_compilation`, `doctor`, `get_capabilities` |
 | Delegates | 4 | `list_delegates`, `bind_delegate`, `unbind_delegate` |
-| Editor | 7 | `undo_last`, `get_selection`, `select_actor`, `describe_class` |
+| Editor | 7 | `undo`, `get_selection`, `select_node`, `describe_class` |
 | Files | 4 | `read_file`, `write_file`, `list_dir`, `search_files` |
 | Settings | 3 | `get_project_setting`, `set_project_setting`, `get_editor_pref` |
 | Verify | 4 | `validate_references`, `scan_scene`, `verify_after_change` |
 | Testing | 3 | `run_tests`, `get_test_run`, `run_tests_wait` |
-| Batch | 1 | `batch` (atomic multi-command execution) |
+| Batch | 1 | `execute_batch` (one undo transaction) |
 | Meta | 2 | `set_effort`, `get_effort` |
 
-Full list with arguments: `dsl/unreal-tools.biome`.
+The [tool declarations](dsl/unreal-tools.biome) list the public names and arguments.
+Use `get_actor` for the label, class, and transform, `describe_node` for details including
+visibility, bounds, and components, and `get_node_properties` for editable Unreal properties.
+For CLI batches, call `unreal-biome-mcp execute_batch 'commands=[{"cmd":"get_version"}]'`
+with public tool names in the command array.
 
 ## Requirements
 
@@ -96,7 +100,7 @@ Use an actor GUID as `root_id` to read a branch. To page direct children, pass
 `children_only=true` and reuse the returned `next_cursor` for that same root. If the editor
 rejects a stale cursor, reread the first page.
 
-`get_niagara` returns the assigned asset and the component's exposed parameter types and
+`get_particle_system` returns the assigned asset and the component's exposed parameter types and
 values. Use the actor GUID or its display label in `label`. The setter accepts a declared
 parameter name with an optional `User.` prefix. It takes float, int32, and true/false values
 as text, or comma-separated components for Vec3 and linear RGBA.
