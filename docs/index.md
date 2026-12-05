@@ -15,7 +15,7 @@ git clone https://github.com/german-krasnikov/biome-unreal-mcp.git
 cd biome-unreal-mcp/server
 uv venv
 uv pip install --no-deps -e .
-uv run --no-sync unreal-biome-mcp list
+uv run --no-sync uebiome list
 ```
 
 Look for `get_scene_tree` in the `[SCENE]` category and `ping` in

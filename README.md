@@ -52,13 +52,15 @@ uv pip install --no-deps -e .
 From `server/`:
 
 ```sh
-uv run --no-sync unreal-biome-mcp list | grep -E 'get_scene_tree|ping'
+uv run --no-sync uebiome list | grep -E 'get_scene_tree|ping'
 ```
 
 ```text
   get_scene_tree                 [SCENE] RO
   ping                           [SYSTEM] RO
 ```
+
+`uebiome` is the short command name. The existing `unreal-biome-mcp` and `ubiome-ue` names still run the same CLI.
 
 `RO` means read-only. The command reads the local catalog without starting the
 MCP server or connecting to the editor. `--no-deps` and `--no-sync` intentionally

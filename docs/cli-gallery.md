@@ -29,7 +29,7 @@ uv pip install --no-deps -e .</code></pre>
 
 Use Git, Python 3.11 or later, and [uv](https://docs.astral.sh/uv/). Wait for the editor to finish opening the test project before running the live reads. Run the live commands from `server/` and replace port `9800` with the listener port from your editor log if it differs. Version strings and world details vary by project and editor build.
 
-The Unreal CLI does not expose a `shell` subcommand. Use its one-shot `list` command for offline discovery and the read-only TCP probe below for a live editor.
+`uebiome`, `unreal-biome-mcp`, and `ubiome-ue` are entry points for the same CLI. None exposes a `shell` subcommand. Use its one-shot `list` command for offline discovery and the read-only TCP probe below for a live editor.
 
 ## 1. Find the scene read and listener probe
 
@@ -37,7 +37,7 @@ Filter the installed catalog down to two read-only entries. No editor is needed.
 
 <details>
 <summary>Command and recorded output</summary>
-<pre><code>uv run --no-sync unreal-biome-mcp list | grep -E &#x27;get_scene_tree|ping&#x27;</code></pre>
+<pre><code>uv run --no-sync uebiome list | grep -E &#x27;get_scene_tree|ping&#x27;</code></pre>
 <pre><code>  get_scene_tree                 [SCENE] RO
   ping                           [SYSTEM] RO</code></pre>
 </details>
