@@ -1,0 +1,21 @@
+site_name: Unreal Biome MCP
+site_description: Unreal Engine editor automation setup and tool reference
+site_url: https://german-krasnikov.github.io/biome-unreal-mcp/
+repo_url: https://github.com/german-krasnikov/biome-unreal-mcp
+edit_uri: edit/master/docs/
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.top
+    - content.code.copy
+nav:
+  - Overview: index.md
+  - Editor setup: setup.md
+  - Tool catalog: tools.md
+markdown_extensions:
+  - admonition
+  - pymdownx.superfences
+validation:
+  links:
+    anchors: warn

@@ -1,6 +1,6 @@
 # Editor setup and development
 
-For a no-editor first run, start with the [catalog CLI](../README.md#first-result-list-the-tools-without-unreal-editor).
+For a no-editor first run, start with the [catalog CLI](index.md#list-tools-without-unreal-editor).
 
 ## Check the editor plugin
 
@@ -8,9 +8,9 @@ Use Unreal Engine 5.8 (the version declared by the test project), an Unreal
 C++ project, and the platform's Unreal C++ build toolchain. The command below
 is for macOS. You need Python 3.11+ to run the standalone health check.
 
-1. Copy the contents of [`unreal-plugin/`](../unreal-plugin/) to
+1. Copy the contents of [`unreal-plugin/`](https://github.com/german-krasnikov/biome-unreal-mcp/tree/master/unreal-plugin) to
    `<YourProject>/Plugins/BiomeMCP/`. The checkout also includes
-   [`uetestproject/`](../uetestproject/) with the plugin already enabled and a
+   [`uetestproject/`](https://github.com/german-krasnikov/biome-unreal-mcp/tree/master/uetestproject) with the plugin already enabled and a
    copy of its source.
 2. Build the project's Editor target. On macOS, for the bundled test project
    and with `UNREAL_ENGINE_ROOT` pointing to your UE 5.8 installation:
@@ -65,11 +65,11 @@ fallback port automatically.
 
 ## Current limitations
 
-- [The stdio entry point](../server/src/unreal_mcp/server.py) calls
+- [The stdio entry point](https://github.com/german-krasnikov/biome-unreal-mcp/blob/master/server/src/unreal_mcp/server.py) calls
   `register_all()`. The generated wrappers call `bridge.send()` without first
   connecting that bridge. Do not treat successful tool discovery as a live
   connection or configure a client expecting these tool calls to work.
-- The [server manifest](../server/pyproject.toml) refers to a sibling
+- The [server manifest](https://github.com/german-krasnikov/biome-unreal-mcp/blob/master/server/pyproject.toml) refers to a sibling
   `biome-mcp` checkout and to `biome-game-engine-core-mcp` for the optional
   `core` extra. With the current public sibling checkouts, `uv sync` reports a
   conflict between the local `biome-mcp` path and the Git dependency declared
@@ -84,13 +84,13 @@ fallback port automatically.
 
 ## Generated sources
 
-The catalog originates in [`dsl/unreal-tools.biome`](../dsl/unreal-tools.biome).
-The [generator](../dsl/generate.py) needs Python, Node.js 22+ with npm, and sibling
+The catalog originates in [`dsl/unreal-tools.biome`](https://github.com/german-krasnikov/biome-unreal-mcp/blob/master/dsl/unreal-tools.biome).
+The [generator](https://github.com/german-krasnikov/biome-unreal-mcp/blob/master/dsl/generate.py) needs Python, Node.js 22+ with npm, and sibling
 checkouts of [biome-game-engine-core-mcp](https://github.com/german-krasnikov/biome-game-engine-core-mcp)
 (shared generator and constructs) and
 [biome-dsl](https://github.com/german-krasnikov/biome-dsl) (compiler).
 The full check requires the `TOOLCHAIN` revision declared in
-[`dsl/biome.project`](../dsl/biome.project). Build the compiler with
+[`dsl/biome.project`](https://github.com/german-krasnikov/biome-unreal-mcp/blob/master/dsl/biome.project). Build the compiler with
 `npm ci && npm run build` from its `implementations/typescript` directory.
 The shared core checkout must contain `dsl/product_codegen.py`. The
 `CONSTRUCTS … AT` revision pins the constructs, not the checkout for the

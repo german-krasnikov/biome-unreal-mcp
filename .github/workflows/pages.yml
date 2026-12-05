@@ -1,52 +1,51 @@
-name: Playable demo redirects
+name: Documentation
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/pages.yml'
+      - '.github/scripts/build-pages.sh'
+      - 'mkdocs.yml'
+      - 'docs/**'
   push:
     branches: [master]
     paths:
       - '.github/workflows/pages.yml'
+      - '.github/scripts/build-pages.sh'
+      - 'mkdocs.yml'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: pip install mkdocs-material==9.7.6
+      - run: bash .github/scripts/build-pages.sh
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: site
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - name: Generate legacy URL redirects
-        run: |
-          gallery=https://german-krasnikov.github.io/biome-html/unreal/
-          mkdir -p site/html
-
-          write_redirect() {
-            local destination="$1"
-            local output="$2"
-            cat > "$output" <<EOF
-          <!doctype html>
-          <html lang="en">
-          <meta charset="utf-8">
-          <title>Playable demo moved</title>
-          <link rel="canonical" href="$destination">
-          <meta http-equiv="refresh" content="0;url=$destination">
-          <a href="$destination">Continue to the playable demo</a>
-          </html>
-          EOF
-          }
-
-          write_redirect "$gallery" site/index.html
-          cp site/index.html site/html/index.html
-          write_redirect "${gallery}unreal.html" site/html/unreal.html
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
-        with:
-          path: site
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
