@@ -1,6 +1,6 @@
 # The editor dispatch table uses the shared engine TOOL construct.
 TOOLCHAIN 771cd77bfc9307f3ec711dc92b0046162b370a6d
-CONSTRUCTS EXT ../../biome-game-engine-core-mcp/dsl/constructs AT 6eab1c7a990869b893f3fce4d1068e599fd7e24e
+CONSTRUCTS EXT ../../biome-game-engine-core-mcp/dsl/constructs AT 371d5bb013c095566dba9871ca6539e4b2fa3f72
 
 GENERATE cppheaders render {dir}/unreal-tools.biome cppheaders {dir}/../unreal-plugin/Source/BiomeMCP/Private/Generated/ToolHandlers.g.h
 GENERATE cpprouter render {dir}/unreal-tools.biome cpprouter {dir}/../unreal-plugin/Source/BiomeMCP/Private/Generated/CommandRouter.g.cpp
