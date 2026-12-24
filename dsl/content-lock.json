@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sources": {
-    "dsl/biome.project": "sha256:b8c1bfa6b123a70b7eed5baf4042dcfb74138aafab1ca0375b8beff1b972bf8c",
+    "dsl/biome.project": "sha256:86d46874b75dc28146888bdf6f9b9b7eda0ad0a2c0d3dc30f62b5562ccaf68bf",
     "dsl/project.lock": "sha256:1f44046f27d209cd6624662f931950b57ddb53dc4a180cb533a572122873c012",
     "dsl/protocol.biome": "sha256:bb507e008b70e2a76c7ee5cb420af67e6e8f93fa364f3f04f9a4981351f48788",
     "dsl/settings.biome": "sha256:1b9cf55e8c2e1a4f20f60454445ca8a9b989c0d7c3277e6b8f3e784b862aa263",
