@@ -18,6 +18,7 @@ ue-test-project/Saved/
 
 # macOS
 .DS_Store
+xcuserdata/
 
 # UE test project build artifacts
 uetestproject/Binaries/
