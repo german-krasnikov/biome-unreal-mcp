@@ -42,7 +42,7 @@ def prepare_project(project: Path, port: int) -> Path:
     shutil.copytree(canonical / "Source", plugin / "Source")
     shutil.copyfile(canonical / "BiomeMCP.uplugin", plugin / "BiomeMCP.uplugin")
     module = project / "Source" / "uetestproject"
-    for fixture in ("ReferenceFixture.cpp", "ReferenceFixture.h", "TreeFixture.cpp"):
+    for fixture in ("ReferenceFixture.cpp", "ReferenceFixture.h", "TreeFixture.cpp", "EditFixture.cpp"):
         shutil.copyfile(FIXTURES / fixture, module / fixture)
     build_rules = module / "uetestproject.Build.cs"
     rules = build_rules.read_text()
@@ -116,9 +116,11 @@ async def check_editor(project: Path, port: int) -> None:
             print(name, response["data"], flush=True)
 
 
+    from edit_cases import check_edits
     from tree_cases import check_tree
 
     await check_tree(bridge, project)
+    await check_edits(bridge, project)
 
 
 def main() -> None:

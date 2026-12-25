@@ -6,6 +6,7 @@
 #include "Engine/World.h"
 #include "Editor/EditorEngine.h"
 #include "ScopedTransaction.h"
+#include "Subsystems/EditorActorSubsystem.h"
 
 AActor* FindActorByLabel(UWorld* World, const FString& Label)
 {
@@ -52,6 +53,19 @@ AActor* FindUniqueActorByLabelOrInstanceGuid(UWorld& World, const FString& Label
     return LabelMatch;
 }
 
+UClass* FindConcreteClass(const FString& Name, const UClass* Base)
+{
+    auto IsUsable = [Base](const UClass* Class)
+    {
+        return Class && Class->IsChildOf(Base) && !Class->HasAnyClassFlags(CLASS_Abstract | CLASS_Deprecated | CLASS_NewerVersionExists);
+    };
+    UClass* EngineClass = FindObject<UClass>(nullptr, *FString::Printf(TEXT("/Script/Engine.%s"), *Name));
+    if (IsUsable(EngineClass)) return EngineClass;
+    for (TObjectIterator<UClass> It; It; ++It)
+        if (It->GetName() == Name && IsUsable(*It)) return *It;
+    return nullptr;
+}
+
 FString FActorCommands::Handle(const FString& Cmd, const FString& Json, const FString& Id)
 {
     check(IsInGameThread());
@@ -67,31 +81,46 @@ FString FActorCommands::Handle(const FString& Cmd, const FString& Json, const FS
         if (!Args.IsValid())
             return JsonHelper::Error(Id, TEXT("create_actor: missing args"));
 
-        FString ClassName = Args->GetStringField(TEXT("class_name"));
-        FString Label     = Args->GetStringField(TEXT("label"));
-
-        // Find the UClass by name
-        UClass* ActorClass = FindObject<UClass>(nullptr, *FString::Printf(TEXT("/Script/Engine.%s"), *ClassName));
+        const FString ClassName = JsonHelper::GetString(*Args, TEXT("actor_class"), TEXT("class_name"));
+        FString Label;
+        Args->TryGetStringField(TEXT("label"), Label);
+        FVector Location = FVector::ZeroVector;
+        if (JsonHelper::GetVector(*Args, TEXT("location"), Location) == EVectorArg::Invalid)
+            return JsonHelper::Error(Id, TEXT("create_actor: location must be X,Y,Z, for example 100,0,50"));
+        if (!Label.IsEmpty() && FindActorByLabel(World, Label))
+            return JsonHelper::Error(Id, FString::Printf(TEXT("create_actor: label '%s' is already in use"), *Label));
+        UClass* ActorClass = FindConcreteClass(ClassName, AActor::StaticClass());
         if (!ActorClass)
-        {
-            for (TObjectIterator<UClass> It; It; ++It)
-            {
-                if (It->GetName() == ClassName && It->IsChildOf(AActor::StaticClass()))
-                { ActorClass = *It; break; }
-            }
-        }
-        if (!ActorClass || !ActorClass->IsChildOf(AActor::StaticClass()))
-            ActorClass = AActor::StaticClass(); // fallback to plain AActor
+            return JsonHelper::Error(Id, FString::Printf(
+                TEXT("create_actor: no actor class '%s' to place; write the name without the A prefix, for example PointLight"), *ClassName));
 
         FScopedTransaction Tx(NSLOCTEXT("BiomeMCP", "CreateActor", "Create Actor"));
+        // Unreal chooses the object name. Asking for one that is in use stops the editor.
         FActorSpawnParameters Params;
-        Params.Name = FName(*Label);
-        AActor* Actor = World->SpawnActor<AActor>(ActorClass, FVector::ZeroVector, FRotator::ZeroRotator, Params);
+        Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        AActor* Actor = World->SpawnActor<AActor>(ActorClass, Location, FRotator::ZeroRotator, Params);
         if (!Actor)
-            return JsonHelper::Error(Id, TEXT("create_actor: SpawnActor returned null"));
+        {
+            Tx.Cancel();
+            return JsonHelper::Error(Id, FString::Printf(TEXT("create_actor: Unreal did not create a '%s'"), *ClassName));
+        }
 
-        Actor->SetActorLabel(Label);
-        return JsonHelper::Ok(Id, Label);
+        // A plain Actor has no root component and so no position. The editor adds one when you place it by hand.
+        if (!Actor->GetRootComponent())
+        {
+            USceneComponent* Root = NewObject<USceneComponent>(
+                Actor, USceneComponent::GetDefaultSceneRootVariableName(), RF_Transactional);
+            Root->bVisualizeComponent = true;
+            Actor->SetRootComponent(Root);
+            Actor->AddInstanceComponent(Root);
+            Root->RegisterComponent();
+        }
+        Actor->SetActorLocation(Location);
+        if (Label.IsEmpty())
+            FActorLabelUtilities::SetActorLabelUnique(Actor, Actor->GetDefaultActorLabel());
+        else
+            Actor->SetActorLabel(Label);
+        return JsonHelper::Ok(Id, Actor->GetActorLabel());
     }
 
     if (Cmd == TEXT("delete_actor"))
@@ -204,32 +233,27 @@ FString FActorCommands::Handle(const FString& Cmd, const FString& Json, const FS
 
         FString Label = Args->GetStringField(TEXT("label"));
         FString NewLabel = Args->HasField(TEXT("new_label")) ? Args->GetStringField(TEXT("new_label")) : TEXT("");
-        FString OffsetStr = Args->HasField(TEXT("offset")) ? Args->GetStringField(TEXT("offset")) : TEXT("0,0,100");
+        FVector Offset(0, 0, 100);
+        if (JsonHelper::GetVector(*Args, TEXT("offset"), Offset) == EVectorArg::Invalid)
+            return JsonHelper::Error(Id, TEXT("duplicate_actor: offset must be X,Y,Z, for example 0,0,100"));
+        if (!NewLabel.IsEmpty() && FindActorByLabel(World, NewLabel))
+            return JsonHelper::Error(Id, FString::Printf(TEXT("duplicate_actor: label '%s' is already in use"), *NewLabel));
 
         AActor* Actor = FindActorByLabel(World, Label);
         if (!Actor)
             return JsonHelper::Error(Id, FString::Printf(TEXT("duplicate_actor: actor '%s' not found"), *Label));
 
-        FVector Offset = FVector::ZeroVector;
-        TArray<FString> Parts;
-        OffsetStr.ParseIntoArray(Parts, TEXT(","));
-        if (Parts.Num() == 3)
-            Offset = FVector(FCString::Atof(*Parts[0]), FCString::Atof(*Parts[1]), FCString::Atof(*Parts[2]));
-
         FScopedTransaction Tx(NSLOCTEXT("BiomeMCP", "DuplicateActor", "Duplicate Actor"));
-
-        FActorSpawnParameters Params;
-        Params.Template = Actor;
-        FTransform SpawnTransform = Actor->GetActorTransform();
-        AActor* Dupe = World->SpawnActor(Actor->GetClass(), &SpawnTransform, Params);
+        AActor* Dupe = GEditor->GetEditorSubsystem<UEditorActorSubsystem>()->DuplicateActor(Actor, World, Offset);
         if (!Dupe)
-            return JsonHelper::Error(Id, TEXT("duplicate_actor: SpawnActor failed"));
-
-        Dupe->SetActorLocation(Actor->GetActorLocation() + Offset);
-        if (!NewLabel.IsEmpty())
-            Dupe->SetActorLabel(NewLabel);
+        {
+            Tx.Cancel();
+            return JsonHelper::Error(Id, FString::Printf(TEXT("duplicate_actor: Unreal did not copy '%s'"), *Label));
+        }
+        if (NewLabel.IsEmpty())
+            FActorLabelUtilities::SetActorLabelUnique(Dupe, Label + TEXT("_Copy"));
         else
-            Dupe->SetActorLabel(Label + TEXT("_Copy"));
+            Dupe->SetActorLabel(NewLabel);
 
         return JsonHelper::Ok(Id, FString::Printf(TEXT("duplicated:%s"), *Dupe->GetActorLabel()));
     }

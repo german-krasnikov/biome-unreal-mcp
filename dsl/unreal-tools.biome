@@ -1,6 +1,6 @@
 SURFACE unreal-tools
 # biome-unreal-mcp tool catalog — single source of truth.
-# 105 tools across 22 categories, all C0 experimental, all forwarded to C++ via TCP.
+# 107 tools across 22 categories, all C0 experimental, all forwarded to C++ via TCP.
 
 # ── Scene ─────────────────────────────────────────────────────────────────────
 
@@ -19,7 +19,7 @@ TOOL get_scene_tree SCENE RO "Read the actor hierarchy with optional root, depth
   ARG cursor str DEFAULT '' "Cursor from the preceding direct-child page; restart when it is stale"
 END
 
-TOOL load_level SCENE RW "Load a level by content path (saves current level first if dirty)."
+TOOL load_level SCENE RW "Open a level by content path. Unsaved changes in the current level are lost."
   FORWARD
   HANDLER FSceneCommands
   MODULE scene

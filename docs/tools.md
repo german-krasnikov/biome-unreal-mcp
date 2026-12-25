@@ -6,7 +6,7 @@ The names are the ones MCP clients and `uebiome` use. The table repeats the summ
 | Tool | Category | Effect | Summary |
 |---|---|---|---|
 | `get_scene_tree` | SCENE | RO | Read the actor hierarchy with optional root, depth, and bounded continuation. |
-| `load_level` | SCENE | RW | Load a level by content path (saves current level first if dirty). |
+| `load_level` | SCENE | RW | Open a level by content path. Unsaved changes in the current level are lost. |
 | `save_level` | SCENE | RW | Save the current persistent level. |
 | `get_world_info` | SCENE | RO | Get world settings: level name, gravity, game mode, actor count. |
 | `find_nodes` | SCENE | RO | Find actors by name pattern, class filter, or tag. |

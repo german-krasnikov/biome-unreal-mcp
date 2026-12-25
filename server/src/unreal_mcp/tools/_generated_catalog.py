@@ -134,7 +134,7 @@ TOOL_CATALOG: dict = {
         'wire_command': 'load_level',
         'category': 'SCENE',
         'effect': 'RW',
-        'summary': 'Load a level by content path (saves current level first if dirty).',
+        'summary': 'Open a level by content path. Unsaved changes in the current level are lost.',
         'level': 2,
         'args': [
             {'name': 'path', 'type': 'str', 'default': None, 'description': '/Game/... path to the .umap file', 'required': True}

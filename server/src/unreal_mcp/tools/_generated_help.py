@@ -8,7 +8,7 @@ TOOL_DOCS: dict = {
         'example': 'get_scene_tree(depth=1)',
     },
     'load_level': {
-        'summary': 'Load a level by content path (saves current level first if dirty).',
+        'summary': 'Open a level by content path. Unsaved changes in the current level are lost.',
         'args': {'path': '/Game/... path to the .umap file'},
         'example': "load_level(path='example')",
     },

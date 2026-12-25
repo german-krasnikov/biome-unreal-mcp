@@ -45,7 +45,7 @@ FString FComponentCommands::Handle(const FString& Cmd, const FString& Json, cons
             return JsonHelper::Error(Id, TEXT("get_component: missing args"));
 
         FString Label         = Args->GetStringField(TEXT("label"));
-        FString ComponentName = Args->GetStringField(TEXT("component_name"));
+        FString ComponentName = JsonHelper::GetString(*Args, TEXT("comp_name"), TEXT("component_name"));
 
         AActor* Actor = FindActorByLabel(World, Label);
         if (!Actor)
@@ -85,27 +85,39 @@ FString FComponentCommands::Handle(const FString& Cmd, const FString& Json, cons
             return JsonHelper::Error(Id, TEXT("add_component: missing args"));
 
         FString Label         = Args->GetStringField(TEXT("label"));
-        FString ComponentType = Args->GetStringField(TEXT("component_type"));
+        FString ComponentType = JsonHelper::GetString(*Args, TEXT("component_class"), TEXT("component_type"));
+        FString NewName;
+        Args->TryGetStringField(TEXT("comp_name"), NewName);
 
         AActor* Actor = FindActorByLabel(World, Label);
         if (!Actor)
             return JsonHelper::Error(Id, FString::Printf(TEXT("add_component: actor '%s' not found"), *Label));
 
-        UClass* CompClass = FindObject<UClass>(nullptr, *FString::Printf(TEXT("/Script/Engine.%s"), *ComponentType));
+        UClass* CompClass = FindConcreteClass(ComponentType, UActorComponent::StaticClass());
         if (!CompClass)
-        {
-            for (TObjectIterator<UClass> It; It; ++It)
-            {
-                if (It->GetName() == ComponentType && It->IsChildOf(UActorComponent::StaticClass()))
-                { CompClass = *It; break; }
-            }
-        }
-        if (!CompClass || !CompClass->IsChildOf(UActorComponent::StaticClass()))
-            return JsonHelper::Error(Id, FString::Printf(TEXT("add_component: class '%s' not found"), *ComponentType));
+            return JsonHelper::Error(Id, FString::Printf(
+                TEXT("add_component: no component class '%s' to add; write the name without the U prefix, for example PointLightComponent"),
+                *ComponentType));
+        if (!NewName.IsEmpty() && !FName::IsValidXName(NewName, INVALID_OBJECTNAME_CHARACTERS))
+            return JsonHelper::Error(Id, FString::Printf(TEXT("add_component: '%s' is not a valid component name"), *NewName));
+        // A new object with a name in use would overwrite the old one, even one that only Undo can still reach.
+        if (!NewName.IsEmpty() && StaticFindObjectFast(nullptr, Actor, FName(*NewName)))
+            return JsonHelper::Error(Id, FString::Printf(
+                TEXT("add_component: the name '%s' is taken on '%s', perhaps by a component that Undo can restore; use another name"),
+                *NewName, *Label));
 
         FScopedTransaction Tx(NSLOCTEXT("BiomeMCP", "AddComponent", "Add Component"));
         Actor->Modify();
-        UActorComponent* NewComp = NewObject<UActorComponent>(Actor, CompClass, NAME_None, RF_Transactional);
+        UActorComponent* NewComp = NewObject<UActorComponent>(
+            Actor, CompClass, NewName.IsEmpty() ? NAME_None : FName(*NewName), RF_Transactional);
+        if (USceneComponent* SceneComp = Cast<USceneComponent>(NewComp))
+        {
+            // Without a parent the component would stay at the world origin when the actor moves.
+            if (USceneComponent* Root = Actor->GetRootComponent())
+                SceneComp->SetupAttachment(Root);
+            else
+                Actor->SetRootComponent(SceneComp);
+        }
         Actor->AddInstanceComponent(NewComp);
         NewComp->RegisterComponent();
         return JsonHelper::Ok(Id, NewComp->GetName());
@@ -117,7 +129,7 @@ FString FComponentCommands::Handle(const FString& Cmd, const FString& Json, cons
             return JsonHelper::Error(Id, TEXT("remove_component: missing args"));
 
         FString Label         = Args->GetStringField(TEXT("label"));
-        FString ComponentName = Args->GetStringField(TEXT("component_name"));
+        FString ComponentName = JsonHelper::GetString(*Args, TEXT("comp_name"), TEXT("component_name"));
 
         AActor* Actor = FindActorByLabel(World, Label);
         if (!Actor)
@@ -135,6 +147,7 @@ FString FComponentCommands::Handle(const FString& Cmd, const FString& Json, cons
 
                 FScopedTransaction Tx(NSLOCTEXT("BiomeMCP", "RemoveComponent", "Remove Component"));
                 Actor->Modify();
+                Comp->Modify();
                 Comp->DestroyComponent();
                 return JsonHelper::Ok(Id, TEXT("ok"));
             }

@@ -16,7 +16,7 @@ def register_all(mcp, bridge, *, tree_format: str = 'legacy'):
 
     @mcp.tool(output_schema=None)
     async def load_level(path: str) -> str:
-        """Load a level by content path (saves current level first if dirty)."""
+        """Open a level by content path. Unsaved changes in the current level are lost."""
         return await call_public_tool(bridge, "load_level", {"path": path})
 
     @mcp.tool(output_schema=None)

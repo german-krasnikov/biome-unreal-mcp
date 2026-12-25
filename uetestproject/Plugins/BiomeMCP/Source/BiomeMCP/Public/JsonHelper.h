@@ -4,6 +4,8 @@
 #include "CoreMinimal.h"
 #include "Dom/JsonObject.h"
 
+enum class EVectorArg : uint8 { Missing, Valid, Invalid };
+
 /** Build and parse JSON for BiomeMCP responses. Thread-safe (no UObjects). */
 struct BIOMEMCP_API JsonHelper
 {
@@ -32,4 +34,10 @@ struct BIOMEMCP_API JsonHelper
         if (!Root.IsValid()) return nullptr;
         return Root->GetObjectField(TEXT("args"));
     }
+
+    /** A string argument, empty when missing. OldKey is the name that older scripts on the port send. */
+    static FString GetString(const FJsonObject& Args, const TCHAR* Key, const TCHAR* OldKey);
+
+    /** Three finite numbers from "X,Y,Z" or [X,Y,Z]. An empty string counts as missing. Out changes only when valid. */
+    static EVectorArg GetVector(const FJsonObject& Args, const TCHAR* Key, FVector& Out);
 };

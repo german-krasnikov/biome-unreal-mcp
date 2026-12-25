@@ -7,10 +7,32 @@
 #include "Engine/World.h"
 #include "ScopedTransaction.h"
 
-static FVector ParseVec3FromArray(const TArray<TSharedPtr<FJsonValue>>& Arr)
+/** Older scripts send the three numbers as separate fields. All three are required. */
+static bool GetAxes(const FJsonObject& Args, const TCHAR* X, const TCHAR* Y, const TCHAR* Z, FVector& Out)
 {
-    if (Arr.Num() < 3) return FVector::ZeroVector;
-    return FVector(Arr[0]->AsNumber(), Arr[1]->AsNumber(), Arr[2]->AsNumber());
+    return Args.TryGetNumberField(X, Out.X) && Args.TryGetNumberField(Y, Out.Y) && Args.TryGetNumberField(Z, Out.Z)
+        && !Out.ContainsNaN();
+}
+
+static FRotator ToRotator(const FVector& PitchYawRoll)
+{
+    return FRotator(PitchYawRoll.X, PitchYawRoll.Y, PitchYawRoll.Z);
+}
+
+/** Edits the given parts of an actor's world transform in one undo step. */
+static FString EditTransform(UWorld* World, const FString& Cmd, const FString& Id, const FString& Label, const FText& Title,
+    TFunctionRef<void(AActor&)> Edit)
+{
+    AActor* Actor = FindActorByLabel(World, Label);
+    if (!Actor)
+        return JsonHelper::Error(Id, FString::Printf(TEXT("%s: actor '%s' not found"), *Cmd, *Label));
+    if (!Actor->GetRootComponent())
+        return JsonHelper::Error(Id, FString::Printf(TEXT("%s: actor '%s' has no root component to move"), *Cmd, *Label));
+
+    FScopedTransaction Tx(Title);
+    Actor->Modify();
+    Edit(*Actor);
+    return JsonHelper::Ok(Id, TEXT("ok"));
 }
 
 FString FTransformCommands::Handle(const FString& Cmd, const FString& Json, const FString& Id)
@@ -51,30 +73,26 @@ FString FTransformCommands::Handle(const FString& Cmd, const FString& Json, cons
         if (!Args.IsValid())
             return JsonHelper::Error(Id, TEXT("set_transform: missing args"));
 
-        FString Label = Args->GetStringField(TEXT("label"));
-        AActor* Actor = FindActorByLabel(World, Label);
-        if (!Actor)
-            return JsonHelper::Error(Id, FString::Printf(TEXT("set_transform: actor '%s' not found"), *Label));
+        FVector Location, Rotation, Scale;
+        const EVectorArg HasLocation = JsonHelper::GetVector(*Args, TEXT("location"), Location);
+        const EVectorArg HasRotation = JsonHelper::GetVector(*Args, TEXT("rotation"), Rotation);
+        const EVectorArg HasScale = JsonHelper::GetVector(*Args, TEXT("scale"), Scale);
+        if (HasLocation == EVectorArg::Invalid)
+            return JsonHelper::Error(Id, TEXT("set_transform: location must be X,Y,Z, for example 100,0,50"));
+        if (HasRotation == EVectorArg::Invalid)
+            return JsonHelper::Error(Id, TEXT("set_transform: rotation must be Pitch,Yaw,Roll, for example 0,90,0"));
+        if (HasScale == EVectorArg::Invalid)
+            return JsonHelper::Error(Id, TEXT("set_transform: scale must be X,Y,Z, for example 2,2,2"));
+        if (HasLocation == EVectorArg::Missing && HasRotation == EVectorArg::Missing && HasScale == EVectorArg::Missing)
+            return JsonHelper::Error(Id, TEXT("set_transform: give at least one of location, rotation and scale"));
 
-        FScopedTransaction Tx(NSLOCTEXT("BiomeMCP", "SetTransform", "Set Transform"));
-        Actor->Modify();
-
-        const TArray<TSharedPtr<FJsonValue>>* LocArr;
-        if (Args->TryGetArrayField(TEXT("location"), LocArr) && LocArr->Num() == 3)
-            Actor->SetActorLocation(ParseVec3FromArray(*LocArr));
-
-        const TArray<TSharedPtr<FJsonValue>>* RotArr;
-        if (Args->TryGetArrayField(TEXT("rotation"), RotArr) && RotArr->Num() == 3)
-        {
-            FRotator Rot((*RotArr)[0]->AsNumber(), (*RotArr)[1]->AsNumber(), (*RotArr)[2]->AsNumber());
-            Actor->SetActorRotation(Rot);
-        }
-
-        const TArray<TSharedPtr<FJsonValue>>* ScaleArr;
-        if (Args->TryGetArrayField(TEXT("scale"), ScaleArr) && ScaleArr->Num() == 3)
-            Actor->SetActorScale3D(ParseVec3FromArray(*ScaleArr));
-
-        return JsonHelper::Ok(Id, TEXT("ok"));
+        return EditTransform(World, Cmd, Id, Args->GetStringField(TEXT("label")),
+            NSLOCTEXT("BiomeMCP", "SetTransform", "Set Transform"), [&](AActor& Actor)
+            {
+                if (HasLocation == EVectorArg::Valid) Actor.SetActorLocation(Location);
+                if (HasRotation == EVectorArg::Valid) Actor.SetActorRotation(ToRotator(Rotation));
+                if (HasScale == EVectorArg::Valid) Actor.SetActorScale3D(Scale);
+            });
     }
 
     if (Cmd == TEXT("set_position"))
@@ -82,19 +100,14 @@ FString FTransformCommands::Handle(const FString& Cmd, const FString& Json, cons
         if (!Args.IsValid())
             return JsonHelper::Error(Id, TEXT("set_position: missing args"));
 
-        FString Label = Args->GetStringField(TEXT("label"));
-        AActor* Actor = FindActorByLabel(World, Label);
-        if (!Actor)
-            return JsonHelper::Error(Id, FString::Printf(TEXT("set_position: actor '%s' not found"), *Label));
+        FVector Location;
+        if (JsonHelper::GetVector(*Args, TEXT("location"), Location) != EVectorArg::Valid
+            && !GetAxes(*Args, TEXT("x"), TEXT("y"), TEXT("z"), Location))
+            return JsonHelper::Error(Id, TEXT("set_position: location must be X,Y,Z, for example 100,0,50"));
 
-        float X = static_cast<float>(Args->GetNumberField(TEXT("x")));
-        float Y = static_cast<float>(Args->GetNumberField(TEXT("y")));
-        float Z = static_cast<float>(Args->GetNumberField(TEXT("z")));
-
-        FScopedTransaction Tx(NSLOCTEXT("BiomeMCP", "SetPosition", "Set Position"));
-        Actor->Modify();
-        Actor->SetActorLocation(FVector(X, Y, Z));
-        return JsonHelper::Ok(Id, TEXT("ok"));
+        return EditTransform(World, Cmd, Id, Args->GetStringField(TEXT("label")),
+            NSLOCTEXT("BiomeMCP", "SetPosition", "Set Position"),
+            [&](AActor& Actor) { Actor.SetActorLocation(Location); });
     }
 
     if (Cmd == TEXT("set_rotation"))
@@ -102,19 +115,14 @@ FString FTransformCommands::Handle(const FString& Cmd, const FString& Json, cons
         if (!Args.IsValid())
             return JsonHelper::Error(Id, TEXT("set_rotation: missing args"));
 
-        FString Label = Args->GetStringField(TEXT("label"));
-        AActor* Actor = FindActorByLabel(World, Label);
-        if (!Actor)
-            return JsonHelper::Error(Id, FString::Printf(TEXT("set_rotation: actor '%s' not found"), *Label));
+        FVector Rotation;
+        if (JsonHelper::GetVector(*Args, TEXT("rotation"), Rotation) != EVectorArg::Valid
+            && !GetAxes(*Args, TEXT("pitch"), TEXT("yaw"), TEXT("roll"), Rotation))
+            return JsonHelper::Error(Id, TEXT("set_rotation: rotation must be Pitch,Yaw,Roll, for example 0,90,0"));
 
-        float Pitch = static_cast<float>(Args->GetNumberField(TEXT("pitch")));
-        float Yaw   = static_cast<float>(Args->GetNumberField(TEXT("yaw")));
-        float Roll  = static_cast<float>(Args->GetNumberField(TEXT("roll")));
-
-        FScopedTransaction Tx(NSLOCTEXT("BiomeMCP", "SetRotation", "Set Rotation"));
-        Actor->Modify();
-        Actor->SetActorRotation(FRotator(Pitch, Yaw, Roll));
-        return JsonHelper::Ok(Id, TEXT("ok"));
+        return EditTransform(World, Cmd, Id, Args->GetStringField(TEXT("label")),
+            NSLOCTEXT("BiomeMCP", "SetRotation", "Set Rotation"),
+            [&](AActor& Actor) { Actor.SetActorRotation(ToRotator(Rotation)); });
     }
 
     if (Cmd == TEXT("set_scale"))
@@ -122,19 +130,14 @@ FString FTransformCommands::Handle(const FString& Cmd, const FString& Json, cons
         if (!Args.IsValid())
             return JsonHelper::Error(Id, TEXT("set_scale: missing args"));
 
-        FString Label = Args->GetStringField(TEXT("label"));
-        AActor* Actor = FindActorByLabel(World, Label);
-        if (!Actor)
-            return JsonHelper::Error(Id, FString::Printf(TEXT("set_scale: actor '%s' not found"), *Label));
+        FVector Scale;
+        if (JsonHelper::GetVector(*Args, TEXT("scale"), Scale) != EVectorArg::Valid
+            && !GetAxes(*Args, TEXT("x"), TEXT("y"), TEXT("z"), Scale))
+            return JsonHelper::Error(Id, TEXT("set_scale: scale must be X,Y,Z, for example 2,2,2"));
 
-        float X = static_cast<float>(Args->GetNumberField(TEXT("x")));
-        float Y = static_cast<float>(Args->GetNumberField(TEXT("y")));
-        float Z = static_cast<float>(Args->GetNumberField(TEXT("z")));
-
-        FScopedTransaction Tx(NSLOCTEXT("BiomeMCP", "SetScale", "Set Scale"));
-        Actor->Modify();
-        Actor->SetActorScale3D(FVector(X, Y, Z));
-        return JsonHelper::Ok(Id, TEXT("ok"));
+        return EditTransform(World, Cmd, Id, Args->GetStringField(TEXT("label")),
+            NSLOCTEXT("BiomeMCP", "SetScale", "Set Scale"),
+            [&](AActor& Actor) { Actor.SetActorScale3D(Scale); });
     }
 
     if (Cmd == TEXT("get_spatial_context"))
