@@ -61,6 +61,10 @@ def test_both_plugin_copies_have_the_same_source():
     bundled = ROOT / "uetestproject" / "Plugins" / "BiomeMCP" / "Source"
 
     def files(root: Path) -> dict[str, bytes]:
-        return {str(path.relative_to(root)): path.read_bytes() for path in root.rglob("*") if path.is_file()}
+        return {
+            str(path.relative_to(root)): path.read_bytes()
+            for path in root.rglob("*")
+            if path.is_file() and path.name != ".DS_Store"  # written by the macOS Finder, ignored by git
+        }
 
     assert files(PLUGIN) == files(bundled)
