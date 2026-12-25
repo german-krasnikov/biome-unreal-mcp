@@ -31,14 +31,25 @@ All notable changes to biome-unreal-mcp are documented here.
 - `uebiome help` replaces `uebiome --help`.
 - `unreal-plugin/` contains all its headers, and the bundled test project has the same source.
 
+**Fixed**
+
+Build the plugin again to get these.
+
+- `create_node`, `set_world_transform`, `set_position`, `set_rotation` and `set_scale` do what the caller asks. The plugin
+  expected other argument names and answered `ok` anyway. `add_component`, `remove_component` and `get_component` failed
+  for the same reason. Arguments of older scripts still work.
+- A position, rotation or scale that is not three numbers is an error and changes nothing. Before, it was `ok`.
+- `duplicate_node` applied rotation and scale twice. It now copies like the editor, and every copy gets its own label.
+- `create_node` refuses an unknown class. Before, it made an empty actor and answered `ok`. It also refuses a label that is
+  in use, which could stop the editor.
+- `create_node` with the class `Actor` gives the actor a root, so it can be moved.
+- `add_component` attaches the component to the actor instead of leaving it at the world origin.
+- The summary of `load_level` says that unsaved changes are lost.
+
 **Known limitations**
 
-- `create_node`, `set_world_transform`, `set_position`, `set_rotation` and `set_scale` report success without doing
-  what the caller asked, because the plugin reads other argument names. `add_component`, `remove_component` and
-  `get_component` fail for the same reason.
-- `duplicate_node` applies the rotation and scale of the original twice and reports success.
-- `load_level` does not save the current level, although its summary says so.
 - The file tools can reach paths outside the project folder.
+- `set_node_property` and `set_component_property` answer `ok` even if Unreal cannot read the value.
 
 ### Server internals
 

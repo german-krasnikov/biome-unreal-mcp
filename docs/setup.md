@@ -103,20 +103,18 @@ The same tools work in the terminal, for example
 `uv run --locked uebiome get_actor label=Lamp`. `uebiome help` lists the
 commands; `--help` does not work without a command.
 
-### Tools to keep the client away from
+### Create and move actors
 
-[Six tools](#current-limitations) report success and do the wrong thing. Put this
-into the client's instructions, for example `CLAUDE.md`:
-
-```text
-Do not use create_node, duplicate_node, set_world_transform, set_position,
-set_rotation or set_scale, not even in execute_batch: they report success
-and do the wrong thing. After an edit, read the actor back with get_actor.
-```
-
-An instruction is a request, not a lock. A rule that blocks single tools is not
-enough either: `execute_batch` and, in the compact profile, `edit_game_tool` still
-run the six.
+- A position, rotation or scale is one text with three numbers: `X,Y,Z`, or
+  `Pitch,Yaw,Roll` for a rotation. Anything else is refused and changes nothing.
+- `create_node` takes a class name without its `A`, for example `PointLight`. A
+  Blueprint needs its class name with `_C`, and Unreal must have loaded it.
+- Labels must be free: `create_node` and `duplicate_node` refuse one that is in
+  use. Leave the label empty and the reply contains the one Unreal chose.
+- `duplicate_node` works like **Edit > Duplicate** with an offset. The copy of an
+  attached actor stays attached.
+- `add_component` takes a class name without its `U`, for example
+  `PointLightComponent`, and attaches the component to the actor's root.
 
 ### Read large levels
 
@@ -159,11 +157,11 @@ print(send("create_actor", label="Mark", class_name="TargetPoint"))
 print(send("set_transform", label="Mark", rotation=[0, 45, 0]))
 ```
 
-- A name already in use can crash the editor.
-- `set_position` and `set_scale` take `x`, `y`, `z`. `set_rotation` takes `pitch`,
-  `yaw`, `roll`. All three use 0 for a missing value and still answer `ok`.
-- `set_transform` needs three numbers per list. With any other length it changes
-  nothing and still answers `ok`.
+- The arguments are the ones in the [catalog source](https://github.com/german-krasnikov/biome-unreal-mcp/blob/master/dsl/unreal-tools.biome).
+  Three numbers can be a list, as above, or a text such as `"0,45,0"`.
+- Older scripts keep working: `class_name` for `actor_class`, `component_type` for
+  `component_class`, `component_name` for `comp_name`, `x`, `y`, `z` in
+  `set_position` and `set_scale`, and `pitch`, `yaw`, `roll` in `set_rotation`.
 
 ## Architecture
 
@@ -178,7 +176,7 @@ workers handle `ping` directly. Other commands are queued for the game thread.
 
 Scripts use the plugin's command names, such as `create_actor`. The Python
 package publishes the names in the [catalog](tools.md), such as `create_node`,
-and translates them. It does not translate argument names or types.
+and translates them. The arguments are the same on both routes.
 
 The plugin tries port `9800` first by default and scans for an available port
 if needed. The Python bridge reads `UNREAL_MCP_HOST` (default `127.0.0.1`),
@@ -189,28 +187,15 @@ answers.
 
 ## Current limitations
 
-- **Six tools report success and do the wrong thing.** For the first five, the
-  server sends the catalog's arguments and the plugin reads other ones.
-
-  | Tool | What happens in the level |
-  |---|---|
-  | `create_node` | A plain `Actor` at 0,0,0, whatever class and location you sent |
-  | `set_world_transform` | Nothing moves |
-  | `set_position` | The actor moves to 0,0,0 |
-  | `set_rotation` | The rotation becomes 0,0,0 |
-  | `set_scale` | The scale becomes 0,0,0 |
-  | `duplicate_node` | The copy gets the original's rotation and scale twice: 45° becomes 90°, scale 2 becomes 4 |
-
-  The last row is read from the plugin and engine source, for actors that are not
-  attached to another one. Scripts can use the plugin's own arguments for the
-  other five, as `scene-workflow.py` does.
-- `add_component`, `remove_component` and `get_component` fail with an error for
-  the same reason.
-- Some summaries promise more than the plugin does. `load_level` does not save
-  the current level first. `screenshot` returns the path of a file, not an
-  image. `play_timeline` and `stop_timeline` do nothing. `get_compile_status`
-  always reports 0 errors. `run_tests_wait` does not wait, and `get_test_run`
-  always says `complete`.
+- `set_node_property` and `set_component_property` answer `ok` even if Unreal
+  cannot read the value. Read it back.
+- Some summaries promise more than the plugin does. `screenshot` returns the path
+  of a file, not an image. `play_timeline` and `stop_timeline` do nothing.
+  `get_compile_status` always reports 0 errors. `run_tests_wait` does not wait,
+  and `get_test_run` always says `complete`.
+- `load_level` drops unsaved changes in the current level. Save it first.
+- Most tools find an actor by its label. If two actors share one, the first match
+  is used.
 - Any local program can use the port. There is no login. The security level and
   the tool categories in Project Settings are stored but not enforced.
 - `read_file` and `write_file` accept `..` in a path, and `list_dir` and
@@ -219,8 +204,9 @@ answers.
   does the same and puts a backslash before quotes, so do not write its text back
   with `write_file`.
 - `undo` reverts the editor's last step, whoever made it.
-- The server and the command line were run against a stand-in for the editor's
-  port. No run with Unreal is recorded for them.
+- Automated tests in Unreal Engine 5.8.4 cover creating, moving and copying
+  actors, components, batches, undo, tree reads and the reference checks, without
+  an editor window. The other tools have no such test.
 
 ## Generated sources
 

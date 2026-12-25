@@ -1,4 +1,5 @@
 """Check that actor and component edits do what they report, against a scene dump the plugin does not write."""
+
 import json
 from pathlib import Path
 
@@ -40,8 +41,12 @@ async def check_edits(bridge, project: Path) -> None:
     def parts(row: dict) -> list[tuple]:
         """Component names, classes, parents and distances from the actor, comparable between two actors."""
         return sorted(
-            (c["name"], c["class"], c["parent"].replace(row["label"] + ".", "own."),
-             [round(a - b, 2) + 0 for a, b in zip(c["location"], row["location"], strict=True)])
+            (
+                c["name"],
+                c["class"],
+                c["parent"].replace(row["label"] + ".", "own."),
+                [round(a - b, 2) + 0 for a, b in zip(c["location"], row["location"], strict=True)],
+            )
             for c in row.get("components", [])
         )
 
@@ -52,6 +57,7 @@ async def check_edits(bridge, project: Path) -> None:
         )
 
     async with Client(server.mcp) as client:
+
         async def call(name: str, **args) -> tuple[bool, str]:
             result = await client.call_tool(name, args, raise_on_error=False)
             return not result.is_error, result.content[0].text
@@ -64,8 +70,11 @@ async def check_edits(bridge, project: Path) -> None:
         async def undone(name: str, before: dict) -> None:
             ok, text = await call("undo")
             after = await scene()
-            changed = {label: (before.get(label), after.get(label)) for label in before.keys() | after.keys()
-                       if before.get(label) != after.get(label)}
+            changed = {
+                label: (before.get(label), after.get(label))
+                for label in before.keys() | after.keys()
+                if before.get(label) != after.get(label)
+            }
             check(name, ok and not changed, (text, changed))
 
         await console("EditFixture.Create")
@@ -74,28 +83,52 @@ async def check_edits(bridge, project: Path) -> None:
         empty = await scene()
         ok, text = await call("create_node", actor_class="PointLight", label="Edit_Light", location="100, 50,25.5")
         row = await actor("Edit_Light")
-        check("create_node uses class and location",
-              ok and text == "Edit_Light" and row.get("class") == "PointLight" and at(row, location=(100, 50, 25.5)),
-              (text, row))
+        check(
+            "create_node uses class and location",
+            ok and text == "Edit_Light" and row.get("class") == "PointLight" and at(row, location=(100, 50, 25.5)),
+            (text, row),
+        )
         await undone("undo removes the created actor", empty)
         ok, text = await call("create_node", actor_class="Actor", label="Edit_Empty", location="7,8,9")
         check("create_node places a plain Actor", ok and at(await actor("Edit_Empty"), location=(7, 8, 9)), text)
         await call("set_position", label="Edit_Empty", location="1,2,3")
-        check("a plain Actor can be moved", at(await actor("Edit_Empty"), location=(1, 2, 3)), await actor("Edit_Empty"))
+        check(
+            "a plain Actor can be moved", at(await actor("Edit_Empty"), location=(1, 2, 3)), await actor("Edit_Empty")
+        )
         labels = [(await call("create_node", actor_class="PointLight"))[1] for _ in range(2)]
         found = [(await call("get_actor", label=label))[1] for label in labels if label]
-        check("create_node without a label returns two usable labels",
-              len(set(labels)) == 2 and len(found) == 2 and all("Class:PointLight" in text for text in found), (labels, found))
-        ok, text = await call("create_node", actor_class="EditFixtureBlueprint_C", label="Edit_Blueprint", location="11,12,13")
+        check(
+            "create_node without a label returns two usable labels",
+            len(set(labels)) == 2 and len(found) == 2 and all("Class:PointLight" in text for text in found),
+            (labels, found),
+        )
+        ok, text = await call(
+            "create_node", actor_class="EditFixtureBlueprint_C", label="Edit_Blueprint", location="11,12,13"
+        )
         row = await actor("Edit_Blueprint")
-        check("create_node places a Blueprint actor",
-              ok and at(row, location=(11, 12, 13)) and any(c["name"] == "Glow" for c in row["components"]), (text, row))
-        await refused("create_node refuses an unknown class", "create_node", "NoSuchClass",
-                      actor_class="NoSuchClass", label="Edit_Unknown")
-        await refused("create_node refuses an abstract class", "create_node", "Light",
-                      actor_class="Light", label="Edit_Abstract")
-        await refused("create_node refuses two coordinates", "create_node", "location",
-                      actor_class="PointLight", label="Edit_Two", location="1,2")
+        check(
+            "create_node places a Blueprint actor",
+            ok and at(row, location=(11, 12, 13)) and any(c["name"] == "Glow" for c in row["components"]),
+            (text, row),
+        )
+        await refused(
+            "create_node refuses an unknown class",
+            "create_node",
+            "NoSuchClass",
+            actor_class="NoSuchClass",
+            label="Edit_Unknown",
+        )
+        await refused(
+            "create_node refuses an abstract class", "create_node", "Light", actor_class="Light", label="Edit_Abstract"
+        )
+        await refused(
+            "create_node refuses two coordinates",
+            "create_node",
+            "location",
+            actor_class="PointLight",
+            label="Edit_Two",
+            location="1,2",
+        )
 
         # set_position, set_rotation, set_scale
         await call("create_node", actor_class="PointLight", label="Edit_Move")
@@ -115,30 +148,53 @@ async def check_edits(bridge, project: Path) -> None:
         check("three undos restore the start", await scene() == start, await actor("Edit_Move"))
 
         # set_world_transform
-        ok, text = await call("set_world_transform", label="Edit_Move", location="1,2,3", rotation="0,45,0", scale="2,2,2")
+        ok, text = await call(
+            "set_world_transform", label="Edit_Move", location="1,2,3", rotation="0,45,0", scale="2,2,2"
+        )
         row = await actor("Edit_Move")
-        check("set_world_transform sets all three",
-              ok and at(row, location=(1, 2, 3), rotation=(0, 45, 0), scale=(2, 2, 2)), (text, row))
+        check(
+            "set_world_transform sets all three",
+            ok and at(row, location=(1, 2, 3), rotation=(0, 45, 0), scale=(2, 2, 2)),
+            (text, row),
+        )
         ok, text = await call("set_world_transform", label="Edit_Move", rotation="0,10,0")
         row = await actor("Edit_Move")
-        check("set_world_transform keeps what is not given",
-              ok and at(row, location=(1, 2, 3), rotation=(0, 10, 0), scale=(2, 2, 2)), (text, row))
-        await refused("set_world_transform changes nothing if one value is wrong", "set_world_transform", "scale",
-                      label="Edit_Move", location="9,9,9", scale="2,2")
+        check(
+            "set_world_transform keeps what is not given",
+            ok and at(row, location=(1, 2, 3), rotation=(0, 10, 0), scale=(2, 2, 2)),
+            (text, row),
+        )
+        await refused(
+            "set_world_transform changes nothing if one value is wrong",
+            "set_world_transform",
+            "scale",
+            label="Edit_Move",
+            location="9,9,9",
+            scale="2,2",
+        )
         await refused("set_world_transform needs a value", "set_world_transform", "location", label="Edit_Move")
 
-        ok, text = await call("set_world_transform", label="Edit_Child", location="1,2,3", rotation="0,15,0", scale="2,2,2")
+        ok, text = await call(
+            "set_world_transform", label="Edit_Child", location="1,2,3", rotation="0,15,0", scale="2,2,2"
+        )
         row = await actor("Edit_Child")
-        check("set_world_transform uses world space for an attached actor",
-              ok and row.get("parent") == "Edit_Parent" and at(row, location=(1, 2, 3), rotation=(0, 15, 0), scale=(2, 2, 2)),
-              (text, row))
+        check(
+            "set_world_transform uses world space for an attached actor",
+            ok
+            and row.get("parent") == "Edit_Parent"
+            and at(row, location=(1, 2, 3), rotation=(0, 15, 0), scale=(2, 2, 2)),
+            (text, row),
+        )
         await call("undo")
 
         # The same commands from a script on the port
         response = await bridge.send("create_actor", {"class_name": "TargetPoint", "label": "Edit_Script"})
         row = await actor("Edit_Script")
-        check("script: create_actor", response["ok"] and row.get("class") == "TargetPoint" and at(row, location=(0, 0, 0)),
-              (response, row))
+        check(
+            "script: create_actor",
+            response["ok"] and row.get("class") == "TargetPoint" and at(row, location=(0, 0, 0)),
+            (response, row),
+        )
         for cmd, args, key, values in (
             ("set_transform", {"location": [4, 5, 6]}, "location", (4, 5, 6)),
             ("set_position", {"x": 7, "y": 8, "z": 9}, "location", (7, 8, 9)),
@@ -158,68 +214,129 @@ async def check_edits(bridge, project: Path) -> None:
         source = before["Edit_Source"][0]
         ok, text = await call("duplicate_node", label="Edit_Source", new_label="Edit_Copy", offset="0,0,100")
         copy = await actor("Edit_Copy")
-        check("duplicate_node keeps rotation and scale",
-              ok and at(copy, location=(100, 0, 100), rotation=(0, 45, 0), scale=(2, 2, 2)), (text, copy))
-        check("duplicate_node copies the components", len(parts(source)) > 1 and parts(copy) == parts(source),
-              (parts(source), parts(copy)))
+        check(
+            "duplicate_node keeps rotation and scale",
+            ok and at(copy, location=(100, 0, 100), rotation=(0, 45, 0), scale=(2, 2, 2)),
+            (text, copy),
+        )
+        check(
+            "duplicate_node copies the components",
+            len(parts(source)) > 1 and parts(copy) == parts(source),
+            (parts(source), parts(copy)),
+        )
         await undone("undo removes the copy", before)
         ok, text = await call("duplicate_node", label="Edit_Child", new_label="Edit_ChildCopy", offset="10,0,0")
         copy = await actor("Edit_ChildCopy")
-        check("duplicate_node copies an attached actor",
-              ok and at(copy, location=(60, 600, 20), rotation=(0, 30, 0), scale=(1.5, 1.5, 1.5)), (text, copy))
+        check(
+            "duplicate_node copies an attached actor",
+            ok and at(copy, location=(60, 600, 20), rotation=(0, 30, 0), scale=(1.5, 1.5, 1.5)),
+            (text, copy),
+        )
         check("the copy keeps the parent", copy.get("parent") == "Edit_Parent", copy)
         await call("set_world_transform", label="Edit_Blueprint", rotation="0,45,0", scale="2,2,2")
         ok, text = await call("duplicate_node", label="Edit_Blueprint", new_label="Edit_BlueprintCopy", offset="1,0,0")
         copy = await actor("Edit_BlueprintCopy")
-        check("duplicate_node copies a Blueprint actor",
-              ok and at(copy, location=(12, 12, 13), rotation=(0, 45, 0), scale=(2, 2, 2))
-              and parts(copy) == parts(await actor("Edit_Blueprint")), (text, copy))
+        check(
+            "duplicate_node copies a Blueprint actor",
+            ok
+            and at(copy, location=(12, 12, 13), rotation=(0, 45, 0), scale=(2, 2, 2))
+            and parts(copy) == parts(await actor("Edit_Blueprint")),
+            (text, copy),
+        )
         replies = [(await call("duplicate_node", label="Edit_Source"))[1] for _ in range(2)]
         copies = [await actor(reply.partition(":")[2]) for reply in replies]
-        check("duplicate_node gives each copy its own label",
-              len(set(replies)) == 2 and all(at(copy, location=(100, 0, 100)) for copy in copies), (replies, copies))
-        await refused("duplicate_node refuses a bad offset", "duplicate_node", "offset", label="Edit_Source", offset="5")
-        await refused("duplicate_node refuses a label in use", "duplicate_node", "Edit_Move",
-                      label="Edit_Source", new_label="Edit_Move")
+        check(
+            "duplicate_node gives each copy its own label",
+            len(set(replies)) == 2 and all(at(copy, location=(100, 0, 100)) for copy in copies),
+            (replies, copies),
+        )
+        await refused(
+            "duplicate_node refuses a bad offset", "duplicate_node", "offset", label="Edit_Source", offset="5"
+        )
+        await refused(
+            "duplicate_node refuses a label in use",
+            "duplicate_node",
+            "Edit_Move",
+            label="Edit_Source",
+            new_label="Edit_Move",
+        )
 
         # add_component, get_component, remove_component
         before = await scene()
         await call("set_position", label="Edit_Move", location="300,0,0")
-        ok, text = await call("add_component", label="Edit_Move", component_class="PointLightComponent", comp_name="Bulb")
+        ok, text = await call(
+            "add_component", label="Edit_Move", component_class="PointLightComponent", comp_name="Bulb"
+        )
         bulb = next((c for c in (await actor("Edit_Move")).get("components", []) if c["name"] == "Bulb"), {})
-        check("add_component adds a named component on the actor",
-              ok and text == "Bulb" and bulb.get("class") == "PointLightComponent" and bool(bulb.get("parent"))
-              and at(bulb, location=(300, 0, 0)), (text, bulb))
+        check(
+            "add_component adds a named component on the actor",
+            ok
+            and text == "Bulb"
+            and bulb.get("class") == "PointLightComponent"
+            and bool(bulb.get("parent"))
+            and at(bulb, location=(300, 0, 0)),
+            (text, bulb),
+        )
         ok, text = await call("get_component", label="Edit_Move", comp_name="Bulb")
         check("get_component reads it", ok and "Intensity:" in text, text[:200])
-        await refused("add_component refuses a name in use", "add_component", "Bulb",
-                      label="Edit_Move", component_class="PointLightComponent", comp_name="Bulb")
-        await refused("add_component refuses an abstract class", "add_component", "LightComponent",
-                      label="Edit_Move", component_class="LightComponent")
+        await refused(
+            "add_component refuses a name in use",
+            "add_component",
+            "Bulb",
+            label="Edit_Move",
+            component_class="PointLightComponent",
+            comp_name="Bulb",
+        )
+        await refused(
+            "add_component refuses an abstract class",
+            "add_component",
+            "LightComponent",
+            label="Edit_Move",
+            component_class="LightComponent",
+        )
         with_bulb = await scene()
         ok, text = await call("remove_component", label="Edit_Move", comp_name="Bulb")
         names = [c["name"] for c in (await actor("Edit_Move")).get("components", [])]
         check("remove_component removes it", ok and names and "Bulb" not in names, (text, names))
-        await refused("add_component refuses the name of a removed component", "add_component", "another name",
-                      label="Edit_Move", component_class="PointLightComponent", comp_name="Bulb")
+        await refused(
+            "add_component refuses the name of a removed component",
+            "add_component",
+            "another name",
+            label="Edit_Move",
+            component_class="PointLightComponent",
+            comp_name="Bulb",
+        )
         await undone("undo restores the component", with_bulb)
         await call("undo")
         await undone("undo removes the added component", before)
 
         # The same tools inside a batch
         before = await scene()
-        ok, text = await call("execute_batch", commands=json.dumps([
-            {"cmd": "create_node", "args": {"actor_class": "PointLight", "label": "Edit_Batch", "location": "1,1,1"}},
-            {"cmd": "set_position", "args": {"label": "Edit_Batch", "location": "5,6,7"}},
-            {"cmd": "set_scale", "args": {"label": "Edit_Batch", "scale": "2,2,2"}},
-        ]))
+        ok, text = await call(
+            "execute_batch",
+            commands=json.dumps(
+                [
+                    {
+                        "cmd": "create_node",
+                        "args": {"actor_class": "PointLight", "label": "Edit_Batch", "location": "1,1,1"},
+                    },
+                    {"cmd": "set_position", "args": {"label": "Edit_Batch", "location": "5,6,7"}},
+                    {"cmd": "set_scale", "args": {"label": "Edit_Batch", "scale": "2,2,2"}},
+                ]
+            ),
+        )
         row = await actor("Edit_Batch")
         check("execute_batch applies three edits", ok and at(row, location=(5, 6, 7), scale=(2, 2, 2)), (text, row))
         await undone("one undo reverts the batch", before)
 
         # Last: Unreal stops the editor when an object name is already in use.
-        await refused("create_node refuses a label in use", "create_node", "Edit_Move",
-                      actor_class="PointLight", label="Edit_Move")
+        await refused(
+            "create_node refuses a label in use",
+            "create_node",
+            "Edit_Move",
+            actor_class="PointLight",
+            label="Edit_Move",
+        )
         ok, text = await call("get_version")
         check("the editor still answers", ok, text)
 

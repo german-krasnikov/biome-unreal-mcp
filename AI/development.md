@@ -20,7 +20,7 @@ uv sync --locked
 uv run --locked python -m pytest tests -q
 ```
 
-The result is **332 passed, 7 skipped**. The seven need the DSL compiler; with it the result is 339 passed.
+The result is **334 passed, 7 skipped**. The seven need the DSL compiler; with it the result is 341 passed.
 
 From the repository root:
 
@@ -31,9 +31,24 @@ python3 dsl/check_content_lock.py
 
 Expect `All checks passed!` and `Verified 20 committed DSL sources and outputs.`
 
-The tests cover framing, connection and reconnection against a mock server, public names, batch translation, server registration and the generated tables. They do not compare the arguments with the plugin.
+The tests cover framing, connection and reconnection against a mock server, public names, batch translation, server registration and the generated tables. `test_plugin_contract.py` compares the catalog's arguments with the handlers and the two plugin copies with each other. No offline test runs C++.
 
-Two live suites build a temporary project from `unreal-plugin/` and start an editor on macOS: `server/tests/live_reference/run.py` and [`server/tests/live_niagara/`](../server/tests/live_niagara/README.md). The repository holds no recorded result of them.
+### Test in Unreal
+
+From `server/`, on macOS with Unreal Engine 5.8 and Xcode. No editor window opens:
+
+```sh
+uv run --locked python tests/live_reference/run.py --engine "/path/to/UE_5.8"
+```
+
+It builds a temporary project from `unreal-plugin/`, starts it on a free port and stops it at the end. The last line is `edits: 62 checks passed, 0 failed`. On December 25, 2026 this took about two minutes with Unreal Engine 5.8.4.
+
+- `run.py`: reference checks. `tree_cases.py`: bounded tree reads and `rename_node`.
+- `edit_cases.py`: create, move, turn, scale, copy, components, batch and undo. `EditFixture.cpp` dumps the scene without the plugin, so a handler cannot confirm its own mistake. Add a case there when you change a handler.
+
+[`server/tests/live_niagara/`](../server/tests/live_niagara/README.md) is a second suite for the particle tools. It needs rendering. The repository holds no recorded result of it.
+
+If the editor crashes, Unreal sends Epic a crash report on its own in unattended mode. To prevent that, set `bSendUnattendedBugReports=False` under `[/Script/UnrealEd.CrashReportsPrivacySettings]` in Unreal's `EditorSettings.ini`.
 
 ## Generator
 
@@ -89,9 +104,9 @@ Without `--no-restart` the script also kills and restarts the test editor. To co
 rsync -a --delete unreal-plugin/Source/ uetestproject/Plugins/BiomeMCP/Source/
 ```
 
-`diff -rq unreal-plugin uetestproject/Plugins/BiomeMCP` must name nothing but the bundled `README.md`. No test checks this.
+`diff -rq unreal-plugin uetestproject/Plugins/BiomeMCP` must name nothing but the bundled `README.md`. `test_plugin_contract.py` compares the sources.
 
-The build command alone is in the [setup guide](../docs/setup.md). It has not been verified from a fresh clone. Windows and Linux steps are not documented.
+The build command alone is in the [setup guide](../docs/setup.md). On December 25, 2026 it and the scene steps ran from a fresh clone on an Apple Silicon Mac. Windows and Linux steps are not documented.
 
 ## Documentation build
 

@@ -1,4 +1,5 @@
 """The plugin has to read the arguments that the catalog offers, by the same names. No Unreal needed."""
+
 import re
 from pathlib import Path
 

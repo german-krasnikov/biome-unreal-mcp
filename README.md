@@ -2,7 +2,7 @@
 
 **Place actors in an open Unreal level by script, then read their positions back.**
 
-Experimental · Unreal Engine 5.8 · macOS build steps only · from a script, a terminal or an MCP client such as Claude Code, [with gaps](#connect-an-mcp-client) · runs on your machine · free, MIT license
+Experimental · Unreal Engine 5.8 · macOS build steps only · from a script, a terminal or [an MCP client such as Claude Code](#connect-an-mcp-client) · runs on your machine · free, MIT license
 
 [![Illustration of a theatre stage with a red curtain, a microphone and a stool under one lit bulb. Tags show the positions read back from Unreal: opening mark 150,-100,120, exit mark 450,100,120 and stage light 300,0,280. Below: 3/3 staged actors verified.](docs/assets/film.svg)](docs/claude-code.md)
 
@@ -10,9 +10,9 @@ Illustration of a recorded run in Unreal Engine 5.8.4. Claude Code ran a prepare
 
 **[Quick start](#quick-start)** · [Docs](https://german-krasnikov.github.io/biome-unreal-mcp/) · [Play an Unreal browser demo](https://german-krasnikov.github.io/biome-html/unreal/)
 
-A C++ plugin inside Unreal Editor takes commands from a Python script. Its `ok` does not prove that the actor moved, so the script asks for the actor again and compares the position.
+A C++ plugin inside Unreal Editor takes commands from a Python script. Its `ok` only says that Unreal took the command, so the script asks for the actor again and compares the position.
 
-Looking for an Unreal Engine MCP server? This one [connects your AI client](#connect-an-mcp-client) to the open editor, with [six tools to avoid](#connect-an-mcp-client). Place actors by script.
+Looking for an Unreal Engine MCP server? This one [connects your AI client](#connect-an-mcp-client) to the open editor. It can create, move and copy actors, and undo the last step.
 
 ## Quick Start
 
@@ -40,7 +40,7 @@ Shows 107 tools. Use --ns, --effect, --grep to narrow.
 
 ### 2. Place two marks and a light in Unreal
 
-You need Unreal Engine 5.8, Xcode and `python3`, with no Python packages. The build steps are for macOS, and we have not repeated them from a fresh clone for this page. The scene commands were recorded with Unreal Engine 5.8.4 and an earlier version of the plugin.
+You need Unreal Engine 5.8, Xcode and `python3`, with no Python packages. The build steps are for macOS. On December 25, 2026 we ran them and the scene commands from a fresh clone, on an Apple Silicon Mac with Unreal Engine 5.8.4 and no editor window.
 
 Stay in the bundled `uetestproject`. The demo script refuses any other project.
 
@@ -71,7 +71,7 @@ python3 docs/editor-probe.py ping
 
 **If you see `Connection refused`**, the editor is not open yet, or the log shows another port. Add `--port` with that number to this command and the ones below.
 
-**Run the scene steps**, each one once per level. Creating an actor with a name that is already in use can crash the editor.
+**Run the scene steps**, each one once per level. `start`, `exit` and `light` stop with an error if their actor already exists.
 
 ```sh
 python3 docs/scene-workflow.py start
@@ -94,7 +94,7 @@ Two target points and a point light now stand in your level. The curtain and the
 
 ## “ok” Is Not a Position
 
-When you move an actor with `set_transform`, the plugin answers `ok`. Send two coordinates instead of three, and it moves nothing and still answers `ok`. So the script asks Unreal for the actor again, and stops if the answer is wrong:
+When you move an actor with `set_transform`, the plugin answers `ok`. That tells you that Unreal took the command, not where the actor stands: another actor may have the same label, or your number may be wrong. So the script asks Unreal for the actor again, and stops if the answer is wrong:
 
 ```python
 def check(label, cls, position):
@@ -126,11 +126,11 @@ print(send("set_transform", label=light, location=[300, 0, 200]))
 print(send("get_actor", label=light))
 ```
 
-Change `9800` if your log shows another port. The first reply is only `ok`. The second one has the position to check. We ran this file against a stand-in server, not in Unreal.
+Change `9800` if your log shows another port. The first reply is only `ok`. The second one has the position to check.
 
 To see up to 100 actors in the level, run `python3 docs/editor-probe.py get_scene_tree`.
 
-**Check names before you send other commands.** On this port the plugin has its own names: `create_actor` here is `create_node` in the [catalog](docs/tools.md). The `CMD` lines in the [tool source](dsl/unreal-tools.biome) give the pairs, and the [plugin source](unreal-plugin/Source/BiomeMCP/Private/Commands) has the arguments. The setup guide has [another example and three traps](docs/setup.md#send-commands-from-a-script).
+**Check names before you send other commands.** On this port the plugin has its own names: `create_actor` here is `create_node` in the [catalog](docs/tools.md). The `CMD` lines in the [tool source](dsl/unreal-tools.biome) give the pairs, and the `ARG` lines give the arguments. The setup guide has [another example](docs/setup.md#send-commands-from-a-script).
 
 ## Connect an MCP Client
 
@@ -142,24 +142,19 @@ claude mcp add --scope user biome-unreal -- "$PWD/.venv/bin/uebiome" serve
 
 For another client, paste the JSON that `uv run --locked uebiome configure` prints. The client gets all 107 tools. Add `--profile compact` to the arguments and it gets four: search, help, read and edit. If your log shows another port than 9800, [set it for the client](docs/setup.md#connect-an-mcp-client).
 
-Then ask: *List the actors in the open level.*
+Then ask: *Add a point light called Lamp at 300,0,280, then read its position back.*
 
 | Ask for | Tools |
 |---|---|
 | Read the level | `get_scene_tree`, `find_nodes`, `get_actor` |
-| Rename or delete an actor | `rename_node`, `delete_node` |
+| Create, copy, rename or delete an actor | `create_node`, `duplicate_node`, `rename_node`, `delete_node` |
+| Move, turn or scale it | `set_position`, `set_rotation`, `set_scale`, `set_world_transform` |
+| Add a component to it | `add_component`, `list_components` |
 | Swap a material, compile a Blueprint | `assign_material`, `compile_bp` |
 | Send several commands at once | `execute_batch` |
+| Take back the last step | `undo` |
 
-**Six tools report success and do the wrong thing.** `create_node` makes an empty actor at 0,0,0. `set_world_transform` moves nothing. `set_position`, `set_rotation` and `set_scale` write zeros. `duplicate_node` applies rotation and scale twice. Paste this into your client's instructions, for example `CLAUDE.md`:
-
-```text
-Do not use create_node, duplicate_node, set_world_transform, set_position,
-set_rotation or set_scale, not even in execute_batch: they report success
-and do the wrong thing. After an edit, read the actor back with get_actor.
-```
-
-Claude Code connected to this server, and a test client ran tools through it, both with a stand-in for the editor's port. We have not tried it with Unreal.
+We ran the server with a test client and Unreal Engine 5.8.4: it created a light, moved it, read it back and undid the move. From Claude Code we tested only the connection.
 
 ## How It Works
 
@@ -174,11 +169,11 @@ An MCP client reaches the same plugin through a local Python server.
 ## Limits and Safety
 
 - **Project.** Start with the bundled `uetestproject`. [Adding the plugin to your own C++ project](docs/setup.md#use-your-own-project) is untested.
-- **MCP.** Besides [the six above](#connect-an-mcp-client), three component tools fail with an error. [Details](docs/setup.md#current-limitations).
+- **MCP.** Some tools do less than their summary says. `play_timeline` and `stop_timeline`, for example, do nothing. [Details](docs/setup.md#current-limitations).
 - **Access.** The plugin listens only on `127.0.0.1`, without a login. Any program on your machine can send commands, including console commands. The file tools can read and write outside the project folder.
-- **Unsaved work.** `load_level` opens another level without saving the current one, although the catalog says it saves first.
+- **Unsaved work.** `load_level` opens another level and drops unsaved changes in the current one.
 - **Saving.** The demo never saves. `save_level`, `import_asset`, `delete_asset`, `write_file` and `set_project_setting` change files on disk.
-- **Undo.** Actor, transform and batch edits are marked for Unreal's Undo. The `undo` tool reverts the editor's last step, which can be one you made by hand. We have not tested this in Unreal.
+- **Undo.** The `undo` tool reverts the editor's last step, which can be one you made by hand. We tested it after creating, moving and copying an actor, after component edits and after a batch.
 - **Status.** Version 0.1.0, no packaged release.
 
 ## When Another Tool Fits Better

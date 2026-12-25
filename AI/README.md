@@ -7,11 +7,10 @@ A DSL generates the tool catalog, the server's tool functions and the plugin's c
 ## State at this commit
 
 - **The plugin routes all 107 catalog tools.** The generated router is the live one.
-- **Eight tools do not work through MCP or `uebiome`.** The catalog and the plugin disagree on argument names. Five of them report success anyway. See [the table](architecture.md#where-the-catalog-and-the-plugin-disagree).
-- **`duplicate_node` makes a wrong copy** of a rotated or scaled actor on every route and reports success. See [why](architecture.md#ok-does-not-prove-the-change).
+- **The catalog and the plugin use the same argument names.** `server/tests/test_plugin_contract.py` compares them and lists nine arguments that the plugin [still ignores](architecture.md#arguments-the-plugin-ignores).
 - **Both plugin copies have the same source.** Edit `unreal-plugin/`, then sync the bundled one.
-- **The Python side is tested offline.** It ran over stdio against a stand-in for the editor's port.
-- **No editor run is recorded for the MCP route.** The recorded editor calls in [claude-code.md](../docs/claude-code.md) and [cli-gallery.md](../docs/cli-gallery.md) used scripts and an earlier plugin. Editor behaviour in this folder is read from source, and the plugin was not built for it.
+- **Some tools are tested in Unreal.** [`live_reference/run.py`](development.md#test-in-unreal) builds the plugin, starts Unreal Engine 5.8.4 without a window and checks tree reads, reference checks and edits. CI does not run it.
+- **Everything else about the editor is read from source.** The recorded calls in [claude-code.md](../docs/claude-code.md) and [cli-gallery.md](../docs/cli-gallery.md) used an earlier plugin.
 
 Details and source references: [architecture.md](architecture.md).
 
@@ -70,7 +69,7 @@ Tests, lint, generation, plugin sync and the documentation build: [development.m
 
 ## Safety
 
-- Work on the disposable `uetestproject`, not on a project you care about. `load_level` drops unsaved changes, and creating an actor with a name already in use, including by a renamed actor, can crash the editor.
+- Work on the disposable `uetestproject`, not on a project you care about. `load_level` drops unsaved changes.
 - `uebiome` commands and the MCP server talk to whatever listens on `UNREAL_MCP_PORT`. Set that variable to a free port for offline work, but not for the tests: `test_constants.py` checks the default.
 - `scripts/sync_plugin.sh` without `--no-restart` kills and restarts the test editor.
 - Do not run `scripts/test_live_tools.py`. It sends every catalog name to port 9800 without arguments, `save_level` and `execute_batch` included. The plugin does not know 35 of the names.
@@ -78,6 +77,6 @@ Tests, lint, generation, plugin sync and the documentation build: [development.m
 
 ## Files in this folder
 
-- [architecture.md](architecture.md): routes, request flow, argument mismatches, invariants, extension points.
+- [architecture.md](architecture.md): routes, request flow, arguments, invariants, extension points.
 - [development.md](development.md): change and verify, tests, CI, generator, plugin copies, recording evidence.
 - [Tool catalog](../docs/tools.md): public names, effects and summaries. It describes interfaces, not working behaviour.

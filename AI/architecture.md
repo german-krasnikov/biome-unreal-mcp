@@ -10,7 +10,7 @@ Short paths used below:
 | Route | Path | Names | Status |
 | --- | --- | --- | --- |
 | Framed TCP | `docs/editor-probe.py`, `docs/scene-workflow.py` → plugin | Plugin commands | [Recorded](../docs/claude-code.md) in Unreal with an earlier plugin |
-| MCP stdio (`uebiome serve`) | `py/server.py` → `py/tools/_generated_server.py` → `py/public_commands.py` → `py/bridge/` → plugin | Public tools | Works against a stand-in. [Eight tools](#where-the-catalog-and-the-plugin-disagree) have wrong arguments |
+| MCP stdio (`uebiome serve`) | `py/server.py` → `py/tools/_generated_server.py` → `py/public_commands.py` → `py/bridge/` → plugin | Public tools | Run over stdio with Unreal Engine 5.8.4 for a tree read, create, move, undo and delete |
 | `uebiome <tool> key=value` | `py/cli.py` → `py/public_commands.py` → `py/bridge/` → plugin | Public tools | Same |
 | `uebiome list`, `describe` | `py/cli.py` → `py/tools/_generated_catalog.py` | Public tools | Offline |
 
@@ -20,7 +20,7 @@ Short paths used below:
 
 1. `create_server` (`py/server.py`) builds the server with `create_engine_server` from `biome_editor`. It tries to connect at start and only logs a failure.
 2. `_ValidateToolArguments` rejects unknown and missing arguments with a tool error.
-3. The generated function calls `call_public_tool` (`py/public_commands.py`). `prepare_public_call` replaces the public name with `wire_command` from the catalog. For `execute_batch` it translates every row and refuses nesting. **Argument names and values pass unchanged.**
+3. The generated function calls `call_public_tool` (`py/public_commands.py`). `prepare_public_call` replaces the public name with `wire_command` from the catalog. For `execute_batch` it translates every row and refuses nesting. Argument names and values pass unchanged: the plugin reads the catalog's names.
 4. `UnrealBridge.send` (`py/bridge/__init__.py`) holds a lock, connects if needed and sends one frame.
 5. `validate_public_response` turns `"ok": false` into a tool error. `mcp_tool_result` returns the text. `get_scene_tree` and `get_particle_system` can also return structured content.
 
@@ -81,34 +81,33 @@ Neither the server nor the CLI uses the following. Tests cover some of it:
 - `GToolRoster` (`cpp/Generated/ToolRoster.g.cpp`), which must still compile.
 - `dsl/generate_settings.py`; the generator uses the copies in `dsl/generate_catalog.py`.
 
-## Where the catalog and the plugin disagree
+## Arguments
 
-MCP and `uebiome` send the catalog's arguments. Scripts on the port should send the plugin's. `cpp/Commands/TransformCommands.cpp`, `ActorCommands.cpp` and `ComponentCommands.cpp` hold the first eight.
+A handler reads the names of the `ARG` lines in `dsl/unreal-tools.biome`. `server/tests/test_plugin_contract.py` compares the two by text and fails when a handler does not mention an argument.
 
-| Public tool | Plugin command | Catalog | Plugin reads | Effect of a normal MCP call |
-| --- | --- | --- | --- | --- |
-| `create_node` | `create_actor` | `actor_class`, `label`, `location` | `class_name`, `label` | A plain `Actor` at the origin, the reply is the label |
-| `set_world_transform` | `set_transform` | three `"X,Y,Z"` strings | three arrays of three numbers | Nothing moves, reply `ok` |
-| `set_position` | same | `location` | `x`, `y`, `z` | Moves to 0,0,0, reply `ok` |
-| `set_rotation` | same | `rotation` | `pitch`, `yaw`, `roll` | Rotation becomes zero, reply `ok` |
-| `set_scale` | same | `scale` | `x`, `y`, `z` | Scale becomes zero, reply `ok` |
-| `add_component` | same | `component_class`, `comp_name` | `component_type` | Error: class `''` not found |
-| `get_component`, `remove_component` | same | `comp_name` | `component_name` | Error: component not found |
-| `add_track` | same | `target` | not read | Ignored |
-| `create_asset` | same | `factory` | not read | Ignored |
-| `play_timeline`, `stop_timeline` | `play_sequence`, `stop_sequence` | `from_time`; `path` | not read | Ignored |
-| `sync_compilation` | `sync_ue` | `timeout` | not read | Ignored |
-| `run_tests`, `run_tests_wait` | same | `mode`; `timeout` | not used | Ignored |
+- **Three numbers** (`location`, `rotation`, `scale`, `offset`) go through `JsonHelper::GetVector`: `"X,Y,Z"` or `[X,Y,Z]`. It tells missing from invalid, so a handler can refuse a bad value before it changes anything.
+- **Older names** still work for scripts on the port: `class_name`, `component_type`, `component_name`, and separate `x`, `y`, `z` or `pitch`, `yaw`, `roll`. `docs/scene-workflow.py` uses the first. Do not remove them silently.
 
-No test compares the argument names of the catalog with the handlers.
+### Arguments the plugin ignores
+
+The same test holds this list as `IGNORED`. Repair one, then remove it there.
+
+| Public tool | Ignored |
+| --- | --- |
+| `add_track` | `target` |
+| `create_asset` | `factory` |
+| `get_component` | `compress` |
+| `get_test_run` | `run_id` |
+| `play_timeline`, `stop_timeline` | `from_time`; `path` |
+| `run_tests`, `run_tests_wait` | `mode` |
+| `sync_compilation` | `timeout` |
+
+`run_tests_wait` reads `timeout` and does not use it.
 
 ## `ok` does not prove the change
 
-Read the value back. Besides the five tools above, these can answer success without doing the work. Names are plugin commands:
+Read the value back. These can answer success without doing the work. Names are plugin commands:
 
-- `set_transform`, when a value is not an array of three.
-- `create_actor`, when the class is unknown: it spawns a plain `Actor`.
-- `duplicate_actor`, when the actor is rotated or scaled: it passes the original as the spawn template and its transform as the spawn transform, and the engine multiplies the two (`AActor::PostSpawnInitialize`, default `MultiplyWithRoot`). Only the location is set again afterwards. Read from source, for unattached actors with a native root component.
 - `set_actor_property`, `set_component_property`, `set_bp_variable` and `set_anim_property`, when the value text does not parse.
 - `set_material_param` with three colour components: it sets a scalar from the first.
 - `get_compile_status` and `compile_preflight`: always 0 errors.
@@ -124,9 +123,10 @@ Many catalog summaries promise more than the handler returns. Read the handler, 
 
 - The listener is bound to loopback and has no login. Any local process can send commands, including `execute_console_cmd`.
 - `read_file` and `write_file` compare the start of a path that still contains `..`; `list_dir` and `search_files` check nothing (`cpp/Commands/FileCommands.cpp`). All four can leave the project folder.
-- `load_level` calls `FEditorFileUtils::LoadMap` without saving or asking. The catalog summary says it saves first; it does not.
-- Most tools address actors by label, and the first match wins. `rename_actor` and the Niagara commands also take `actor_id`, a GUID from the tree, and refuse an ambiguous label.
-- `create_actor` also uses the label as the object name; `rename_actor` changes only the label, so the old name stays taken. A name already in use takes Unreal's fatal spawn path.
+- `load_level` calls `FEditorFileUtils::LoadMap` without saving or asking. Unsaved changes are lost.
+- Most tools address actors by label, and the first match wins. `create_actor` and `duplicate_actor` refuse a label in use, `rename_actor` does not. `rename_actor` and the Niagara commands also take `actor_id`, a GUID from the tree, and refuse an ambiguous label.
+- `create_actor` lets Unreal choose the object name. Spawning with a name in use (`Params.Name`) is fatal for the editor, and a renamed or deleted actor can still hold its old one.
+- `add_component` refuses a component name that any object of the actor holds, also a removed one that Undo can restore: a new object would overwrite it.
 - `save_level` refuses a map that was never saved. `import_asset` saves what it imports. `delete_asset`, `write_file` and `set_project_setting` change the disk. `create_material`, `set_material_param`, `set_bp_variable`, `add_track` and `set_key` leave assets unsaved, and `save_level` does not save them.
 - These handler files open an editor transaction: actors, transforms, component edits, material assign and parameter, Blueprint variable, and `batch` around all its rows. Level load, asset, timeline, animation, Niagara, delegate, file, settings and console commands do not. `undo_last` calls `GEditor->UndoTransaction()`, which reverts the editor's last transaction, whoever made it.
 - A failed row in `batch` makes the reply an error with row indices. The other rows stay applied.
@@ -146,5 +146,3 @@ A new tool needs all of these:
 5. [The bundled copy synced](development.md#plugin-copies-and-build), a build and a probe.
 6. The `107` assertions in `server/tests/test_dsl_codegen.py` and `test_public_commands.py`.
 7. [The catalog table](development.md#catalog-table), `README.md`, `docs/setup.md` and this folder.
-
-To repair the eight tools, change either the `ARG` lines or the handlers. `docs/scene-workflow.py` and the README's `send()` example rely on the current plugin arguments of `create_actor` and `set_transform`.

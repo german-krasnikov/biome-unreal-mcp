@@ -1,6 +1,6 @@
 # Unreal MCP Tool Catalog
 
-The names are the ones MCP clients and `uebiome` use. The table repeats the summaries of `dsl/unreal-tools.biome`. Some of them promise more than the plugin does, and six tools report success and do the wrong thing: read the [limitations](setup.md#current-limitations) first.
+The names are the ones MCP clients and `uebiome` use. The table repeats the summaries of `dsl/unreal-tools.biome`. Some of them promise more than the plugin does: read the [limitations](setup.md#current-limitations) first.
 
 <!-- biome:begin catalog -->
 | Tool | Category | Effect | Summary |

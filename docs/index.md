@@ -21,10 +21,9 @@ The last line is `Shows 107 tools. Use --ns, --effect, --grep to narrow.` This
 only reads the local catalog. It does not start the MCP server or connect to the
 editor.
 
-!!! warning "Place actors by script, not through MCP"
-    MCP clients reach the plugin, but `create_node`, `duplicate_node`,
-    `set_world_transform`, `set_position`, `set_rotation` and `set_scale` report
-    success and do the wrong thing. See the
+!!! warning "Experimental"
+    Work on the bundled test project or on a project you have backed up. Some
+    tools do less than their summary says. See the
     [limitations](setup.md#current-limitations).
 
 ## Continue
