@@ -4,14 +4,16 @@ For a no-editor first run, start with the [catalog CLI](index.md#list-tools-with
 
 ## Check the editor plugin
 
-Use Unreal Engine 5.8 (the version declared by the test project), an Unreal
-C++ project, and the platform's Unreal C++ build toolchain. The command below
-is for macOS. You need Python 3.11+ to run the standalone health check.
+Use Unreal Engine 5.8 (the version declared by the test project) and the
+platform's Unreal C++ build toolchain. The command below is for macOS. The
+standalone health check runs with `python3` and needs no packages.
 
-1. Copy the contents of [`unreal-plugin/`](https://github.com/german-krasnikov/biome-unreal-mcp/tree/master/unreal-plugin) to
-   `<YourProject>/Plugins/BiomeMCP/`. The checkout also includes
-   [`uetestproject/`](https://github.com/german-krasnikov/biome-unreal-mcp/tree/master/uetestproject) with the plugin already enabled and a
-   copy of its source.
+1. Use the bundled
+   [`uetestproject/`](https://github.com/german-krasnikov/biome-unreal-mcp/tree/master/uetestproject).
+   It has a copy of the plugin, already enabled. Do not copy the standalone
+   [`unreal-plugin/`](https://github.com/german-krasnikov/biome-unreal-mcp/tree/master/unreal-plugin)
+   folder into your own project: its source includes `ToolHandlers.g.h`, and
+   that header is missing from the repository.
 2. Build the project's Editor target. On macOS, for the bundled test project
    and with `UNREAL_ENGINE_ROOT` pointing to your UE 5.8 installation:
 
@@ -58,7 +60,11 @@ is for macOS. You need Python 3.11+ to run the standalone health check.
 
 ## Architecture
 
-The intended path is MCP client → Python stdio server → loopback TCP → C++
+The path that works today is a local script, such as
+[`scene-workflow.py`](scene-workflow.py) → loopback TCP → C++ editor plugin.
+The script opens the connection itself.
+
+The intended MCP path is MCP client → Python stdio server → loopback TCP → C++
 editor plugin. On the TCP leg, each UTF-8 JSON message is prefixed by a
 four-byte big-endian length. Socket workers handle `ping` directly. Other
 commands are queued for the game thread.
@@ -75,6 +81,11 @@ fallback port automatically.
   `register_all()`. The generated wrappers call `bridge.send()` without first
   connecting that bridge. Do not treat successful tool discovery as a live
   connection or configure a client expecting these tool calls to work.
+- The Python bridge sends tool arguments beside `cmd`, but the plugin reads them
+  from an `args` object. `uebiome call` therefore loses its arguments. The
+  scripts in this folder send `args` correctly.
+- The editor plugin answers 57 of the 107 tools in the catalog. The other 50
+  return `Unknown command`.
 - The [server manifest](https://github.com/german-krasnikov/biome-unreal-mcp/blob/master/server/pyproject.toml) refers to a sibling
   `biome-mcp` checkout and to `biome-game-engine-core-mcp` for the optional
   `core` extra. With the current public sibling checkouts, `uv sync` reports a
@@ -91,12 +102,12 @@ fallback port automatically.
 ## Generated sources
 
 The catalog originates in [`dsl/unreal-tools.biome`](https://github.com/german-krasnikov/biome-unreal-mcp/blob/master/dsl/unreal-tools.biome).
-The [generator](https://github.com/german-krasnikov/biome-unreal-mcp/blob/master/dsl/generate.py) needs Python, Node.js 22+ with npm, and sibling
-checkouts of [biome-game-engine-core-mcp](https://github.com/german-krasnikov/biome-game-engine-core-mcp)
-(shared generator and constructs) and
-[biome-dsl](https://github.com/german-krasnikov/biome-dsl) (compiler).
-The full check requires the `TOOLCHAIN` revision declared in
-[`dsl/biome.project`](https://github.com/german-krasnikov/biome-unreal-mcp/blob/master/dsl/biome.project). Build the compiler with
+The [generator](https://github.com/german-krasnikov/biome-unreal-mcp/blob/master/dsl/generate.py) needs Python, Node.js 22+ with npm, a sibling
+checkout of [biome-game-engine-core-mcp](https://github.com/german-krasnikov/biome-game-engine-core-mcp)
+(shared generator and constructs), and a DSL compiler that is not public.
+A public checkout alone therefore cannot run the generator. The full check
+requires the `TOOLCHAIN` revision declared in
+[`dsl/biome.project`](https://github.com/german-krasnikov/biome-unreal-mcp/blob/master/dsl/biome.project). Maintainers build the compiler with
 `npm ci && npm run build` from its `implementations/typescript` directory.
 The shared core checkout must contain `dsl/product_codegen.py`. The
 `CONSTRUCTS … AT` revision pins the constructs, not the checkout for the

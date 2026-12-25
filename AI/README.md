@@ -1,15 +1,84 @@
-# Maintaining the Unreal editor adapter
+# Maintaining Unreal Biome MCP
 
-Choose the check that exercises the part you change. This checkout has separate paths for catalog discovery, the native editor listener and MCP tool execution.
+This repository is an experimental Unreal Engine 5.8 editor plugin that listens on a loopback TCP port.
+A Python package adds an offline tool catalog and an MCP server that lists tools but cannot run them.
+A DSL generates the catalog and several Python and C++ tables.
 
-| Change | Source | Verification |
+## State at this commit
+
+- **The standalone plugin refers to a missing header.** `unreal-plugin/Source/BiomeMCP/Private/Generated/CommandRouter.g.cpp` includes `ToolHandlers.g.h`, which is not in the repository. The copy in `uetestproject/Plugins/BiomeMCP/` has explicit includes instead.
+- **The plugin answers 57 of the 107 catalog tools.** The other 50 return `Unknown command`.
+- **The Python bridge sends arguments at the top level.** The plugin reads them under `args`.
+- **The MCP stdio server never connects its bridge**, so every tool call fails.
+- **Python CI is red.** See [why](development.md#ci).
+
+Editor-side behaviour in this folder is read from source. The only recorded editor calls are in [claude-code.md](../docs/claude-code.md) and [cli-gallery.md](../docs/cli-gallery.md). The plugin was not built for this folder.
+
+Details and source references: [architecture.md](architecture.md).
+
+## Where things live
+
+| Path | Contents |
+| --- | --- |
+| `dsl/` | Catalog, wire and settings sources, and the generators |
+| `server/src/unreal_mcp/` | CLI, TCP bridge, MCP server, generated catalog |
+| `server/tests/` | Python tests. There are no C++ tests |
+| `unreal-plugin/` | Canonical plugin source |
+| `uetestproject/` | Disposable UE 5.8 project with its own copy of the plugin |
+| `scripts/` | Plugin sync and a live tool sweep. Read [Safety](#safety) first |
+| `docs/` | Published site: setup, catalog, recorded runs, probe scripts |
+| `.github/` | Python CI, documentation build and deploy |
+| `architecture.layers` | Dependency rule for review: `dsl` → server → plugin. Not enforced |
+
+## Who owns which fact
+
+Edit the owner. Never edit the generated output by hand.
+
+| Fact | Owner | Generated from it |
 | --- | --- | --- |
-| Tool name, parameters or effects | [DSL tool declarations](../dsl/unreal-tools.biome) and [generation manifest](../dsl/biome.project) | Run the [generation check](../docs/setup.md#generated-sources) with the pinned compiler and required sibling checkouts. Inspect the generated Python, C++ and [catalog](../docs/tools.md) together. |
-| Editor behavior or message handling | [Plugin sources](../unreal-plugin/Source/BiomeMCP/Private) | Rebuild the test project's Editor target with the same plugin sources. Start the editor and use the framed TCP probe in the [setup guide](../docs/setup.md#check-the-editor-plugin). A successful ping establishes that the listener answers. Exercise the changed command for behavioral evidence. |
-| Python dispatch or MCP connection | [Bridge](../server/src/unreal_mcp/bridge), [server entry point](../server/src/unreal_mcp/server.py) and [CLI](../server/src/unreal_mcp/cli.py) | Use the [offline catalog example](../README.md#first-result-list-the-tools-without-unreal-editor) for discovery. For an end-to-end claim, call a real editor tool through the client and check its result against editor state. |
+| Tool names, effects, arguments, summaries | `dsl/unreal-tools.biome` | `server/src/unreal_mcp/tools/_generated_catalog.py`, `_generated_server.py`, `_generated_blast.py`, `_generated_effort_levels.py`, `_generated_expect.py`, `_generated_help.py`, `_generated_reads.py`, `_generated_tags.py` and `catalog_params.py` in the same folder; the catalog table in `docs/tools.md`; `CommandRouter.g.cpp` and `ToolRoster.g.cpp` in the plugin's `Private/Generated/` |
+| Plugin frame limit and fallback port range; Python default port | `dsl/protocol.biome` | `_generated_protocol.py`, `unreal-plugin/Source/BiomeMCP/Public/ProtocolConstants.h` |
+| Plugin default port | `Port` in `unreal-plugin/Source/BiomeMCP/Private/BiomeMCPSettings.h` | Handwritten |
+| Settings tables | `dsl/settings.biome` | `_generated_settings.py`, `Private/Generated/BiomeMCPSettingsSchema.g.h` |
+| Generator revisions and the list of compiler outputs | `dsl/biome.project`, `dsl/project.lock` | The `GENERATE` lines name `catalog_params.py`, the table in `docs/tools.md`, the two C++ files and the `generate.py` step |
+| Hashes of generator inputs and outputs | `dsl/generate.py` | `dsl/content-lock.json`, which is not committed |
+| Which commands the plugin answers | `unreal-plugin/Source/BiomeMCP/Private/CommandRouter.cpp` | Handwritten |
 
-The `uebiome`, `unreal-biome-mcp`, and `ubiome-ue` command names share the same CLI entry point. Check aliases against the installed package before updating command examples.
+Port 9800 is also written in `dsl/protocol.biome`, `dsl/settings.biome`, `server/src/unreal_mcp/cli.py` (two `--port` defaults), `docs/editor-probe.py`, `docs/scene-workflow.py`, `scripts/sync_plugin.sh` and `scripts/test_live_tools.py`, and `server/tests/test_constants.py` asserts it. To change it, change them all. The rest of `protocol.biome` changes no behaviour; Python takes its frame limit from `biome_mcp`.
 
-The distributable plugin lives under `unreal-plugin/`. The [sync script](../scripts/sync_plugin.sh) copies its source, descriptor and license to the configured test project and builds it. By default it also restarts the test editor. Use `--no-restart` to build without restarting it, and check the target project before syncing.
+The editor's settings panel is handwritten in `Private/BiomeMCPSettings.h`. The generated settings header is not included anywhere.
 
-When recording a result, include the revision, UE version, chosen port and the route you actually exercised. The [current limitations](../docs/setup.md#current-limitations) explain why an offline catalog or a direct TCP success can coexist with a failing stdio call on this branch.
+## Commands
+
+List the catalog without Unreal, from `server/`:
+
+```sh
+uv venv
+uv pip install --no-deps -e .
+uv run --no-sync uebiome list
+```
+
+It prints 107 lines. A listed tool is not necessarily a working one.
+
+Check a running editor, from the repository root ([build and launch](../docs/setup.md)):
+
+```sh
+python3 docs/editor-probe.py ping
+```
+
+It prints `pong`. Add `--port` if the Output Log shows another port than 9800.
+
+Lint, tests, generation and the documentation build: [development.md](development.md).
+
+## Safety
+
+- Work on the disposable `uetestproject`, not on a project you care about. `load_level` drops unsaved changes, and creating an actor with a name already in use, including by a renamed actor, can crash the editor.
+- Do not run `scripts/sync_plugin.sh`. It copies the router with the missing header over the buildable copy. If its build succeeds and you did not pass `--no-restart`, it also kills and restarts the test editor. The README beside the bundled plugin still recommends it.
+- `scripts/test_live_tools.py` cannot start: it imports `biome_parser`, which is not in the repository. Do not repair it casually: it calls every catalog tool, destructive ones included, on port 9800.
+- The files under `uetestproject/Source/` carry Epic Games copyright notices. The MIT license does not cover them.
+
+## Files in this folder
+
+- [architecture.md](architecture.md): paths, request flow, what works and what fails, invariants, extension points.
+- [development.md](development.md): change and verify, tests, CI, generator, plugin build, recording evidence.
+- [Tool catalog](../docs/tools.md): generated names, effects and summaries. It describes interfaces, not working behaviour.
