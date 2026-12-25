@@ -41,7 +41,7 @@ From `server/`, on macOS with Unreal Engine 5.8 and Xcode. No editor window open
 uv run --locked python tests/live_reference/run.py --engine "/path/to/UE_5.8"
 ```
 
-It builds a temporary project from `unreal-plugin/`, starts it on a free port and stops it at the end. The last line is `edits: 62 checks passed, 0 failed`. On December 25, 2026 this took about two minutes with Unreal Engine 5.8.4.
+It builds a temporary project from `unreal-plugin/`, starts it on a free port and stops it at the end. The last line is `edits: 91 checks passed, 0 failed`. On December 25, 2026 this took about two minutes with Unreal Engine 5.8.4.
 
 - `run.py`: reference checks. `tree_cases.py`: bounded tree reads and `rename_node`.
 - `edit_cases.py`: create, move, turn, scale, copy, components, batch and undo. `EditFixture.cpp` dumps the scene without the plugin, so a handler cannot confirm its own mistake. Add a case there when you change a handler.

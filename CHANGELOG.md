@@ -42,8 +42,11 @@ Build the plugin again to get these.
 - `duplicate_node` applied rotation and scale twice. It now copies like the editor, and every copy gets its own label.
 - `create_node` refuses an unknown class. Before, it made an empty actor and answered `ok`. It also refuses a label that is
   in use, which could stop the editor.
+- `create_node`, `duplicate_node` and `rename_node` refuse a label that Unreal would drop, such as `None`.
 - `create_node` with the class `Actor` gives the actor a root, so it can be moved.
-- `add_component` attaches the component to the actor instead of leaving it at the world origin.
+- `add_component` attaches the component to the actor instead of leaving it at the world origin. It refuses components that
+  only work inside another kind of actor, such as `LandscapeComponent`.
+- `remove_component` refuses a component that a Blueprint would bring back.
 - The summary of `load_level` says that unsaved changes are lost.
 
 **Known limitations**

@@ -85,7 +85,7 @@ Neither the server nor the CLI uses the following. Tests cover some of it:
 
 A handler reads the names of the `ARG` lines in `dsl/unreal-tools.biome`. `server/tests/test_plugin_contract.py` compares the two by text and fails when a handler does not mention an argument.
 
-- **Three numbers** (`location`, `rotation`, `scale`, `offset`) go through `JsonHelper::GetVector`: `"X,Y,Z"` or `[X,Y,Z]`. It tells missing from invalid, so a handler can refuse a bad value before it changes anything.
+- **Three numbers** (`location`, `rotation`, `scale`, `offset`) go through `JsonHelper::GetVector`: `"X,Y,Z"` or `[X,Y,Z]`. It tells missing from invalid, so a handler can refuse a bad value before it changes anything. It uses the JSON reader, because `FDefaultValueHelper::ParseVector` reads `f,f,f` as zeros and `1 0,0,0` as 10.
 - **Older names** still work for scripts on the port: `class_name`, `component_type`, `component_name`, and separate `x`, `y`, `z` or `pitch`, `yaw`, `roll`. `docs/scene-workflow.py` uses the first. Do not remove them silently.
 
 ### Arguments the plugin ignores
@@ -126,10 +126,11 @@ Many catalog summaries promise more than the handler returns. Read the handler, 
 - `load_level` calls `FEditorFileUtils::LoadMap` without saving or asking. Unsaved changes are lost.
 - Most tools address actors by label, and the first match wins. `create_actor` and `duplicate_actor` refuse a label in use, `rename_actor` does not. `rename_actor` and the Niagara commands also take `actor_id`, a GUID from the tree, and refuse an ambiguous label.
 - `create_actor` lets Unreal choose the object name. Spawning with a name in use (`Params.Name`) is fatal for the editor, and a renamed or deleted actor can still hold its old one.
-- `add_component` refuses a component name that any object of the actor holds, also a removed one that Undo can restore: a new object would overwrite it.
+- `add_component` refuses a component name that any object of the actor holds, also a removed one that Undo can restore: a new object would overwrite it. It also refuses a class whose `ClassWithin` does not match the actor, because registering one is fatal.
+- `remove_component` asks `FComponentEditorUtils::CanDeleteComponent`, the rule of the editor: only added components, and not the default root.
 - `save_level` refuses a map that was never saved. `import_asset` saves what it imports. `delete_asset`, `write_file` and `set_project_setting` change the disk. `create_material`, `set_material_param`, `set_bp_variable`, `add_track` and `set_key` leave assets unsaved, and `save_level` does not save them.
 - These handler files open an editor transaction: actors, transforms, component edits, material assign and parameter, Blueprint variable, and `batch` around all its rows. Level load, asset, timeline, animation, Niagara, delegate, file, settings and console commands do not. `undo_last` calls `GEditor->UndoTransaction()`, which reverts the editor's last transaction, whoever made it.
-- A failed row in `batch` makes the reply an error with row indices. The other rows stay applied.
+- A failed row in `batch` makes the reply an error with row indices. The other rows stay applied, and one Undo reverts them. So never call `FScopedTransaction::Cancel` in a handler: inside a batch it drops the undo step of all rows. Unreal removes a step without changes by itself.
 
 ## Settings
 

@@ -1,6 +1,5 @@
 // Copyright biome-ue-mcp
 #include "JsonHelper.h"
-#include "Misc/DefaultValueHelper.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 
@@ -80,13 +79,22 @@ EVectorArg JsonHelper::GetVector(const FJsonObject& Args, const TCHAR* Key, FVec
     if (!Value.IsValid() || Value->IsNull() || (Value->TryGetString(Text) && Text.TrimStartAndEnd().IsEmpty()))
         return EVectorArg::Missing;
 
-    FVector Vector;
-    const TArray<TSharedPtr<FJsonValue>>* Items;
-    const bool bRead = Value->TryGetArray(Items)
-        ? Items->Num() == 3 && (*Items)[0]->TryGetNumber(Vector.X) && (*Items)[1]->TryGetNumber(Vector.Y)
-            && (*Items)[2]->TryGetNumber(Vector.Z)
-        : FDefaultValueHelper::ParseVector(Text, Vector);
-    if (!bRead || Vector.ContainsNaN())
+    TArray<TSharedPtr<FJsonValue>> Numbers;
+    const TArray<TSharedPtr<FJsonValue>>* List;
+    if (Value->TryGetArray(List))
+        Numbers = *List;
+    else
+    {
+        // Unreal's own vector parser reads "f,f,f" as zeros and "1 0,0,0" as 10. The JSON reader takes complete numbers only.
+        const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(TEXT("[") + Text + TEXT("]"));
+        FJsonSerializer::Deserialize(Reader, Numbers);
+    }
+    if (Numbers.Num() != 3 || Numbers.ContainsByPredicate([](const TSharedPtr<FJsonValue>& Item)
+        { return !Item.IsValid() || Item->Type != EJson::Number; }))
+        return EVectorArg::Invalid;
+
+    const FVector Vector(Numbers[0]->AsNumber(), Numbers[1]->AsNumber(), Numbers[2]->AsNumber());
+    if (Vector.ContainsNaN())
         return EVectorArg::Invalid;
     Out = Vector;
     return EVectorArg::Valid;

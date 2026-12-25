@@ -5,6 +5,7 @@
 #include "Editor.h"
 #include "Engine/World.h"
 #include "Components/ActorComponent.h"
+#include "Kismet2/ComponentEditorUtils.h"
 #include "ScopedTransaction.h"
 
 FString FComponentCommands::Handle(const FString& Cmd, const FString& Json, const FString& Id)
@@ -98,6 +99,9 @@ FString FComponentCommands::Handle(const FString& Cmd, const FString& Json, cons
             return JsonHelper::Error(Id, FString::Printf(
                 TEXT("add_component: no component class '%s' to add; write the name without the U prefix, for example PointLightComponent"),
                 *ComponentType));
+        if (!Actor->IsA(CompClass->ClassWithin))
+            return JsonHelper::Error(Id, FString::Printf(TEXT("add_component: '%s' only works inside a '%s' actor"),
+                *ComponentType, *CompClass->ClassWithin->GetName()));
         if (!NewName.IsEmpty() && !FName::IsValidXName(NewName, INVALID_OBJECTNAME_CHARACTERS))
             return JsonHelper::Error(Id, FString::Printf(TEXT("add_component: '%s' is not a valid component name"), *NewName));
         // A new object with a name in use would overwrite the old one, even one that only Undo can still reach.
@@ -112,9 +116,14 @@ FString FComponentCommands::Handle(const FString& Cmd, const FString& Json, cons
             Actor, CompClass, NewName.IsEmpty() ? NAME_None : FName(*NewName), RF_Transactional);
         if (USceneComponent* SceneComp = Cast<USceneComponent>(NewComp))
         {
-            // Without a parent the component would stay at the world origin when the actor moves.
+            // Without a parent the component would stay at the world origin.
             if (USceneComponent* Root = Actor->GetRootComponent())
+            {
+                // Unreal refuses a less mobile child. The editor adjusts it in the same way.
+                if (SceneComp->Mobility < Root->Mobility)
+                    SceneComp->Mobility = Root->Mobility;
                 SceneComp->SetupAttachment(Root);
+            }
             else
                 Actor->SetRootComponent(SceneComp);
         }
@@ -142,8 +151,10 @@ FString FComponentCommands::Handle(const FString& Cmd, const FString& Json, cons
         {
             if (Comp && Comp->GetName() == ComponentName)
             {
-                if (Comp->CreationMethod == EComponentCreationMethod::Native)
-                    return JsonHelper::Error(Id, FString::Printf(TEXT("remove_component: '%s' is a native component and cannot be removed"), *ComponentName));
+                if (!FComponentEditorUtils::CanDeleteComponent(Comp))
+                    return JsonHelper::Error(Id, FString::Printf(
+                        TEXT("remove_component: '%s' belongs to the actor's class or is its default root, so it cannot be removed"),
+                        *ComponentName));
 
                 FScopedTransaction Tx(NSLOCTEXT("BiomeMCP", "RemoveComponent", "Remove Component"));
                 Actor->Modify();

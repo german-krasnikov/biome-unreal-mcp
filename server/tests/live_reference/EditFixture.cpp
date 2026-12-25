@@ -53,6 +53,10 @@ static FAutoConsoleCommand DumpEdits(
         check(FFileHelper::SaveStringArrayToFile(Rows, *(FPaths::ProjectSavedDir() / TEXT("edit-fixture.jsonl"))));
     }));
 
+static FAutoConsoleCommand LockLevel(
+    TEXT("EditFixture.Lock"), TEXT("Lock or unlock the level, so that Unreal refuses to copy an actor"),
+    FConsoleCommandDelegate::CreateLambda([]() { GEditor->GetEditorWorldContext().World()->GetCurrentLevel()->bLocked ^= 1; }));
+
 static FAutoConsoleCommand CreateEdits(
     TEXT("EditFixture.Create"), TEXT("Create a rotated, scaled actor with an extra component, an attached actor and a Blueprint"),
     FConsoleCommandDelegate::CreateLambda([]()

@@ -1,5 +1,6 @@
 // Copyright biome-ue-mcp
 #include "Commands/ActorCommands.h"
+#include "ActorEditorUtils.h"
 #include "JsonHelper.h"
 #include "Editor.h"
 #include "EngineUtils.h"
@@ -66,6 +67,22 @@ UClass* FindConcreteClass(const FString& Name, const UClass* Base)
     return nullptr;
 }
 
+/** Why Unreal would not store this label, or an empty text. Trims the label, as SetActorLabel does. */
+static FString FindLabelProblem(FString& Label)
+{
+    Label.TrimStartAndEndInline();
+    FText Reason;
+    return FActorEditorUtils::ValidateActorName(FText::FromString(Label), Reason) ? FString() : Reason.ToString();
+}
+
+/** The same for a label that a new actor gets. Most commands find an actor by its label, so it has to be free. */
+static FString FindNewLabelProblem(UWorld* World, FString& Label)
+{
+    const FString Problem = FindLabelProblem(Label);
+    if (!Problem.IsEmpty()) return Problem;
+    return FindActorByLabel(World, Label) ? FString::Printf(TEXT("label '%s' is already in use"), *Label) : FString();
+}
+
 FString FActorCommands::Handle(const FString& Cmd, const FString& Json, const FString& Id)
 {
     check(IsInGameThread());
@@ -87,8 +104,12 @@ FString FActorCommands::Handle(const FString& Cmd, const FString& Json, const FS
         FVector Location = FVector::ZeroVector;
         if (JsonHelper::GetVector(*Args, TEXT("location"), Location) == EVectorArg::Invalid)
             return JsonHelper::Error(Id, TEXT("create_actor: location must be X,Y,Z, for example 100,0,50"));
-        if (!Label.IsEmpty() && FindActorByLabel(World, Label))
-            return JsonHelper::Error(Id, FString::Printf(TEXT("create_actor: label '%s' is already in use"), *Label));
+        if (!Label.IsEmpty())
+        {
+            const FString Problem = FindNewLabelProblem(World, Label);
+            if (!Problem.IsEmpty())
+                return JsonHelper::Error(Id, TEXT("create_actor: cannot use this label: ") + Problem);
+        }
         UClass* ActorClass = FindConcreteClass(ClassName, AActor::StaticClass());
         if (!ActorClass)
             return JsonHelper::Error(Id, FString::Printf(
@@ -100,10 +121,7 @@ FString FActorCommands::Handle(const FString& Cmd, const FString& Json, const FS
         Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
         AActor* Actor = World->SpawnActor<AActor>(ActorClass, Location, FRotator::ZeroRotator, Params);
         if (!Actor)
-        {
-            Tx.Cancel();
             return JsonHelper::Error(Id, FString::Printf(TEXT("create_actor: Unreal did not create a '%s'"), *ClassName));
-        }
 
         // A plain Actor has no root component and so no position. The editor adds one when you place it by hand.
         if (!Actor->GetRootComponent())
@@ -200,6 +218,9 @@ FString FActorCommands::Handle(const FString& Cmd, const FString& Json, const FS
             || Label.IsEmpty() == ActorId.IsEmpty())
             return JsonHelper::Error(Id, TEXT("rename_actor: specify exactly one of label or actor_id"));
         FString NewLabel = Args->GetStringField(TEXT("new_label"));
+        const FString Problem = FindLabelProblem(NewLabel);
+        if (!Problem.IsEmpty())
+            return JsonHelper::Error(Id, TEXT("rename_actor: cannot use this label: ") + Problem);
 
         AActor* Actor;
         if (!ActorId.IsEmpty())
@@ -236,8 +257,12 @@ FString FActorCommands::Handle(const FString& Cmd, const FString& Json, const FS
         FVector Offset(0, 0, 100);
         if (JsonHelper::GetVector(*Args, TEXT("offset"), Offset) == EVectorArg::Invalid)
             return JsonHelper::Error(Id, TEXT("duplicate_actor: offset must be X,Y,Z, for example 0,0,100"));
-        if (!NewLabel.IsEmpty() && FindActorByLabel(World, NewLabel))
-            return JsonHelper::Error(Id, FString::Printf(TEXT("duplicate_actor: label '%s' is already in use"), *NewLabel));
+        if (!NewLabel.IsEmpty())
+        {
+            const FString Problem = FindNewLabelProblem(World, NewLabel);
+            if (!Problem.IsEmpty())
+                return JsonHelper::Error(Id, TEXT("duplicate_actor: cannot use this label: ") + Problem);
+        }
 
         AActor* Actor = FindActorByLabel(World, Label);
         if (!Actor)
@@ -246,10 +271,7 @@ FString FActorCommands::Handle(const FString& Cmd, const FString& Json, const FS
         FScopedTransaction Tx(NSLOCTEXT("BiomeMCP", "DuplicateActor", "Duplicate Actor"));
         AActor* Dupe = GEditor->GetEditorSubsystem<UEditorActorSubsystem>()->DuplicateActor(Actor, World, Offset);
         if (!Dupe)
-        {
-            Tx.Cancel();
             return JsonHelper::Error(Id, FString::Printf(TEXT("duplicate_actor: Unreal did not copy '%s'"), *Label));
-        }
         if (NewLabel.IsEmpty())
             FActorLabelUtilities::SetActorLabelUnique(Dupe, Label + TEXT("_Copy"));
         else

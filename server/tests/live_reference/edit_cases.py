@@ -130,6 +130,15 @@ async def check_edits(bridge, project: Path) -> None:
             location="1,2",
         )
 
+        for label in ("None", "x" * 1100):
+            await refused(
+                f"create_node refuses the label {label[:4]!r}",
+                "create_node",
+                "label",
+                actor_class="PointLight",
+                label=label,
+            )
+
         # set_position, set_rotation, set_scale
         await call("create_node", actor_class="PointLight", label="Edit_Move")
         start = await scene()
@@ -141,7 +150,18 @@ async def check_edits(bridge, project: Path) -> None:
             ok, text = await call(tool, label="Edit_Move", **{key: text_value})
             row = await actor("Edit_Move")
             check(f"{tool} sets the value", ok and at(row, **{key: values}), (text, row))
-            for bad in ("1,2", "1,2,3,4", "1,two,3", "", "nan,0,0"):
+            for bad in (
+                "1,2",
+                "1,2,3,4",
+                "1,two,3",
+                "",
+                "nan,0,0",
+                "f,f,f",
+                "X=1,Y=two,Z=3",
+                "1 0,0,0",
+                "-,0,0",
+                "true,0,0",
+            ):
                 await refused(f"{tool} refuses {bad!r}", tool, key, label="Edit_Move", **{key: bad})
         for _ in range(3):
             await call("undo")
@@ -261,6 +281,17 @@ async def check_edits(bridge, project: Path) -> None:
             new_label="Edit_Move",
         )
 
+        await refused(
+            "duplicate_node sees a label in use behind a space",
+            "duplicate_node",
+            "Edit_Move",
+            label="Edit_Source",
+            new_label="Edit_Move ",
+        )
+        await refused(
+            "rename_node refuses a label that Unreal drops", "rename_node", "label", label="Edit_Move", new_label="None"
+        )
+
         # add_component, get_component, remove_component
         before = await scene()
         await call("set_position", label="Edit_Move", location="300,0,0")
@@ -310,6 +341,40 @@ async def check_edits(bridge, project: Path) -> None:
         await call("undo")
         await undone("undo removes the added component", before)
 
+        # Unreal does not attach a static component to a movable parent.
+        for component_class in ("SphereReflectionCaptureComponent", "SplineMeshComponent"):
+            ok, text = await call("add_component", label="Edit_Move", component_class=component_class)
+            row = await actor("Edit_Move")
+            added = next((c for c in row["components"] if c["name"] == text), {})
+            check(
+                f"add_component attaches a {component_class}",
+                ok and bool(added.get("parent")) and at(added, location=tuple(row["location"])),
+                (text, added),
+            )
+            await call("undo")
+        await refused(
+            "remove_component refuses a component of a Blueprint",
+            "remove_component",
+            "Glow",
+            label="Edit_Blueprint",
+            comp_name="Glow",
+        )
+        await refused(
+            "remove_component refuses the root of a plain Actor",
+            "remove_component",
+            "DefaultSceneRoot",
+            label="Edit_Empty",
+            comp_name="DefaultSceneRoot",
+        )
+        response = await bridge.send(
+            "add_component", {"label": "Edit_Move", "component_type": "PointLightComponent", "comp_name": "Old"}
+        )
+        check("script: add_component", response["ok"] and response["data"] == "Old", response)
+        response = await bridge.send("get_component", {"label": "Edit_Move", "component_name": "Old"})
+        check("script: get_component", response["ok"] and "Intensity:" in response["data"], response)
+        response = await bridge.send("remove_component", {"label": "Edit_Move", "component_name": "Old"})
+        check("script: remove_component", response["ok"], response)
+
         # The same tools inside a batch
         before = await scene()
         ok, text = await call(
@@ -328,8 +393,32 @@ async def check_edits(bridge, project: Path) -> None:
         row = await actor("Edit_Batch")
         check("execute_batch applies three edits", ok and at(row, location=(5, 6, 7), scale=(2, 2, 2)), (text, row))
         await undone("one undo reverts the batch", before)
+        await console("EditFixture.Lock")
+        ok, text = await call(
+            "execute_batch",
+            commands=json.dumps(
+                [
+                    {"cmd": "set_position", "args": {"label": "Edit_Move", "location": "77,0,0"}},
+                    {"cmd": "duplicate_node", "args": {"label": "Edit_Move"}},
+                ]
+            ),
+        )
+        await console("EditFixture.Lock")
+        check(
+            "a batch keeps its good rows when a copy fails",
+            not ok and "indices 1 " in text and at(await actor("Edit_Move"), location=(77, 0, 0)),
+            text,
+        )
+        await undone("undo still reverts a batch with a failed copy", before)
 
-        # Last: Unreal stops the editor when an object name is already in use.
+        # Last: these used to stop the editor.
+        await refused(
+            "add_component refuses a component that needs another actor",
+            "add_component",
+            "LandscapeComponent",
+            label="Edit_Move",
+            component_class="LandscapeComponent",
+        )
         await refused(
             "create_node refuses a label in use",
             "create_node",

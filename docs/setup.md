@@ -106,7 +106,8 @@ commands; `--help` does not work without a command.
 ### Create and move actors
 
 - A position, rotation or scale is one text with three numbers: `X,Y,Z`, or
-  `Pitch,Yaw,Roll` for a rotation. Anything else is refused and changes nothing.
+  `Pitch,Yaw,Roll` for a rotation. Write `0.5`, not `.5` or `+5`. Anything else is
+  refused and changes nothing.
 - `create_node` takes a class name without its `A`, for example `PointLight`. A
   Blueprint needs its class name with `_C`, and Unreal must have loaded it.
 - Labels must be free: `create_node` and `duplicate_node` refuse one that is in
