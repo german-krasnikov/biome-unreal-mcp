@@ -14,6 +14,44 @@ AActor* FindActorByLabel(UWorld* World, const FString& Label)
     return nullptr;
 }
 
+AActor* FindActorByInstanceGuid(UWorld& World, const FGuid& ActorId)
+{
+    for (TActorIterator<AActor> It(&World); It; ++It)
+        if (It->GetActorInstanceGuid() == ActorId) return *It;
+    return nullptr;
+}
+
+AActor* FindUniqueActorByLabel(UWorld& World, const FString& Label, bool& Ambiguous)
+{
+    Ambiguous = false;
+    AActor* Match = nullptr;
+    for (TActorIterator<AActor> It(&World); It; ++It)
+    {
+        if (It->GetActorLabel() != Label) continue;
+        if (Match)
+        {
+            Ambiguous = true;
+            return nullptr;
+        }
+        Match = *It;
+    }
+    return Match;
+}
+
+AActor* FindUniqueActorByLabelOrInstanceGuid(UWorld& World, const FString& LabelOrId, bool& Ambiguous)
+{
+    AActor* LabelMatch = FindUniqueActorByLabel(World, LabelOrId, Ambiguous);
+    if (Ambiguous) return nullptr;
+    FGuid ActorId;
+    if (FGuid::Parse(LabelOrId, ActorId))
+    {
+        AActor* Actor = FindActorByInstanceGuid(World, ActorId);
+        Ambiguous = LabelMatch && Actor && LabelMatch != Actor;
+        return Ambiguous ? nullptr : (Actor ? Actor : LabelMatch);
+    }
+    return LabelMatch;
+}
+
 FString FActorCommands::Handle(const FString& Cmd, const FString& Json, const FString& Id)
 {
     check(IsInGameThread());
@@ -127,12 +165,31 @@ FString FActorCommands::Handle(const FString& Cmd, const FString& Json, const FS
         if (!Args.IsValid())
             return JsonHelper::Error(Id, TEXT("rename_actor: missing args"));
 
-        FString Label    = Args->GetStringField(TEXT("label"));
+        FString Label, ActorId;
+        if ((Args->HasField(TEXT("label")) && !Args->TryGetStringField(TEXT("label"), Label))
+            || (Args->HasField(TEXT("actor_id")) && !Args->TryGetStringField(TEXT("actor_id"), ActorId))
+            || Label.IsEmpty() == ActorId.IsEmpty())
+            return JsonHelper::Error(Id, TEXT("rename_actor: specify exactly one of label or actor_id"));
         FString NewLabel = Args->GetStringField(TEXT("new_label"));
 
-        AActor* Actor = FindActorByLabel(World, Label);
+        AActor* Actor;
+        if (!ActorId.IsEmpty())
+        {
+            FGuid Guid;
+            if (!FGuid::Parse(ActorId, Guid))
+                return JsonHelper::Error(Id, TEXT("rename_actor: actor_id must be an actor GUID"));
+            Actor = FindActorByInstanceGuid(*World, Guid);
+        }
+        else
+        {
+            bool Ambiguous = false;
+            Actor = FindUniqueActorByLabel(*World, Label, Ambiguous);
+            if (Ambiguous)
+                return JsonHelper::Error(Id, TEXT("rename_actor: actor label is ambiguous; use actor_id with the tree GUID"));
+        }
         if (!Actor)
-            return JsonHelper::Error(Id, FString::Printf(TEXT("rename_actor: actor '%s' not found"), *Label));
+            return JsonHelper::Error(Id, FString::Printf(TEXT("rename_actor: actor '%s' not found"),
+                *(ActorId.IsEmpty() ? Label : ActorId)));
 
         FScopedTransaction Tx(NSLOCTEXT("BiomeMCP", "RenameActor", "Rename Actor"));
         Actor->Modify();

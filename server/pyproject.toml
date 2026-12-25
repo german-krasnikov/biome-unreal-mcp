@@ -6,9 +6,7 @@ requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 dependencies = [
-    "mcp>=1.28.0",
-    "biome-mcp>=0.1.0",
-    "pytest-asyncio>=0.23.0",
+    "biome-editor-core @ git+https://github.com/german-krasnikov/biome-game-engine-core-mcp.git@371d5bb013c095566dba9871ca6539e4b2fa3f72",
 ]
 
 [build-system]
@@ -26,14 +24,14 @@ ubiome-ue = "unreal_mcp.cli:main"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 pythonpath = ["src"]
 
-[project.optional-dependencies]
-core = ["biome-editor-core"]
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.23.0"]
 
-[tool.uv.sources]
-biome-mcp = { path = "../../biome-mcp" }
-biome-editor-core = { path = "../../biome-game-engine-core-mcp" }
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.ruff]
 target-version = "py311"

@@ -332,3 +332,20 @@ async def test_sync_ue(bridge):
     from unreal_mcp.tools.system import sync_ue
     await sync_ue(bridge)
     bridge.send.assert_called_once_with("sync_ue", {})
+
+
+# --- T7: required-arg validation ---
+
+@pytest.mark.parametrize(("name", "arguments", "message"), [
+    ("load_level", {}, "missing required args: path"),
+    ("ping", {"extra": True}, "unknown argument.*extra"),
+])
+async def test_tool_argument_errors(name, arguments, message):
+    from fastmcp import Client
+    from fastmcp.exceptions import ToolError
+
+    from unreal_mcp.server import mcp
+
+    async with Client(mcp, mode="legacy") as client:
+        with pytest.raises(ToolError, match=message):
+            await client.call_tool(name, arguments)

@@ -6,6 +6,9 @@
 
 /** Shared helper: find actor by label. Returns nullptr if not found. */
 AActor* FindActorByLabel(UWorld* World, const FString& Label);
+AActor* FindActorByInstanceGuid(UWorld& World, const FGuid& ActorId);
+AActor* FindUniqueActorByLabel(UWorld& World, const FString& Label, bool& Ambiguous);
+AActor* FindUniqueActorByLabelOrInstanceGuid(UWorld& World, const FString& LabelOrId, bool& Ambiguous);
 
 /** Handles ACTORS category commands: create_actor, delete_actor, get_actor,
  *  set_actor_property, rename_actor. */

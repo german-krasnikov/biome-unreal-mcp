@@ -40,4 +40,5 @@ if not reply.get("ok"):
 data = reply.get("data")
 if not isinstance(data, str):
     raise SystemExit(f"Expected a text result, received: {data}")
-print(data.rstrip("\n"))
+# The plugin separates list rows with a backslash and an "n", not with a line break.
+print(data.replace("\\n", "\n").rstrip("\n"))

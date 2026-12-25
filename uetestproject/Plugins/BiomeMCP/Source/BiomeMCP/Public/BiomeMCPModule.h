@@ -14,6 +14,8 @@ class BIOMEMCP_API FBiomeMCPModule : public IModuleInterface
 public:
     static FBiomeMCPModule& Get();
 
+    const FConnectionHandler* GetConnectionHandler() const { return ConnectionHandler.Get(); }
+
     virtual void StartupModule()  override;
     virtual void ShutdownModule() override;
 

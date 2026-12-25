@@ -5,23 +5,28 @@
 
 FString JsonHelper::Ok(const FString& Id, const FString& Data)
 {
-    // Hand-build to avoid allocation overhead on hot path
-    return FString::Printf(TEXT("{\"id\":\"%s\",\"ok\":true,\"data\":\"%s\"}"),
-                           *Id, *Data.Replace(TEXT("\""), TEXT("\\\""),
-                                              ESearchCase::CaseSensitive));
+    auto Response = MakeShared<FJsonObject>();
+    Response->SetStringField(TEXT("id"), Id);
+    Response->SetBoolField(TEXT("ok"), true);
+    Response->SetStringField(TEXT("data"), Data);
+    return Stringify(Response);
 }
 
 FString JsonHelper::Error(const FString& Id, const FString& Message)
 {
-    return FString::Printf(TEXT("{\"id\":\"%s\",\"ok\":false,\"err\":\"%s\"}"),
-                           *Id, *Message.Replace(TEXT("\""), TEXT("\\\""),
-                                                 ESearchCase::CaseSensitive));
+    auto Response = MakeShared<FJsonObject>();
+    Response->SetStringField(TEXT("id"), Id);
+    Response->SetBoolField(TEXT("ok"), false);
+    Response->SetStringField(TEXT("err"), Message);
+    return Stringify(Response);
 }
 
 FString JsonHelper::Event(const FString& EventName, const FString& Reason)
 {
-    return FString::Printf(TEXT("{\"ev\":\"%s\",\"reason\":\"%s\"}"),
-                           *EventName, *Reason);
+    auto Event = MakeShared<FJsonObject>();
+    Event->SetStringField(TEXT("ev"), EventName);
+    Event->SetStringField(TEXT("reason"), Reason);
+    return Stringify(Event);
 }
 
 FString JsonHelper::ExtractString(const FString& Json, const FString& Key)
@@ -54,7 +59,7 @@ TSharedPtr<FJsonObject> JsonHelper::Parse(const FString& Json)
 FString JsonHelper::Stringify(const TSharedPtr<FJsonObject>& Obj)
 {
     FString Out;
-    TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Out);
+    auto Writer = TJsonWriterFactory<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>::Create(&Out);
     FJsonSerializer::Serialize(Obj.ToSharedRef(), Writer);
     return Out;
 }

@@ -2,7 +2,7 @@
 
 **Place actors in an open Unreal level by script, then read their positions back.**
 
-Experimental · Unreal Engine 5.8, bundled test project only · macOS build steps only · from a terminal or Claude Code's shell, [not from MCP clients yet](docs/setup.md#current-limitations) · runs on your machine · free, MIT license
+Experimental · Unreal Engine 5.8 · macOS build steps only · from a script, a terminal or an MCP client such as Claude Code, [with gaps](#connect-an-mcp-client) · runs on your machine · free, MIT license
 
 [![Illustration of a theatre stage with a red curtain, a microphone and a stool under one lit bulb. Tags show the positions read back from Unreal: opening mark 150,-100,120, exit mark 450,100,120 and stage light 300,0,280. Below: 3/3 staged actors verified.](docs/assets/film.svg)](docs/claude-code.md)
 
@@ -12,38 +12,37 @@ Illustration of a recorded run in Unreal Engine 5.8.4. Claude Code ran a prepare
 
 A C++ plugin inside Unreal Editor takes commands from a Python script. Its `ok` does not prove that the actor moved, so the script asks for the actor again and compares the position.
 
-Looking for an Unreal Engine MCP server? This one does not answer MCP clients yet. [See which tool fits today](#when-another-tool-fits-better).
+Looking for an Unreal Engine MCP server? This one [connects your AI client](#connect-an-mcp-client) to the open editor, with [six tools to avoid](#connect-an-mcp-client). Place actors by script.
 
 ## Quick Start
 
 ### 1. See the tools, no Unreal needed
 
-You need Git and [uv](https://docs.astral.sh/uv/getting-started/installation/). uv downloads Python if it is missing.
+You need Git and [uv](https://docs.astral.sh/uv/getting-started/installation/). uv downloads Python and the packages, two of them from GitHub.
 
 ```sh
 git clone https://github.com/german-krasnikov/biome-unreal-mcp.git
 cd biome-unreal-mcp/server
-uv venv
-uv pip install --no-deps -e .
-uv run --no-sync uebiome list
+uv sync --locked
+uv run --locked uebiome list
 ```
 
-You get 107 lines, one per tool. The editor plugin answers 57 of them today, including these two:
+The tools are grouped by their first word. The output contains these lines:
 
 ```text
-  get_scene_tree                 [SCENE] RO
-  ping                           [SYSTEM] RO
+ping (1)
+ping  Health-check: returns 'pong' with plugin version and engine version.
+
+Shows 107 tools. Use --ns, --effect, --grep to narrow.
 ```
 
-`RO` means read-only. `--no-deps` and `--no-sync` skip dependencies that do not resolve yet.
-
-**If you see `Failed to spawn: uebiome`**, the install line did not run in `server/`.
+**If `uv sync` fails**, check that you are in `server/` and that Git can reach github.com.
 
 ### 2. Place two marks and a light in Unreal
 
-You need Unreal Engine 5.8, Xcode and `python3`, with no Python packages. The build steps are for macOS, and we have not repeated them from a fresh clone for this page. The scene commands were recorded with Unreal Engine 5.8.4.
+You need Unreal Engine 5.8, Xcode and `python3`, with no Python packages. The build steps are for macOS, and we have not repeated them from a fresh clone for this page. The scene commands were recorded with Unreal Engine 5.8.4 and an earlier version of the plugin.
 
-Stay in the bundled `uetestproject`. The demo script refuses any other project, and the plugin is [not ready for your own](#limits-and-safety).
+Stay in the bundled `uetestproject`. The demo script refuses any other project.
 
 **Build the project.** Go back to the repository root and point the variable at the folder that contains `Engine`:
 
@@ -120,7 +119,7 @@ def send(cmd, **args):
         conn.sendall(struct.pack(">I", len(body)) + body)
         with conn.makefile("rb") as stream:
             size = struct.unpack(">I", stream.read(4))[0]
-            return json.loads(stream.read(size), strict=False)
+            return json.loads(stream.read(size))
 
 light = "Biome_Demo_StageLight"
 print(send("set_transform", label=light, location=[300, 0, 200]))
@@ -129,37 +128,38 @@ print(send("get_actor", label=light))
 
 Change `9800` if your log shows another port. The first reply is only `ok`. The second one has the position to check. We ran this file against a stand-in server, not in Unreal.
 
-The same function can add and turn actors, as in the recorded run. Commands that swap materials and compile Blueprints are in the plugin's source and have not been tested for this page. To see up to 100 actors in the level, run `python3 docs/editor-probe.py get_scene_tree`.
+To see up to 100 actors in the level, run `python3 docs/editor-probe.py get_scene_tree`.
 
-**Check argument names before you call other commands.** Some differ between the [catalog](docs/tools.md) and the [plugin source](uetestproject/Plugins/BiomeMCP/Source/BiomeMCP/Private/Commands). `set_position` and `set_scale` take `x`, `y`, `z`, and `set_rotation` takes `pitch`, `yaw`, `roll`. These three use 0 for a missing value and still answer `ok`.
+**Check names before you send other commands.** On this port the plugin has its own names: `create_actor` here is `create_node` in the [catalog](docs/tools.md). The `CMD` lines in the [tool source](dsl/unreal-tools.biome) give the pairs, and the [plugin source](unreal-plugin/Source/BiomeMCP/Private/Commands) has the arguments. The setup guide has [another example and three traps](docs/setup.md#send-commands-from-a-script).
 
-<details>
-<summary>More lines to try</summary>
+## Connect an MCP Client
 
-Replace the last three lines of the file with one of these groups:
+Do the quick start first. For Claude Code, run this in `server/`:
 
-```python
-# Add an actor, then turn it.
-# A name already in use can crash the editor.
-print(send("create_actor", label="Mark",
-           class_name="TargetPoint"))
-print(send("set_transform", label="Mark",
-           rotation=[0, 45, 0]))
-
-# Swap a material.
-print(send("assign_material", label="Door",
-           material="/Game/M_Red"))
-
-# Set a Blueprint default, then compile.
-print(send("set_bp_variable",
-           path="/Game/BP_Door",
-           variable="OpenAngle", value="90"))
-print(send("compile_bp", path="/Game/BP_Door"))
+```sh
+claude mcp add --scope user biome-unreal -- "$PWD/.venv/bin/uebiome" serve
 ```
 
-`Door`, `M_Red` and `BP_Door` are placeholders.
+For another client, paste the JSON that `uv run --locked uebiome configure` prints. The client gets all 107 tools. Add `--profile compact` to the arguments and it gets four: search, help, read and edit. If your log shows another port than 9800, [set it for the client](docs/setup.md#connect-an-mcp-client).
 
-</details>
+Then ask: *List the actors in the open level.*
+
+| Ask for | Tools |
+|---|---|
+| Read the level | `get_scene_tree`, `find_nodes`, `get_actor` |
+| Rename or delete an actor | `rename_node`, `delete_node` |
+| Swap a material, compile a Blueprint | `assign_material`, `compile_bp` |
+| Send several commands at once | `execute_batch` |
+
+**Six tools report success and do the wrong thing.** `create_node` makes an empty actor at 0,0,0. `set_world_transform` moves nothing. `set_position`, `set_rotation` and `set_scale` write zeros. `duplicate_node` applies rotation and scale twice. Paste this into your client's instructions, for example `CLAUDE.md`:
+
+```text
+Do not use create_node, duplicate_node, set_world_transform, set_position,
+set_rotation or set_scale, not even in execute_batch: they report success
+and do the wrong thing. After an edit, read the actor back with get_actor.
+```
+
+Claude Code connected to this server, and a test client ran tools through it, both with a stand-in for the editor's port. We have not tried it with Unreal.
 
 ## How It Works
 
@@ -169,21 +169,23 @@ print(send("compile_bp", path="/Game/BP_Door"))
 2. The plugin makes the change in the open level and answers `ok`.
 3. The script asks for the same actor again and compares label, class and location. If one is wrong, it stops. The demo leaves saving to you.
 
+An MCP client reaches the same plugin through a local Python server.
+
 ## Limits and Safety
 
-- **Project.** Use the bundled `uetestproject`. The standalone plugin folder [is missing a header](docs/setup.md#check-the-editor-plugin), so it is not ready for your own project.
-- **MCP.** The quick start does not install the server. Installed by hand, it lists the tools but cannot run them. [Details](docs/setup.md#current-limitations).
-- **Access.** The plugin listens only on `127.0.0.1`, without a login. Any program on your machine can send commands, including console commands.
+- **Project.** Start with the bundled `uetestproject`. [Adding the plugin to your own C++ project](docs/setup.md#use-your-own-project) is untested.
+- **MCP.** Besides [the six above](#connect-an-mcp-client), three component tools fail with an error. [Details](docs/setup.md#current-limitations).
+- **Access.** The plugin listens only on `127.0.0.1`, without a login. Any program on your machine can send commands, including console commands. The file tools can read and write outside the project folder.
 - **Unsaved work.** `load_level` opens another level without saving the current one, although the catalog says it saves first.
-- **Saving.** The demo never saves. The `save_level` and `import_asset` commands do write to disk.
-- **Undo.** The plugin marks actor and transform edits for Unreal's Undo, but we have not tested undoing one. The `undo_last` tool is not connected.
-- **Status.** Version 0.1.0, no packaged release. Python CI fails on `master` (checked December 25, 2026).
+- **Saving.** The demo never saves. `save_level`, `import_asset`, `delete_asset`, `write_file` and `set_project_setting` change files on disk.
+- **Undo.** Actor, transform and batch edits are marked for Unreal's Undo. The `undo` tool reverts the editor's last step, which can be one you made by hand. We have not tested this in Unreal.
+- **Status.** Version 0.1.0, no packaged release.
 
 ## When Another Tool Fits Better
 
 Choose this one if you want a small local bridge that you can read, script and change. The client side is the seven-line `send()` function above, with no packages to install. For other needs (checked December 25, 2026):
 
-- [Epic's Unreal MCP](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor?lang=en-US): connects an AI client to the editor over MCP today. It comes with Unreal Engine 5.8 and later and is also marked experimental.
+- [Epic's Unreal MCP](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor?lang=en-US): connects an AI client to the editor over MCP. It comes with Unreal Engine 5.8 and later and is also marked experimental.
 - [soft-ue-cli](https://github.com/softdaddy-o/soft-ue-cli): a CLI and MCP server with releases on PyPI.
 - [ue-mcp](https://github.com/db-lyon/ue-mcp): an MCP server with a setup wizard, for Unreal Engine 5.4 to 5.9.
 
@@ -191,7 +193,7 @@ Choose this one if you want a small local bridge that you can read, script and c
 
 | Goal | Page |
 |---|---|
-| Build the project and check the connection | [Editor setup](docs/setup.md) |
+| Build the project, check the connection, see the limits | [Editor setup](docs/setup.md) |
 | Read the recorded run, request by request | [Claude Code run](docs/claude-code.md) |
 | Copy more terminal commands with their output | [Terminal gallery](docs/cli-gallery.md) |
 | Look up a tool | [Tool catalog](docs/tools.md) |

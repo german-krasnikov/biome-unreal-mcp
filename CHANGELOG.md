@@ -4,69 +4,78 @@ All notable changes to biome-unreal-mcp are documented here.
 
 ## [Unreleased]
 
-### Phase 0: Scaffolding
+### MCP clients, public names and one plugin
 
-- Python package `unreal_mcp` with a FastMCP entry point, env-driven constants, and a
-  `doctor` health check.
-- C++ `BiomeMCP` editor plugin skeleton: module, wire layer, JSON helper, command
-  router, and TCP connection handler.
-- Protocol and tool-catalog sources in `dsl/`, with code generators.
+**Added**
 
-### Phase 1: Wire protocol
+- MCP clients can call the editor. The server starts without Unreal, connects on the first call and
+  reconnects after an editor restart. The start page and `docs/setup.md` have the commands.
+- `uebiome serve --profile compact` publishes four tools for discovery, help, reads and edits instead of 107.
+- `uebiome shell`, `describe`, `doctor` and `skills`. Tools take `key=value` arguments, for example
+  `uebiome get_actor label=Lamp`.
+- `get_scene_tree` can return bounded text or JSON with stable actor GUIDs and page through children.
+- `rename_node` and the Niagara tools accept an actor GUID. They refuse an ambiguous label.
+- Typed reads and writes of exposed Niagara parameters.
+- The plugin answers all 107 catalog tools. Before, it answered 57.
 
-- TCP bridge with connect, send, and close. Framing uses the 4-byte big-endian length
-  prefix from `biome_mcp`.
-- Project identity check on connect.
-- Reconnect after close.
+**Changed**
 
-### Phase 2: Core commands (24 tools)
+- 35 tools have new public names, for example `create_node` for `create_actor` and `execute_batch` for `batch`.
+  Scripts that talk to the plugin's port keep the old command names.
+- Install the Python package with `uv sync --locked`. The dependencies come from pinned public Git commits.
+- `uebiome call` has no `--args` and no `--port`. Set `UNREAL_MCP_PORT` for another port.
+- `execute_batch` reports the failed rows as an error. Successful edits stay applied until you undo them.
+- **Scripts on the plugin's port:** replies are serialized JSON now. Lists such as `get_scene_tree` arrive with the two
+  characters `\n` between rows instead of a line break. Replace them before you split a list.
+- `uebiome list` groups the tools and ends with a count. Filter with `--ns`, `--effect` or `--grep`.
+- `uebiome help` replaces `uebiome --help`.
+- `unreal-plugin/` contains all its headers, and the bundled test project has the same source.
 
-- Scene (4), actors (5), transform (5), components (4), console (2), and system (4)
-  tool wrappers.
-- Adapters for transform, scene, actor, component, and console.
-- C++ handlers for scene, actor, transform, and component commands. Actor mutations run
-  inside editor transactions, so they can be undone.
+**Known limitations**
 
-### Phase 3: Creative commands (24 tools)
+- `create_node`, `set_world_transform`, `set_position`, `set_rotation` and `set_scale` report success without doing
+  what the caller asked, because the plugin reads other argument names. `add_component`, `remove_component` and
+  `get_component` fail for the same reason.
+- `duplicate_node` applies the rotation and scale of the original twice and reports success.
+- `load_level` does not save the current level, although its summary says so.
+- The file tools can reach paths outside the project folder.
 
-- Materials (5), animation (5), VFX/Niagara (4), timeline (6), and Blueprint (4) tool
-  wrappers.
-- Adapters for materials, animation, VFX, and timeline.
-- C++ handlers for material instances, skeletal mesh animation, Niagara activation and
-  parameters (editor builds only), level sequence tracks and keys, and Blueprint
-  compile and class-default properties.
+### Server internals
 
-### Phase 4: DSL codegen (57 tools in 14 categories)
+- The MCP server runs on FastMCP 4 and rejects unknown and missing arguments.
+- Resource `biome://catalog` with all tools by category, and a guide for batches.
+- `dsl/content-lock.json` holds the hashes of the generator inputs and outputs. CI checks them.
 
-- `dsl/unreal-tools.biome` catalog with all 57 tools and `dsl/protocol.biome` with the
-  wire constants.
-- `dsl/generate.py` generates the Python catalog, the C++ command router, the tool
-  roster, the Python protocol constants, and `ProtocolConstants.h`. `--check` fails
-  when generated files are stale.
+### Tool Expansion (57 → 107)
 
-### Phase 5: Viewport, Play In Editor, and assets (9 tools)
+- 8 new categories: Delegates, Editor, Files, Settings, Verify, Testing, Batch, Meta.
+- Extended: Scene +3, Actors +6, Console +3, Play +1, Viewport +1, Assets +3, Timeline +1, Components +1, Transform +1, System +2.
+- 8 new C++ command handler files + 10 updated handlers.
+- DSL codegen now derives C++ includes dynamically from HANDLER declarations.
+- 15 generated files, listed in `dsl/content-lock.json`.
 
-- Viewport: `screenshot` (PNG as base64), `get_camera`, `set_camera`.
-- Play In Editor: `start_pie`, `stop_pie`, `is_playing`.
-- Assets: `list_assets`, `import_asset`, `get_asset_info`.
-- Console capture buffer for `get_log` and `execute_console_cmd`.
-- System handlers extracted from the router: `ping`, `get_version`, `sync_ue`,
-  `get_compile_status`.
+### Editor Settings
+
+- `UBiomeMCPSettings` (UDeveloperSettings) in Project Settings > Plugins > Biome MCP.
+- 22 per-category tool checkboxes + 3 presets (Minimal, Full, No Visuals).
+- Connection status in the Tools menu and the status bar.
+
+### Core ABC Adapters
+
+- 22 adapters for biome-game-engine-core-mcp ABCs (ISceneGraph, IMaterialSystem, IAnimationSystem, IVFXSystem, ITimelineSystem, IConsoleLog, IViewportCapture, IPlayMode, ITransformSystem, ISignalSystem, INodeOps, IFilesystem, IProjectSettings, IEditorOps, IPropertySystem, ICompileSystem, IAssetManager, IBatchSystem, IVerifySystem, ITestingSystem).
 
 ### Fixed
 
-- Default port is 9800 (was 9700 in Phase 0).
-- JSON string extraction accepts both `"key":"value"` and `"key": "value"`.
-- Result waits time out after 30 seconds instead of blocking forever.
-- Socket cleanup no longer races with `Stop()`.
-- Framing round trip is covered by a real write/read test.
+- `save_level` returns error on untitled map instead of opening Save As dialog.
+- `screenshot` uses `HighResShot` exec to avoid render-thread deadlock.
+- `remove_component` guards against native components.
+- `inspect` validates empty labels parameter.
 
-### Known limitations
+### Phase 0-5 (initial implementation)
 
-- The MCP server does not start on the locked `mcp` 2.3.0. `server.py` imports the
-  removed `mcp.server.fastmcp` module.
-- The MCP server registers only `ping`. The 57 tools are not callable from an MCP client
-  until `register_all()` is wired into the server.
-- The `unreal_mcp.cli` console scripts declared in `pyproject.toml` do not exist yet.
-- The Python side does not discover the fallback port (9801-9899).
-- `biome_editor` is imported but not declared as a dependency.
+- Python package `unreal_mcp` with TCP bridge, env-driven constants, doctor health check.
+- C++ BiomeMCP editor plugin: module, wire layer, JSON helper, command router, TCP handler.
+- 57 tools across 14 categories (Scene, Actors, Transform, Components, Materials, Animation, VFX, Timeline, Blueprint, Viewport, Console, Play, Assets, System).
+- Protocol and tool-catalog DSL sources with code generators.
+- `sync_plugin.sh` for autonomous CLI build + restart.
+- `uetestproject/` test project with BiomeMCP plugin.

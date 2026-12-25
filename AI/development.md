@@ -4,77 +4,94 @@
 
 | Change | Source | Verification |
 | --- | --- | --- |
-| Tool name, arguments or effect | `dsl/unreal-tools.biome` | Regenerate, then [recompute the routing counts](#recompute-the-routing-counts) and check the names against the handler |
-| Editor behaviour | `unreal-plugin/Source/BiomeMCP/Private/`, `Public/` | [Copy the change into the bundled project](#plugin-build), build it, restart the editor, send a framed command with `args` (`uebiome call <cmd> --args '{"args": {...}}'`), read the value back |
+| Tool name, arguments or effect | `dsl/unreal-tools.biome` | Regenerate, [check names and routes](#check-names-and-routes), compare the arguments with the handler |
+| Editor behaviour | `unreal-plugin/Source/BiomeMCP/Private/`, `Public/` | [Sync the bundled copy](#plugin-copies-and-build), build it, restart the editor, send the command, read the value back |
 | Wire constant | `dsl/protocol.biome` | Regenerate; `server/tests/test_bridge.py`, `test_constants.py` |
 | Bridge, CLI or server | `server/src/unreal_mcp/` | Tests below. A catalog listing does not prove that a call works |
-| Generator | `dsl/biome.project`, `dsl/generate.py`, `generate_protocol.py`, `generate_settings.py` | `server/tests/test_dsl_codegen.py`, which needs the generator |
+| Generator | `dsl/generate.py`, `generate_catalog.py`, `generate_protocol.py`, `biome_parser.py`, `biome.project` | `server/tests/test_dsl_codegen.py`, which needs the compiler |
 | Documentation site | `docs/`, `mkdocs.yml` | Documentation build below |
 
-## Tests
+## Tests and lint
 
-Run them in a copy: some tests run the generator without `--check`, so with the generator available they write into the tree. From the repository root:
+From `server/`:
 
 ```sh
-T="$(mktemp -d)"
-cp -R . "$T/repo"
-cd "$T/repo"
-uv venv --seed -p 3.12 .venv
-.venv/bin/pip install "biome-mcp @ git+https://github.com/german-krasnikov/biome-mcp.git"
-.venv/bin/pip install "biome-editor-core @ git+https://github.com/german-krasnikov/biome-game-engine-core-mcp.git" pytest pytest-asyncio
-.venv/bin/pip install -e server
-(cd server && PATH="$PWD/../.venv/bin:$PATH" ../.venv/bin/python -m pytest tests -q)
+uv sync --locked
+uv run --locked python -m pytest tests -q
 ```
 
-Some tests start `python`, so the block puts the virtual environment on `PATH`. With public packages only, the result is **14 failed, 289 passed**. All 14 stop at `No module named 'product_codegen'`, the generator module from a sibling checkout.
+The result is **332 passed, 7 skipped**. The seven need the DSL compiler; with it the result is 339 passed.
 
-The tests cover framing and connection against a mock server, the handwritten wrappers and adapters against mocks, and the generated tables. They do not check the arguments on the wire against the plugin, or the live router.
-
-## Lint
+From the repository root:
 
 ```sh
 uvx ruff check server/src/ --config server/pyproject.toml
+python3 dsl/check_content_lock.py
 ```
 
-One error at this commit: `F841`, unused `tool` in `server/src/unreal_mcp/cli.py`.
+Expect `All checks passed!` and `Verified 20 committed DSL sources and outputs.`
+
+The tests cover framing, connection and reconnection against a mock server, public names, batch translation, server registration and the generated tables. They do not compare the arguments with the plugin.
+
+Two live suites build a temporary project from `unreal-plugin/` and start an editor on macOS: `server/tests/live_reference/run.py` and [`server/tests/live_niagara/`](../server/tests/live_niagara/README.md). The repository holds no recorded result of them.
 
 ## Generator
 
 ```sh
 python3 dsl/generate.py --check
-python3 dsl/generate.py --native --check
 ```
 
-Both need more than a public checkout:
+It needs more than a public checkout: a sibling `../biome-game-engine-core-mcp` with `dsl/product_codegen.py`, a DSL compiler that is not public at the `TOOLCHAIN` revision in `dsl/biome.project`, and Node.js. Without `--check` it rewrites the generated files and `dsl/content-lock.json`, so read the diff. It does not update the bundled project's plugin or `docs/tools.md`.
 
-- A sibling `../biome-game-engine-core-mcp`, whose `dsl/product_codegen.py` provides `run_project`, `read_tool_catalog`, `emit` and `content_lock`. The `CONSTRUCTS ... AT` line in `dsl/biome.project` pins the constructs, not this module.
-- A DSL compiler that is not public, at the `TOOLCHAIN` revision in `dsl/biome.project`, and Node.js.
+Without the compiler you cannot change a file listed in `dsl/content-lock.json`: CI compares the hashes.
 
-`--native` has the same needs and checks only the outputs that `generate.py` writes itself. `dsl/content-lock.json` is one of them and is not committed. Without `--check` the generator rewrites files, so read the diff. It does not update the bundled project's plugin.
+## Catalog table
+
+`docs/tools.md` holds the output of the compiler's `mdtools` template between its `biome:begin catalog` and `biome:end catalog` lines. It is not a `GENERATE` step, because the tests render the project into temporary folders where that file does not exist. After a catalog change, render it with the compiler or edit the changed rows, then run the check below.
+
+## Check names and routes
+
+From the repository root. It reads files and connects to nothing:
+
+```sh
+python3 - <<'PY'
+import pathlib, re
+
+ns = {}
+exec(pathlib.Path("server/src/unreal_mcp/tools/_generated_catalog.py").read_text(), ns)
+tools = ns["TOOL_CATALOG"]
+router = pathlib.Path("unreal-plugin/Source/BiomeMCP/Private/Generated/CommandRouter.g.cpp").read_text()
+routed = set(re.findall(r'Cmd == TEXT\("(\w+)"\)', router))
+wire = {tool["wire_command"] for tool in tools.values()}
+rows = re.findall(r"^\| `(\w+)` \| (\w+) \| (\w+) \| (.*) \|$", pathlib.Path("docs/tools.md").read_text(), re.M)
+table = [(n, t["category"], t["effect"], t["summary"]) for n, t in tools.items()]
+print(len(tools), len(wire & routed), len(wire - routed), rows == table)
+PY
+```
+
+It prints `107 107 0 True`.
 
 ## CI
 
-`.github/workflows/ci-python.yml` runs three jobs. All fail on `master` at this commit:
+`.github/workflows/ci-python.yml` runs lint, the tests on Python 3.11 and 3.12 on Linux and macOS, and the content lock. None of the jobs needs a private checkout. `.github/workflows/pages.yml` is separate and builds the documentation. No job builds the plugin.
 
-| Job | Cause |
-| --- | --- |
-| Lint | The `F841` above |
-| Tests | No sibling checkout, so `product_codegen` is missing |
-| DSL freshness | The same missing module |
+## Plugin copies and build
 
-`.github/workflows/pages.yml` is separate and builds the documentation.
-
-## Plugin build
-
-The macOS command is in the [setup guide](../docs/setup.md). Build the bundled `uetestproject`. It has not been verified from a fresh clone. Windows and Linux steps are not documented.
-
-To carry a handwritten plugin change into the bundled copy without the broken generated file:
+`uetestproject/Plugins/BiomeMCP/` is a build copy of `unreal-plugin/`. Sync and build it on macOS with:
 
 ```sh
-rsync -a --exclude Generated unreal-plugin/Source/ uetestproject/Plugins/BiomeMCP/Source/
+./scripts/sync_plugin.sh --no-restart
 ```
 
-It does not delete removed files or copy `BiomeMCP.uplugin`. Handwritten files in both copies must stay identical: `diff -rq -x Generated unreal-plugin/Source uetestproject/Plugins/BiomeMCP/Source` prints nothing. Do not use `scripts/sync_plugin.sh` while `ToolHandlers.g.h` is missing.
+Without `--no-restart` the script also kills and restarts the test editor. To copy the source only:
+
+```sh
+rsync -a --delete unreal-plugin/Source/ uetestproject/Plugins/BiomeMCP/Source/
+```
+
+`diff -rq unreal-plugin uetestproject/Plugins/BiomeMCP` must name nothing but the bundled `README.md`. No test checks this.
+
+The build command alone is in the [setup guide](../docs/setup.md). It has not been verified from a fresh clone. Windows and Linux steps are not documented.
 
 ## Documentation build
 
@@ -88,29 +105,10 @@ It builds `docs/` with `--strict`. `README.md` and `AI/` are not part of the sit
 
 ## Traps
 
-- `uv sync` fails. On a plain clone the `../../biome-mcp` path does not exist; with sibling checkouts it conflicts with the Git dependency of `biome-editor-core`. Use `--no-deps` for the catalog, `pip` for tests.
 - `ping` is answered on the socket thread. It passes while the game thread is blocked and proves nothing about routing. `get_version` crosses both.
-- The limitations in `CHANGELOG.md` describe an earlier state. Trust the source.
-
-## Recompute the routing counts
-
-From the repository root. It reads files and connects to nothing:
-
-```sh
-python3 - <<'PY'
-import pathlib, re
-
-ns = {}
-exec(pathlib.Path("server/src/unreal_mcp/tools/_generated_catalog.py").read_text(), ns)
-router = pathlib.Path("unreal-plugin/Source/BiomeMCP/Private/CommandRouter.cpp").read_text()
-catalog = set(ns["TOOL_CATALOG"])
-routed = set(re.findall(r'Cmd == TEXT\("(\w+)"\)', router))
-print(len(catalog), len(catalog & routed), len(catalog - routed))
-print(*sorted(catalog - routed), sep="\n")
-PY
-```
-
-The first line is `107 57 50`.
+- Public names and plugin commands differ for 35 tools. On the port use the `CMD` name, over MCP and in `execute_batch` rows the public one.
+- `uebiome` without a subcommand starts the MCP server and waits on standard input.
+- `uebiome batch` does not exist. Use `uebiome execute_batch 'commands=[{"cmd":"get_version"}]'`.
 
 ## Recording evidence
 

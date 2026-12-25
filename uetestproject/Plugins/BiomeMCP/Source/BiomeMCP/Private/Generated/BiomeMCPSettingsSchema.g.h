@@ -10,12 +10,12 @@ namespace BiomeMCPSettings
     constexpr int32 Max_port = 65535;
     // security_level enum values: standard, allow_all, strict
     constexpr int32 Default_security_level_Index = 0;
-    constexpr bool Default_mutation_mode = true;
+    constexpr bool Default_mutation_mode = false;
     constexpr bool Default_auto_connect = true;
 
-    // Status states
-    // State down: MCP Down (FLinearColor::Red)
-    // State listen: Listening (FLinearColor::Yellow)
-    // State up: Connected (FLinearColor::Green)
-    // State error: Error (FLinearColor::Red)
+    struct FStatus { const TCHAR* Label; const TCHAR* Description; FLinearColor Color; };
+    inline const FStatus Down{TEXT("MCP Down"), TEXT("Plugin not listening"), FLinearColor::Red};
+    inline const FStatus Listen{TEXT("Listening"), TEXT("Waiting for connection"), FLinearColor::Yellow};
+    inline const FStatus Up{TEXT("Connected"), TEXT("MCP server connected"), FLinearColor::Green};
+    inline const FStatus Error{TEXT("Error"), TEXT("Connection error"), FLinearColor::Red};
 }

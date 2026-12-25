@@ -2,6 +2,8 @@
 
 These requests edit an unsaved camera-blocking fixture in a disposable Unreal Engine 5.8.4 project. The tool reaches the editor plugin over native TCP, not MCP stdio.
 
+Recorded for commit `172ab0c` of December 5, 2026. The plugin has changed since. The commands on this page are current.
+
 The start page film leaves out request 1 and shortens request 3. The curtain, microphone, stool, dotted lines, floor dial, darkness and light effect are drawn. The script checks label, class and location; it reports rotation without checking it.
 
 ![Replay of natural-language requests and verification results from five Claude Code runs.](assets/claude-code-terminal.svg)

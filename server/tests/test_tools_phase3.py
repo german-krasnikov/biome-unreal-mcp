@@ -4,10 +4,7 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-try:
-    from mcp.server.mcpserver import MCPServer
-except ImportError:
-    from unittest.mock import MagicMock as MCPServer
+from fastmcp import FastMCP
 
 from unreal_mcp.tools import register_all
 from unreal_mcp.tools.materials import (
@@ -43,16 +40,16 @@ def mock_bridge():
 
 async def test_all_phase3_tools_registered(mock_bridge):
     """register_all wires all Phase 2+3 tools (~49 total)."""
-    mcp = MCPServer("test")
+    mcp = FastMCP("test")
     register_all(mcp, mock_bridge)
     names = {t.name for t in await mcp.list_tools()}
     phase3_tools = {
-        "create_material", "get_material", "set_material_param",
-        "assign_material", "list_material_params",
-        "list_anims", "play_anim", "stop_anim", "get_anim", "set_anim_property",
-        "get_niagara", "set_niagara_param", "play_niagara", "stop_niagara",
-        "get_sequence", "add_track", "set_key", "get_keys",
-        "play_sequence", "stop_sequence",
+        "create_material", "get_material", "set_material_property",
+        "assign_material", "list_material_properties",
+        "list_animations", "play_animation", "stop_animation", "get_animation", "set_animation_property",
+        "get_particle_system", "set_particle_property", "play_particles", "stop_particles",
+        "get_sequence", "add_track", "set_keyframe", "get_keyframes",
+        "play_timeline", "stop_timeline",
         "get_bp", "list_bp_variables", "set_bp_variable", "compile_bp",
     }
     assert phase3_tools <= names, f"Missing tools: {phase3_tools - names}"
